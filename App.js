@@ -1,103 +1,152 @@
 import React, { useState } from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity, FlatList, Modal, Alert, StyleSheet } from 'react-native';
+import { SafeAreaView, View, Text, TouchableOpacity, FlatList, TextInput, Modal, Alert, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-const GIFT_CATEGORIES = {
-  Popular: [
-    { id: 'p1', icon: '🌹', name: 'Gulab', coins: 10 },
-    { id: 'p2', icon: '☕', name: 'Chai', coins: 20 },
-    { id: 'p3', icon: '❤️', name: 'Dil', coins: 50 },
-    { id: 'p4', icon: '🍫', name: 'Chocolate', coins: 99 },
-    { id: 'p5', icon: '💍', name: 'Anguthi', coins: 199 },
-    { id: 'p6', icon: '🎂', name: 'Cake', coins: 299 },
-    { id: 'p7', icon: '💐', name: 'Bouquet', coins: 499 },
-    { id: 'p8', icon: '🧸', name: 'Teddy', coins: 599 },
+// Exact 5 ShareChat Tabs x 100 Items = 500 Items (Zero Faltu Tabs)
+const STORE_TABS = ['Gifts', 'Frames', 'Animated Avatars', 'Entry Effect', 'Chat Bubble'];
+
+const build100Items = (tab) => {
+  const dataMap = {
+    'Gifts': {
+      icons: ['🌹', '☕', '❤️', '🍫', '💍', '🎂', '🥁', '🚜', '🏍️', '🚁'],
+      names: ['Gulab', 'Chai', 'Dil', 'Chocolate', 'Ring', 'Cake', 'Punjabi Dhol', 'Ford 3600', 'Bullet 350', 'Helicopter'],
+      prices: [9, 19, 29, 49, 99, 199, 299, 499, 999, 2499],
+    },
+    'Frames': {
+      icons: ['🔥', '🦋', '🐉', '🌹', '⭕', '🌿', '👑', '💫', '🎭', '⚡'],
+      names: ['Agni Ring', 'Blue Wing', 'Dragon Gold', 'Rose Frame', 'Neon Circle', 'Leaf Crown', 'Royal Taj', 'Star Aura', 'Mask Ring', 'Thunder'],
+      prices: [5, 6, 10, 30, 59, 99, 149, 199, 299, 499],
+    },
+    'Animated Avatars': {
+      icons: ['👧', '🧑', '👸', '🧸', '🐰', '🦁', '🐼', '🦊', '🐯', '🐸'],
+      names: ['Punjabi Kudi', 'Gabru Jawan', 'Rani Avatar', 'Cute Bear', 'Bunny', 'Sher Avatar', 'Panda', 'Fox', 'Tiger', 'Frog'],
+      prices: [19, 29, 49, 79, 99, 149, 199, 249, 299, 399],
+    },
+    'Entry Effect': {
+      icons: ['🏰', '🔥', '🏎️', '❤️‍🔥', '🎤', '🚀', '🛸', '🐉', '⚡', '👑'],
+      names: ['Royal Castle', 'Fire Storm', 'Sports Car', 'Heart Portal', 'Best Singer', 'Space Rocket', 'UFO Entry', 'Golden Dragon', 'Lightning', 'Maharaja'],
+      prices: [499, 599, 899, 1199, 1499, 1999, 2499, 2999, 3999, 4999],
+    },
+    'Chat Bubble': {
+      icons: ['💬', '🗨️', '💭', '💌', '🎀', '🍀', '🌸', '🦋', '🔥', '💎'],
+      names: ['Hello! Leaf', 'Hello! Heart', 'Hello! Butterfly', 'Hello! Holly', 'Hello! Ribbon', 'Hello! Clover', 'Hello! Sakura', 'Hello! Wing', 'Hello! Flame', 'Hello! Gem'],
+      prices: [10, 29, 49, 69, 99, 129, 149, 199, 249, 299],
+    },
+  };
+
+  const set = dataMap[tab];
+  return Array.from({ length: 100 }, (_, i) => {
+    const levelReq = i < 40 ? 0 : Math.min(100, Math.floor((i - 30) * 1.4));
+    return {
+      id: `${tab}_${i + 1}`,
+      tab,
+      icon: set.icons[i % 10],
+      name: `${set.names[i % 10]} #${i + 1}`,
+      price: set.prices[i % 10] + Math.floor(i / 10) * 10,
+      levelReq,
+    };
+  });
+};
+
+const STORE_DATA = STORE_TABS.reduce((acc, tab) => {
+  acc[tab] = build100Items(tab);
+  return acc;
+}, {});
+
+// Gurmukhi Punjabi Stickers
+const GURMUKHI_STICKERS = {
+  'ਵਧੀਆ': [
+    { id: 'v1', emoji: '🤩', text: 'ਸੁਪਰ', bg: '#FF3B30' },
+    { id: 'v2', emoji: '💥', text: 'ਓਏ ਹੋਏ', bg: '#FFCC00', dark: true },
+    { id: 'v3', emoji: '💁‍♀️', text: 'ਅੱਤ', bg: '#FF2D55' },
+    { id: 'v4', emoji: '😍', text: 'ਅੱਤ ਸਿਰਾ', bg: '#5856D6' },
+    { id: 'v5', emoji: '💚', text: 'ਵਾਹ ਜੀ ਵਾਹ!!', bg: '#34C759' },
+    { id: 'v6', emoji: '🥁', text: 'ਓ ਬੱਲੇ', bg: '#AF52DE' },
   ],
-  Punjabi: [
-    { id: 'pj1', icon: '🥛', name: 'Patiala Lassi', coins: 30 },
-    { id: 'pj2', icon: '🥁', name: 'Punjabi Dhol', coins: 150 },
-    { id: 'pj3', icon: '🎶', name: 'Tumbi', coins: 250 },
-    { id: 'pj4', icon: '🚜', name: 'Ford 3600', coins: 1000 },
-    { id: 'pj5', icon: '🏍️', name: 'Bullet 350', coins: 2500 },
-    { id: 'pj6', icon: '🦁', name: 'Sher Punjab', coins: 5000 },
-    { id: 'pj7', icon: '👑', name: 'Maharaja Taj', coins: 10000 },
-    { id: 'pj8', icon: '🚁', name: 'Helicopter', coins: 25000 },
+  'ਹੱਸੋ': [
+    { id: 'h1', emoji: '😂', text: 'ਹਾਹਾਹਾ', bg: '#FF9500' },
+    { id: 'h2', emoji: '🤣', text: 'ਲੋਟ ਪੋਟ', bg: '#FF2D55' },
+    { id: 'h3', emoji: '😎', text: 'ਕੈਮ ਆ', bg: '#1C1C1E' },
   ],
-  Stickers: [
-    { id: 'st1', icon: '🙏', name: 'Sat Sri Akal', coins: 0 },
-    { id: 'st2', icon: '🔥', name: 'Chak De Phatte', coins: 0 },
-    { id: 'st3', icon: '👌', name: 'Kaim Aa', coins: 0 },
-    { id: 'st4', icon: '⚡', name: 'Siraa', coins: 0 },
-    { id: 'st5', icon: '💃', name: 'Balle Balle', coins: 0 },
-    { id: 'st6', icon: '😎', name: 'Att Karati', coins: 0 },
-    { id: 'st7', icon: '🤝', name: 'Ki Haal Aa', coins: 0 },
-    { id: 'st8', icon: '👏', name: 'Wah Ji Wah', coins: 0 },
+  'ਪਿਆਰ': [
+    { id: 'p1', emoji: '❤️', text: 'ਲਵ ਯੂ', bg: '#FF2D55' },
+    { id: 'p2', emoji: '💖', text: 'ਮੇਰੀ ਜਾਨ', bg: '#AF52DE' },
+    { id: 'p3', emoji: '🌹', text: 'ਸੋਹਣਾ', bg: '#D70015' },
   ],
-  VIP: [
-    { id: 'v1', icon: '🏎️', name: 'G-Wagon', coins: 50000 },
-    { id: 'v2', icon: '🏰', name: 'Royal Mahal', coins: 100000 },
-    { id: 'v3', icon: '🚀', name: 'Rocket', coins: 150000 },
-    { id: 'v4', icon: '💎', name: 'Diamond Taj', coins: 200000 },
+  'ਉਦਾਸ': [
+    { id: 'u1', emoji: '😢', text: 'ਉਦਾਸ', bg: '#007AFF' },
+    { id: 'u2', emoji: '💔', text: 'ਦਿਲ ਟੁੱਟ ਗਿਆ', bg: '#3A3A3C' },
+  ],
+  'ਗੁੱਸਾ': [
+    { id: 'g1', emoji: '😡', text: 'ਗੁੱਸਾ', bg: '#D70015' },
+    { id: 'g2', emoji: '🤫', text: 'ਚੁੱਪ ਕਰ', bg: '#FF3B30' },
   ],
 };
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('Live');
   const [coins, setCoins] = useState(50000);
+  const [userLevel, setUserLevel] = useState(14);
+
+  // Home Feed
+  const [posts, setPosts] = useState([
+    { id: '1', author: 'dil deep ★', text: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ ਸਾਰਿਆਂ ਨੂੰ! 🙏 ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ।', likes: 45 },
+    { id: '2', author: 'Maan ❤️', text: 'ਮਿਹਨਤਾਂ ਨਾਲ ਬਣਦੇ ਨੇ ਮੁਕਾਮ ਬੱਲਿਆ, ਐਵੇਂ ਨਹੀਂ ਮਿਲਦੇ ਸਲਾਮ ਬੱਲਿਆ! 🔥', likes: 112 },
+  ]);
+  const [newPostText, setNewPostText] = useState('');
+
+  // Live 8-Seat Room
   const [seats, setSeats] = useState(
     Array.from({ length: 8 }, (_, i) => ({
       seatNumber: i + 1,
-      userName: i === 0 ? 'Deep (Host)' : null,
-      isMuted: false,
+      userName: i === 0 ? 'dil deep ★' : null,
+      vipFrame: i === 0,
     }))
   );
+  const [messages, setMessages] = useState([
+    { id: 'm1', user: 'dil deep ★', lv: 14, text: null, sticker: { emoji: '🥁', text: 'ਓ ਬੱਲੇ', bg: '#5856D6' } },
+  ]);
+  const [chatInput, setChatInput] = useState('');
 
-  const [giftModal, setGiftModal] = useState(false);
-  const [giftCategory, setGiftCategory] = useState('Punjabi');
-  const [selectedGift, setSelectedGift] = useState(GIFT_CATEGORIES.Punjabi[3]);
+  // Store & Sticker Modals
+  const [storeModal, setStoreModal] = useState(false);
+  const [storeTab, setStoreTab] = useState('Gifts');
+  const [searchText, setSearchText] = useState('');
+  const [multiplier, setMultiplier] = useState(1);
   const [targetSeat, setTargetSeat] = useState(1);
-  const [combo, setCombo] = useState(1);
-  const [bigBanner, setBigBanner] = useState(null);
 
-  const handleSeat = (seat) => {
-    if (!seat.userName) {
-      setSeats((prev) =>
-        prev.map((s) => (s.seatNumber === seat.seatNumber ? { ...s, userName: `Guest ${seat.seatNumber}`, isMuted: false } : s))
-      );
+  const [stickerModal, setStickerModal] = useState(false);
+  const [stickerCat, setStickerCat] = useState('ਵਧੀਆ');
+
+  const buyOrSendItem = (item) => {
+    if (item.levelReq > userLevel) {
+      Alert.alert('Locked 🔒', `Reach Lv.${item.levelReq} to unlock this item!`);
       return;
     }
-    Alert.alert(`Seat ${seat.seatNumber}: ${seat.userName}`, 'Host Control:', [
+    const cost = item.price * multiplier;
+    if (coins < cost) {
+      Alert.alert('Low Coins', 'Wallet vich coins ghat ne!');
+      return;
+    }
+    setCoins((c) => c - cost);
+    setUserLevel((lv) => lv + 1);
+    const suffix = item.tab === 'Gifts' ? '' : '/1d';
+    setMessages((prev) => [
+      ...prev,
       {
-        text: seat.isMuted ? 'Unmute Mic' : 'Mute Mic',
-        onPress: () =>
-          setSeats((prev) => prev.map((s) => (s.seatNumber === seat.seatNumber ? { ...s, isMuted: !s.isMuted } : s))),
+        id: String(Date.now()),
+        user: 'dil deep ★',
+        lv: userLevel,
+        text: `🎁 Sent ${item.icon} ${item.name} x${multiplier} to Seat #${targetSeat} (🪙 ${cost}${suffix})`,
+        sticker: null,
       },
-      {
-        text: 'Kick User',
-        style: 'destructive',
-        onPress: () =>
-          setSeats((prev) => prev.map((s) => (s.seatNumber === seat.seatNumber ? { ...s, userName: null, isMuted: false } : s))),
-      },
-      { text: 'Cancel', style: 'cancel' },
     ]);
+    setStoreModal(false);
   };
 
-  const sendGift = () => {
-    if (!selectedGift) return;
-    const totalCost = selectedGift.coins * combo;
-    if (coins < totalCost) {
-      Alert.alert('Low Balance', 'Tuhade kol coins ghat ne!');
-      return;
-    }
-    setCoins((prev) => prev - totalCost);
-    const receiver = seats.find((s) => s.seatNumber === targetSeat)?.userName || `Seat ${targetSeat}`;
-    setBigBanner({
-      icon: selectedGift.icon,
-      text: `Deep sent ${selectedGift.name} x${combo} to ${receiver}`,
-    });
-    setGiftModal(false);
-    setTimeout(() => setBigBanner(null), 3500);
-  };
+  const filteredStoreItems = STORE_DATA[storeTab].filter((item) =>
+    item.name.toLowerCase().includes(searchText.toLowerCase())
+  );
 
   const tabs = [
     { name: 'Home', icon: 'home', label: 'Home' },
@@ -109,132 +158,294 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {activeTab === 'Live' ? (
-        <View style={styles.liveContainer}>
+      {activeTab === 'Home' && (
+        <View style={styles.page}>
           <View style={styles.topHeader}>
-            <Text style={styles.roomTitle}>🎙️ Punjabi Mehfil</Text>
-            <View style={styles.coinPill}>
-              <Text style={styles.coinText}>🪙 {coins.toLocaleString()}</Text>
-            </View>
+            <Text style={styles.brandTitle}>ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ</Text>
+            <Text style={styles.coinPill}>🪙 {coins.toLocaleString()}</Text>
+          </View>
+          <FlatList
+            data={posts}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <View style={styles.postCard}>
+                <Text style={styles.postAuthor}>{item.author}</Text>
+                <Text style={styles.postBody}>{item.text}</Text>
+                <TouchableOpacity
+                  style={styles.likeBtn}
+                  onPress={() => setPosts((p) => p.map((x) => (x.id === item.id ? { ...x, likes: x.likes + 1 } : x)))}
+                >
+                  <Text style={{ color: '#FF2D55', fontWeight: '700' }}>❤️ {item.likes} Like</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          />
+        </View>
+      )}
+
+      {activeTab === 'Live' && (
+        <View style={styles.liveRoom}>
+          <View style={styles.liveTop}>
+            <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>← Punjab 🔥 (Lv.{userLevel})</Text>
+            <Text style={styles.coinPill}>🪙 {coins.toLocaleString()}</Text>
           </View>
 
-          {bigBanner && (
-            <View style={styles.giftPopup}>
-              <Text style={styles.giftPopupIcon}>{bigBanner.icon}</Text>
-              <Text style={styles.giftPopupText}>{bigBanner.text}</Text>
-            </View>
-          )}
-
-          <View style={styles.grid}>
+          <View style={styles.seatsGrid}>
             {seats.map((seat) => (
-              <TouchableOpacity key={seat.seatNumber} style={styles.seatBox} onPress={() => handleSeat(seat)}>
-                <View style={[styles.avatar, seat.userName ? styles.occupied : styles.empty]}>
-                  <Ionicons name={seat.userName ? 'person' : 'add'} size={26} color="#FFF" />
-                  {seat.userName && (
-                    <View style={styles.micBadge}>
-                      <Ionicons name={seat.isMuted ? 'mic-off' : 'mic'} size={12} color="#FFF" />
-                    </View>
-                  )}
+              <TouchableOpacity
+                key={seat.seatNumber}
+                style={styles.seatBox}
+                onPress={() =>
+                  setSeats((prev) =>
+                    prev.map((s) =>
+                      s.seatNumber === seat.seatNumber
+                        ? { ...s, userName: s.userName ? null : `Guest ${seat.seatNumber}` }
+                        : s
+                    )
+                  )
+                }
+              >
+                <View style={[styles.micCircle, seat.vipFrame && seat.userName && styles.goldRing]}>
+                  <Ionicons name={seat.userName ? 'person' : 'mic'} size={22} color="#FFD60A" />
                 </View>
                 <Text style={styles.seatName} numberOfLines={1}>{seat.userName || `Seat ${seat.seatNumber}`}</Text>
               </TouchableOpacity>
             ))}
           </View>
 
-          <View style={styles.roomBottomBar}>
-            <View style={styles.chatInputFake}>
-              <Text style={{ color: '#8E8E93' }}>Say something...</Text>
+          <View style={styles.chatPanel}>
+            <FlatList
+              data={messages}
+              keyExtractor={(m) => m.id}
+              renderItem={({ item }) => (
+                <View style={styles.msgCard}>
+                  <Text style={styles.msgUser}>{item.user} <Text style={styles.lvTag}>LV {item.lv}</Text></Text>
+                  {item.text && <Text style={{ color: '#000', marginTop: 2 }}>{item.text}</Text>}
+                  {item.sticker && (
+                    <View style={[styles.stickerBubble, { backgroundColor: item.sticker.bg }]}>
+                      <Text style={{ fontSize: 22 }}>{item.sticker.emoji}</Text>
+                      <Text style={{ color: item.sticker.dark ? '#000' : '#FFF', fontWeight: '900' }}>
+                        {item.sticker.text}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              )}
+            />
+
+            <View style={styles.bottomBar}>
+              <TouchableOpacity style={styles.iconBtnRed} onPress={() => setStoreModal(true)}>
+                <Text style={{ fontSize: 20 }}>🎁</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.iconBtnYellow} onPress={() => setStickerModal(true)}>
+                <Text style={{ fontSize: 20 }}>😊</Text>
+              </TouchableOpacity>
+              <TextInput
+                style={styles.inputField}
+                placeholder="Type..."
+                value={chatInput}
+                onChangeText={setChatInput}
+              />
+              <TouchableOpacity
+                onPress={() => {
+                  if (!chatInput.trim()) return;
+                  setMessages((p) => [...p, { id: String(Date.now()), user: 'dil deep ★', lv: userLevel, text: chatInput }]);
+                  setChatInput('');
+                }}
+              >
+                <Ionicons name="send" size={24} color="#007AFF" />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity style={styles.giftCircleBtn} onPress={() => setGiftModal(true)}>
-              <Text style={{ fontSize: 24 }}>🎁</Text>
-            </TouchableOpacity>
           </View>
 
-          <Modal visible={giftModal} transparent animationType="slide">
+          {/* Exact 500-Item Store Modal (100 per Tab) */}
+          <Modal visible={storeModal} transparent animationType="slide">
             <View style={styles.modalBg}>
-              <View style={styles.giftSheet}>
-                <View style={styles.sendToRow}>
-                  <Text style={styles.sendToLabel}>Send to:</Text>
-                  <FlatList
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    data={seats}
-                    keyExtractor={(s) => String(s.seatNumber)}
-                    renderItem={({ item }) => (
-                      <TouchableOpacity
-                        style={[styles.seatChip, targetSeat === item.seatNumber && styles.activeSeatChip]}
-                        onPress={() => setTargetSeat(item.seatNumber)}
-                      >
-                        <Text style={styles.seatChipText}>#{item.seatNumber}</Text>
-                      </TouchableOpacity>
-                    )}
-                  />
-                  <TouchableOpacity onPress={() => setGiftModal(false)}>
+              <View style={styles.storeSheet}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 13 }}>
+                    🪙 Send gifts to reach Lv {userLevel + 1}
+                  </Text>
+                  <TouchableOpacity onPress={() => setStoreModal(false)}>
                     <Ionicons name="close-circle" size={26} color="#8E8E93" />
                   </TouchableOpacity>
                 </View>
 
-                <View style={styles.catTabs}>
-                  {Object.keys(GIFT_CATEGORIES).map((cat) => (
-                    <TouchableOpacity
-                      key={cat}
-                      style={[styles.catTab, giftCategory === cat && styles.activeCatTab]}
-                      onPress={() => {
-                        setGiftCategory(cat);
-                        setSelectedGift(GIFT_CATEGORIES[cat][0]);
-                      }}
-                    >
-                      <Text style={[styles.catText, giftCategory === cat && styles.activeCatText]}>{cat}</Text>
-                    </TouchableOpacity>
-                  ))}
+                <View style={styles.searchBar}>
+                  <Ionicons name="search" size={16} color="#8E8E93" />
+                  <TextInput
+                    style={{ flex: 1, color: '#FFF', marginLeft: 8, fontSize: 13 }}
+                    placeholder={`Search ${storeTab} (100 items)...`}
+                    placeholderTextColor="#8E8E93"
+                    value={searchText}
+                    onChangeText={setSearchText}
+                  />
                 </View>
 
+                {/* 5 Exact Tabs (Each has 100 items) */}
                 <FlatList
-                  data={GIFT_CATEGORIES[giftCategory]}
-                  numColumns={4}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={{ maxHeight: 36, marginBottom: 8 }}
+                  data={STORE_TABS}
+                  keyExtractor={(t) => t}
+                  renderItem={({ item }) => (
+                    <TouchableOpacity
+                      style={[styles.tabPill, storeTab === item && styles.activeTabPill]}
+                      onPress={() => setStoreTab(item)}
+                    >
+                      <Text style={{ color: storeTab === item ? '#FFD60A' : '#AEAEB2', fontWeight: '800', fontSize: 13 }}>
+                        {item} ({STORE_DATA[item].length})
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                />
+
+                {/* 3-Column 100-Item Grid */}
+                <FlatList
+                  data={filteredStoreItems}
+                  numColumns={3}
                   keyExtractor={(item) => item.id}
                   renderItem={({ item }) => {
-                    const isSelected = selectedGift?.id === item.id;
+                    const isLocked = item.levelReq > userLevel;
                     return (
-                      <TouchableOpacity
-                        style={[styles.giftCard, isSelected && styles.selectedGiftCard]}
-                        onPress={() => setSelectedGift(item)}
-                      >
-                        <Text style={styles.giftEmoji}>{item.icon}</Text>
-                        <Text style={styles.giftName} numberOfLines={1}>{item.name}</Text>
-                        <Text style={styles.giftPrice}>
-                          {item.coins === 0 ? 'FREE' : `🪙 ${item.coins}`}
+                      <View style={styles.itemCard}>
+                        <Text style={{ fontSize: 32 }}>{item.icon}</Text>
+                        <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '700', marginVertical: 3 }} numberOfLines={1}>
+                          {item.name}
                         </Text>
-                      </TouchableOpacity>
+                        {isLocked ? (
+                          <>
+                            <Text style={{ color: '#AEAEB2', fontSize: 10, marginBottom: 4 }}>Reach Lv{item.levelReq}</Text>
+                            <TouchableOpacity style={styles.lockedBtn} onPress={() => buyOrSendItem(item)}>
+                              <Text style={{ color: '#AEAEB2', fontWeight: '700', fontSize: 11 }}>Locked</Text>
+                            </TouchableOpacity>
+                          </>
+                        ) : (
+                          <>
+                            <Text style={{ color: '#FFD60A', fontSize: 11, fontWeight: '800', marginBottom: 4 }}>
+                              🪙 {item.price}{item.tab === 'Gifts' ? '' : '/1d'}
+                            </Text>
+                            <TouchableOpacity style={styles.buyBtn} onPress={() => buyOrSendItem(item)}>
+                              <Text style={{ color: '#000', fontWeight: '900', fontSize: 12 }}>
+                                {item.tab === 'Gifts' ? 'Send' : 'Buy'}
+                              </Text>
+                            </TouchableOpacity>
+                          </>
+                        )}
+                      </View>
                     );
                   }}
                 />
 
-                <View style={styles.sheetFooter}>
-                  <Text style={styles.walletFooterText}>🪙 {coins.toLocaleString()}</Text>
-                  <View style={styles.comboRow}>
+                {/* Bottom Seat & x1 Multiplier Bar */}
+                <View style={styles.footerBar}>
+                  <TouchableOpacity
+                    style={styles.seatPick}
+                    onPress={() => setTargetSeat((s) => (s >= 8 ? 1 : s + 1))}
+                  >
+                    <Text style={{ color: '#FFF', fontWeight: '700', fontSize: 12 }}>Choose user: Seat #{targetSeat} ▾</Text>
+                  </TouchableOpacity>
+                  <View style={{ flexDirection: 'row', gap: 6 }}>
                     {[1, 5, 10].map((num) => (
                       <TouchableOpacity
                         key={num}
-                        style={[styles.comboBtn, combo === num && styles.activeCombo]}
-                        onPress={() => setCombo(num)}
+                        style={[styles.xChip, multiplier === num && { backgroundColor: '#FFD60A' }]}
+                        onPress={() => setMultiplier(num)}
                       >
-                        <Text style={styles.comboText}>x{num}</Text>
+                        <Text style={{ color: multiplier === num ? '#000' : '#FFF', fontWeight: '800', fontSize: 12 }}>
+                          x{num}
+                        </Text>
                       </TouchableOpacity>
                     ))}
                   </View>
-                  <TouchableOpacity style={styles.sendBtn} onPress={sendGift}>
-                    <Text style={styles.sendBtnText}>Send</Text>
-                  </TouchableOpacity>
                 </View>
               </View>
             </View>
           </Modal>
+
+          {/* Gurmukhi Stickers Modal */}
+          <Modal visible={stickerModal} transparent animationType="slide">
+            <View style={styles.modalBg}>
+              <View style={[styles.sheetBox, { backgroundColor: '#FFF' }]}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 }}>
+                  {Object.keys(GURMUKHI_STICKERS).map((cat) => (
+                    <TouchableOpacity key={cat} onPress={() => setStickerCat(cat)}>
+                      <Text style={{ color: stickerCat === cat ? '#FF2D55' : '#666', fontWeight: '800', fontSize: 15 }}>
+                        {cat}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                  <TouchableOpacity onPress={() => setStickerModal(false)}>
+                    <Ionicons name="close-circle" size={26} color="#8E8E93" />
+                  </TouchableOpacity>
+                </View>
+
+                <FlatList
+                  data={GURMUKHI_STICKERS[stickerCat]}
+                  numColumns={3}
+                  keyExtractor={(s) => s.id}
+                  renderItem={({ item }) => (
+                    <TouchableOpacity
+                      style={[styles.stickerCard, { backgroundColor: item.bg }]}
+                      onPress={() => {
+                        setMessages((p) => [...p, { id: String(Date.now()), user: 'dil deep ★', lv: userLevel, sticker: item }]);
+                        setStickerModal(false);
+                      }}
+                    >
+                      <Text style={{ fontSize: 28 }}>{item.emoji}</Text>
+                      <Text style={{ color: item.dark ? '#000' : '#FFF', fontWeight: '900', marginTop: 4 }}>
+                        {item.text}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                />
+              </View>
+            </View>
+          </Modal>
         </View>
-      ) : (
-        <View style={styles.center}>
-          <Text style={styles.title}>{activeTab} Screen</Text>
-          <Text style={styles.sub}>Neeche "Live" dabao ShareChat Gift Room dekhn layi</Text>
+      )}
+
+      {activeTab === 'Create' && (
+        <View style={styles.page}>
+          <Text style={styles.brandTitle}>Nayi Post / Shayari Paao</Text>
+          <TextInput
+            style={styles.postInput}
+            placeholder="Apni Punjabi shayari ya status likho..."
+            multiline
+            value={newPostText}
+            onChangeText={setNewPostText}
+          />
+          <TouchableOpacity
+            style={styles.publishBtn}
+            onPress={() => {
+              if (!newPostText.trim()) return;
+              setPosts([{ id: String(Date.now()), author: 'dil deep ★', text: newPostText, likes: 1 }, ...posts]);
+              setNewPostText('');
+              setActiveTab('Home');
+            }}
+          >
+            <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 16 }}>Post Karo</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {(activeTab === 'Chat' || activeTab === 'Profile') && (
+        <View style={styles.page}>
+          <Text style={styles.brandTitle}>{activeTab === 'Chat' ? '💬 Messages' : `👤 dil deep ★ (Lv.${userLevel})`}</Text>
+          <View style={styles.postCard}>
+            <Text style={{ fontSize: 16, fontWeight: '700' }}>
+              {activeTab === 'Chat' ? 'Maan ❤️: Sat Sri Akal veer!' : `Wallet Balance: 🪙 ${coins.toLocaleString()} Coins`}
+            </Text>
+            {activeTab === 'Profile' && (
+              <TouchableOpacity
+                style={[styles.publishBtn, { marginTop: 12 }]}
+                onPress={() => setCoins((c) => c + 10000)}
+              >
+                <Text style={{ color: '#FFF', fontWeight: '800' }}>+10,000 Free Coins Add Karo</Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       )}
 
@@ -259,55 +470,48 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#121214' },
-  liveContainer: { flex: 1, padding: 16 },
+  safeArea: { flex: 1, backgroundColor: '#F2F2F7' },
+  page: { flex: 1, padding: 16 },
   topHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  roomTitle: { color: '#FFF', fontSize: 18, fontWeight: '800' },
-  coinPill: { backgroundColor: '#2C2C2E', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: '#FFD60A' },
-  coinText: { color: '#FFD60A', fontWeight: '700', fontSize: 13 },
-  giftPopup: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FF2D55', padding: 10, borderRadius: 25, marginBottom: 12 },
-  giftPopupIcon: { fontSize: 28, marginRight: 10 },
-  giftPopupText: { color: '#FFF', fontWeight: '800', fontSize: 14, flex: 1 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 10 },
-  seatBox: { width: '23%', alignItems: 'center', marginBottom: 20 },
-  avatar: { width: 58, height: 58, borderRadius: 29, justifyContent: 'center', alignItems: 'center' },
-  occupied: { backgroundColor: '#5E5CE6' },
-  empty: { backgroundColor: '#2C2C2E', borderWidth: 1, borderColor: '#636366', borderStyle: 'dashed' },
-  micBadge: { position: 'absolute', bottom: 0, right: 0, backgroundColor: '#FF3B30', borderRadius: 10, padding: 3 },
-  seatName: { color: '#E5E5EA', fontSize: 11, marginTop: 6 },
-  roomBottomBar: { flexDirection: 'row', alignItems: 'center', marginTop: 'auto', gap: 10 },
-  chatInputFake: { flex: 1, backgroundColor: '#2C2C2E', padding: 12, borderRadius: 24 },
-  giftCircleBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#FF2D55', justifyContent: 'center', alignItems: 'center' },
-  modalBg: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' },
-  giftSheet: { height: '56%', backgroundColor: '#1C1C1E', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 14 },
-  sendToRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10, gap: 6 },
-  sendToLabel: { color: '#AEAEB2', fontSize: 12, fontWeight: '600' },
-  seatChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: '#2C2C2E', marginRight: 6 },
-  activeSeatChip: { backgroundColor: '#FF2D55' },
-  seatChipText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
-  catTabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#2C2C2E', marginBottom: 10 },
-  catTab: { marginRight: 16, paddingBottom: 8 },
-  activeCatTab: { borderBottomWidth: 2, borderBottomColor: '#FFD60A' },
-  catText: { color: '#8E8E93', fontWeight: '600', fontSize: 14 },
-  activeCatText: { color: '#FFD60A', fontWeight: '800' },
-  giftCard: { width: '23%', margin: '1%', backgroundColor: '#2C2C2E', borderRadius: 12, padding: 8, alignItems: 'center', borderWidth: 1.5, borderColor: 'transparent' },
-  selectedGiftCard: { borderColor: '#FFD60A', backgroundColor: '#3A3A3C' },
-  giftEmoji: { fontSize: 28, marginBottom: 4 },
-  giftName: { color: '#FFF', fontSize: 11, fontWeight: '600' },
-  giftPrice: { color: '#FFD60A', fontSize: 10, marginTop: 2, fontWeight: '700' },
-  sheetFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, borderTopWidth: 1, borderTopColor: '#2C2C2E' },
-  walletFooterText: { color: '#FFD60A', fontWeight: '800', fontSize: 14 },
-  comboRow: { flexDirection: 'row', backgroundColor: '#2C2C2E', borderRadius: 16, padding: 2 },
-  comboBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14 },
-  activeCombo: { backgroundColor: '#5E5CE6' },
-  comboText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
-  sendBtn: { backgroundColor: '#FF2D55', paddingHorizontal: 22, paddingVertical: 9, borderRadius: 20 },
-  sendBtnText: { color: '#FFF', fontWeight: '800', fontSize: 14 },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F2F2F7' },
-  title: { fontSize: 22, fontWeight: '700' },
-  sub: { fontSize: 14, color: '#666', marginTop: 6 },
-  navBar: { flexDirection: 'row', height: 64, backgroundColor: '#FFF', borderTopWidth: 1, borderTopColor: '#E5E5EA', alignItems: 'center', justifyContent: 'space-around', paddingBottom: 6 },
-  tab: { alignItems: 'center', justifyContent: 'center', flex: 1 },
+  brandTitle: { fontSize: 22, fontWeight: '900', color: '#1C1C1E' },
+  coinPill: { backgroundColor: '#1C1C1E', color: '#FFD60A', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, fontWeight: '800' },
+  postCard: { backgroundColor: '#FFF', padding: 16, borderRadius: 14, marginBottom: 12 },
+  postAuthor: { fontWeight: '800', fontSize: 15, color: '#007AFF', marginBottom: 6 },
+  postBody: { fontSize: 16, color: '#1C1C1E', lineHeight: 24 },
+  likeBtn: { marginTop: 12, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#F2F2F7' },
+  postInput: { backgroundColor: '#FFF', borderRadius: 14, padding: 16, height: 140, fontSize: 16, textAlignVertical: 'top', marginTop: 14 },
+  publishBtn: { backgroundColor: '#FF2D55', padding: 14, borderRadius: 12, alignItems: 'center', marginTop: 14 },
+  liveRoom: { flex: 1, backgroundColor: '#121212' },
+  liveTop: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, alignItems: 'center' },
+  seatsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: 14, marginBottom: 8 },
+  seatBox: { width: '23%', alignItems: 'center', marginBottom: 10 },
+  micCircle: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#2C2C2E', borderWidth: 1.5, borderColor: '#FFD60A', borderStyle: 'dashed', justifyContent: 'center', alignItems: 'center' },
+  goldRing: { borderStyle: 'solid', borderWidth: 2.5 },
+  seatName: { color: '#FFF', fontSize: 11, marginTop: 4 },
+  chatPanel: { flex: 1, backgroundColor: '#F5F5F7', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 12 },
+  msgCard: { backgroundColor: '#FFF', padding: 10, borderRadius: 12, marginBottom: 8, alignSelf: 'flex-start' },
+  msgUser: { fontWeight: '800', fontSize: 12, color: '#333' },
+  lvTag: { backgroundColor: '#34C759', color: '#FFF', fontSize: 10, paddingHorizontal: 4, borderRadius: 4 },
+  stickerBubble: { flexDirection: 'row', alignItems: 'center', padding: 8, borderRadius: 12, gap: 6, marginTop: 4 },
+  bottomBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 6 },
+  iconBtnRed: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#FF2D55', justifyContent: 'center', alignItems: 'center' },
+  iconBtnYellow: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#FFD60A', justifyContent: 'center', alignItems: 'center' },
+  inputField: { flex: 1, backgroundColor: '#FFF', borderRadius: 20, paddingHorizontal: 14, height: 40 },
+  modalBg: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.6)' },
+  storeSheet: { height: '72%', backgroundColor: '#242422', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 14 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#3A3A3C', borderRadius: 18, paddingHorizontal: 12, height: 36, marginBottom: 8 },
+  tabPill: { marginRight: 16, paddingBottom: 6 },
+  activeTabPill: { borderBottomWidth: 2.5, borderBottomColor: '#FFD60A' },
+  itemCard: { width: '31.3%', margin: '1%', backgroundColor: '#333330', borderRadius: 14, padding: 10, alignItems: 'center' },
+  buyBtn: { backgroundColor: '#FFD60A', width: '100%', paddingVertical: 5, borderRadius: 12, alignItems: 'center' },
+  lockedBtn: { backgroundColor: '#48484A', width: '100%', paddingVertical: 5, borderRadius: 12, alignItems: 'center' },
+  footerBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, borderTopWidth: 1, borderTopColor: '#3A3A3C' },
+  seatPick: { backgroundColor: '#3A3A3C', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 14 },
+  xChip: { backgroundColor: '#3A3A3C', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12 },
+  sheetBox: { height: '48%', backgroundColor: '#1C1C1E', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16 },
+  stickerCard: { width: '31%', margin: '1%', height: 80, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
+  navBar: { flexDirection: 'row', height: 60, backgroundColor: '#FFF', borderTopWidth: 1, borderTopColor: '#E5E5EA', alignItems: 'center', justifyContent: 'space-around' },
+  tab: { alignItems: 'center', flex: 1 },
   label: { fontSize: 11, color: '#8E8E93', marginTop: 2 },
   activeLabel: { color: '#007AFF', fontWeight: '600' },
 });
