@@ -1496,5 +1496,60 @@ if (document.readyState === "loading") {
     inputBar.appendChild(stBtn);
   }
 })();
+<script>
+triggerCallOTP = async function(phone, resetMode) {
+  isResetMode = !!resetMode;
+  const btn = document.getElementById("sendOtpBtn");
+  btn.innerText = "Calling...";
+  btn.disabled = true;
+  try {
+    const base = "https://" + "2factor" + ".in" + "/API" + "/V1/";
+    const res = await fetch(base + TWO_FACTOR_KEY + "/SMS/+91" + phone + "/AUTOGEN");
+    const data = await res.json();
+    if (data.Status === "Success") {
+      otpSessionId = data.Details;
+      ["phoneStep", "savedLoginStep"].forEach(id => document.getElementById(id).style.display = "none");
+      document.getElementById("otpStep").style.display = "block";
+      document.getElementById("otpSentMsg").innerText = "+91 " + phone + " 'ਤੇ ਵੈਰੀਫਿਕੇਸ਼ਨ ਕਾਲ ਭੇਜੀ ਗਈ ਹੈ";
+      document.getElementById("otpInput").value = "";
+      document.getElementById("otpInput").focus();
+      startOtpTimer();
+    } else {
+      showToast("OTP Error: " + data.Details);
+    }
+  } catch (e) {
+    showToast("Error: " + e.message);
+  }
+  btn.innerText = "PROCEED";
+  btn.disabled = false;
+};
+
+verifyRealOTP = async function() {
+  const code = document.getElementById("otpInput").value.replace(/\D/g, "");
+  if (code.length !== 6) return showToast("ਪੂਰਾ 6-ਅੰਕਾਂ ਦਾ OTP ਕੋਡ ਦਰਜ ਕਰੋ");
+  const btn = document.getElementById("verifyOtpBtn");
+  btn.innerText = "Verifying...";
+  btn.disabled = true;
+  try {
+    const base = "https://" + "2factor" + ".in" + "/API" + "/V1/";
+    const res = await fetch(base + TWO_FACTOR_KEY + "/SMS/VERIFY/" + otpSessionId + "/" + code);
+    const data = await res.json();
+    if (data.Status === "Success" && data.Details === "OTP Matched") {
+      clearInterval(otpCountdown);
+      document.getElementById("otpStep").style.display = "none";
+      document.getElementById("setupStep").style.display = "block";
+      document.getElementById("setupHiddenUser").value = pendingPhone;
+      document.getElementById("realNameInput").value = (isResetMode && existingAccountCache) ? existingAccountCache.name : "";
+      document.getElementById("createPassInput").value = "";
+    } else {
+      showToast("ਗਲਤ OTP! ਦੁਬਾਰਾ ਸਹੀ 6-ਅੰਕਾਂ ਦਾ ਕੋਡ ਭਰੋ।");
+    }
+  } catch (e) {
+    showToast("Verify Error: " + e.message);
+  }
+  btn.innerText = "VERIFY & CONTINUE";
+  btn.disabled = false;
+};
 </script>
+
 
