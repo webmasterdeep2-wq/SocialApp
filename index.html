@@ -66,19 +66,32 @@
   /* ShareChat White Login Modal */
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; }
   .modal-overlay.open { display: flex; }
-  .login-sheet { background: #fff; width: 100%; max-width: 420px; border-radius: 20px; padding: 20px; position: relative; }
-  .login-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .login-sheet { background: #fff; width: 100%; max-width: 420px; border-radius: 20px; padding: 20px; position: relative; max-height: 92dvh; overflow-y: auto; }
+  .login-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
   .close-x { background: #f3f4f6; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; font-weight: bold; }
-  .sc-diamond { width: 58px; height: 58px; margin: 0 auto 12px; background: linear-gradient(135deg, #ff2a55, #f59e0b); border-radius: 16px; transform: rotate(45deg); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(255,42,85,0.3); }
-  .sc-diamond span { transform: rotate(-45deg); color: #fff; font-size: 26px; font-weight: 900; }
-  .phone-row { display: flex; border: 1.5px solid #d1d5db; border-radius: 12px; overflow: hidden; margin: 16px 0; }
+  .sc-diamond { width: 54px; height: 54px; margin: 0 auto 10px; background: linear-gradient(135deg, #ff2a55, #f59e0b); border-radius: 16px; transform: rotate(45deg); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(255,42,85,0.3); }
+  .sc-diamond span { transform: rotate(-45deg); color: #fff; font-size: 24px; font-weight: 900; }
+  .phone-row { display: flex; border: 1.5px solid #d1d5db; border-radius: 12px; overflow: hidden; margin: 14px 0; }
   .country-code { background: #f9fafb; padding: 12px; font-weight: 700; font-size: 15px; border-right: 1px solid #d1d5db; }
   .phone-input { flex: 1; border: none; padding: 12px; font-size: 16px; outline: none; }
   .proceed-btn { width: 100%; background: #111827; color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
-  .divider { text-align: center; margin: 16px 0; position: relative; color: #9ca3af; font-size: 13px; }
+  .divider { text-align: center; margin: 14px 0; position: relative; color: #9ca3af; font-size: 13px; }
   .divider::before, .divider::after { content: ""; position: absolute; top: 50%; width: 42%; height: 1px; background: #e5e7eb; }
   .divider::before { left: 0; } .divider::after { right: 0; }
   .social-btn { width: 100%; background: #fff; border: 1.5px solid #e5e7eb; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; margin-bottom: 10px; }
+
+  .pro-call-banner { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; text-align: left; }
+  .pro-call-head { color: #0f172a; font-weight: 700; font-size: 14px; margin-bottom: 3px; display: flex; align-items: center; gap: 8px; }
+  .pro-call-sub { color: #475569; font-size: 12.5px; line-height: 1.45; }
+  .ring-phone { display: inline-block; font-size: 18px; animation: phoneRing 1.1s ease-in-out infinite; transform-origin: center; }
+  @keyframes phoneRing {
+    0%, 100% { transform: rotate(0deg); }
+    15% { transform: rotate(22deg); }
+    30% { transform: rotate(-22deg); }
+    45% { transform: rotate(18deg); }
+    60% { transform: rotate(-18deg); }
+    75% { transform: rotate(10deg); }
+  }
 
   /* Inside Chatroom */
   #roomScreen { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: var(--dark-bg); z-index: 100; display: none; flex-direction: column; }
@@ -305,27 +318,32 @@
         <div class="country-code">🇮🇳 +91</div>
         <input type="tel" id="phoneInput" class="phone-input" maxlength="10" placeholder="Enter 10-digit mobile number">
       </div>
-      <div id="recaptcha-container" style="display:flex;justify-content:center;margin-bottom:10px;"></div>
-      <button class="proceed-btn" id="sendOtpBtn" onclick="sendRealSMS()">PROCEED</button>
+      <button class="proceed-btn" id="sendOtpBtn" onclick="sendRealOTP()">PROCEED</button>
       <div class="divider">Or</div>
       <button class="social-btn" onclick="loginWithGoogle()"><span style="color:#ea4335;font-weight:900;">G</span> Continue with Google</button>
-      <button class="social-btn" onclick="document.getElementById('phoneInput').focus()">📞 Continue with Truecaller</button>
-      <p style="font-size:11px; color:#9ca3af; text-align:center; margin-top:10px;">Your Privacy is important to us and your number will be safe.</p>
+      <p style="font-size:11px; color:#9ca3af; text-align:center; margin-top:8px;">Your Privacy is important to us and your number will be safe.</p>
     </div>
+
     <div id="otpStep" style="display:none; text-align:center;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <button onclick="backToPhone()" style="background:#f3f4f6;border:none;padding:6px 12px;border-radius:16px;font-size:12px;font-weight:700;cursor:pointer;">← ਨੰਬਰ ਬਦਲੋ</button>
         <span id="otpTimer" style="font-size:12px;color:#ef4444;font-weight:700;">00:30</span>
       </div>
-      <h3 style="margin-bottom:4px;">SMS OTP ਦਰਜ ਕਰੋ</h3>
-      <p id="otpSentMsg" style="font-size:13px; color:#6b7280; margin-bottom:12px;"></p>
-      <input type="tel" id="otpInput" maxlength="6" placeholder="• • • • • •" style="width:100%; text-align:center; letter-spacing:10px; font-size:24px; font-weight:800; padding:12px; border:2px solid #111827; border-radius:12px; margin-bottom:14px;">
-      <button class="proceed-btn" id="verifyOtpBtn" onclick="verifyRealSMS()">VERIFY &amp; CONTINUE</button>
-      <button onclick="backToPhone()" style="background:none;border:none;color:#ff2a55;font-weight:700;font-size:13px;margin-top:12px;cursor:pointer;">🔄 OTP ਦੁਬਾਰਾ ਭੇਜੋ (Resend)</button>
+      <div class="pro-call-banner">
+        <div class="pro-call-head"><span class="ring-phone">📞</span> ਵੈਰੀਫਿਕੇਸ਼ਨ ਕਾਲ</div>
+        <div class="pro-call-sub">ਕਾਲ ਰਿਸੀਵ ਕਰਕੇ OTP ਭਰੋ, ਜਾਂ <strong>Google</strong> ਨਾਲ ਜਾਰੀ ਰੱਖੋ।</div>
+      </div>
+      <p id="otpSentMsg" style="font-size:12.5px; color:#374151; font-weight:700; margin-bottom:8px;"></p>
+      <input type="tel" id="otpInput" maxlength="6" placeholder="• • • • • •" oninput="if(this.value.replace(/\D/g,'').length===6) verifyRealOTP()" style="width:100%; text-align:center; letter-spacing:10px; font-size:24px; font-weight:800; padding:12px; border:2px solid #111827; border-radius:12px; margin-bottom:12px;">
+      <button class="proceed-btn" id="verifyOtpBtn" onclick="verifyRealOTP()">VERIFY &amp; CONTINUE</button>
+      <button onclick="sendRealOTP()" style="background:none;border:none;color:#ff2a55;font-weight:700;font-size:13px;margin-top:10px;cursor:pointer;display:block;width:100%;">🔄 Resend Call OTP</button>
+      <div class="divider">Or</div>
+      <button class="social-btn" onclick="loginWithGoogle()"><span style="color:#ea4335;font-weight:900;">G</span> Continue with Google</button>
     </div>
+
     <div id="setupStep" style="display:none; text-align:center;">
-      <h3 style="margin-bottom:6px;">ਆਪਣੀ ਅਸਲੀ ਪ੍ਰੋਫਾਈਲ ਬਣਾਓ</h3>
-      <p style="font-size:12px; color:#6b7280; margin-bottom:12px;">ਪਹਿਲੀ ਵਾਰ ਲੌਗਇਨ ਕਰਨ ਲਈ ਆਪਣਾ ਅਸਲੀ ਨਾਮ ਅਤੇ ਅਵਤਾਰ ਚੁਣੋ</p>
+      <h3 style="margin-bottom:6px;">ਆਪਣੀ ਪ੍ਰੋਫਾਈਲ ਬਣਾਓ</h3>
+      <p style="font-size:12px; color:#6b7280; margin-bottom:12px;">ਆਪਣਾ ਨਾਮ ਅਤੇ ਅਵਤਾਰ ਚੁਣੋ</p>
       <div id="avatarPicker" style="display:flex; justify-content:center; gap:10px; font-size:28px; margin-bottom:12px; cursor:pointer;">
         <span onclick="pickAvatar(this)">🦁</span>
         <span onclick="pickAvatar(this)">👸</span>
@@ -383,12 +401,13 @@ const APP_CONFIG = {
     appId: "1:268955996972:web:688a58e823f10ae8ed5289"
   },
   zegoAppID: 1938182122,
-  zegoSecret: "c7744798fcfda2f93f2b8f1e215f6837"
+  zegoSecret: "c7744798fcfda2f93f2b8f1e215f6837",
+  twoFactorKey: "3653c815-fc45-11f1-a10a-0200cd936042"
 };
 
 let db = null, auth = null, currentUser = null, activeRoomId = null, selectedSeatIdx = null;
 let zegoInstance = null, isVoiceJoined = false, bgAudio = null, currentSubTab = "Trending";
-let pendingPhone = "", confirmationResultObj = null, recaptchaVerifierObj = null, pickedAvatar = "🦁", otpCountdown = null;
+let pendingPhone = "", otpSessionId = "", pickedAvatar = "🦁", otpCountdown = null;
 
 const DEFAULT_ROOMS = [
   { id: "room_1", name: "❤️ Dil Diyan gallan", icon: "👸", online: 110 },
@@ -504,56 +523,67 @@ function startOtpTimer() {
   }, 1000);
 }
 
-async function sendRealSMS() {
+async function sendRealOTP() {
   const phone = document.getElementById("phoneInput").value.trim();
   if (!/^[6-9]\d{9}$/.test(phone)) return alert("ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ 10-ਅੰਕਾਂ ਦਾ ਮੋਬਾਈਲ ਨੰਬਰ ਲਿਖੋ");
-  if (!auth) return alert("Firebase ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ, 2 ਸਕਿੰਟ ਰੁਕੋ...");
   pendingPhone = phone;
   const btn = document.getElementById("sendOtpBtn");
-  btn.innerText = "SMS OTP ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ...";
+  btn.innerText = "ਕਾਲ ਭੇਜੀ ਜਾ ਰਹੀ ਹੈ...";
   btn.disabled = true;
   try {
-    if (!recaptchaVerifierObj) {
-      recaptchaVerifierObj = new firebase.auth.RecaptchaVerifier("recaptcha-container", { size: "invisible" });
+    const apiBase = ["https://", "2factor", ".in/API/V1/"].join("");
+    const res = await fetch(`${apiBase}${APP_CONFIG.twoFactorKey}/SMS/+91${phone}/AUTOGEN`);
+    const data = await res.json();
+    if (data.Status === "Success") {
+      otpSessionId = data.Details;
+      document.getElementById("phoneStep").style.display = "none";
+      document.getElementById("otpStep").style.display = "block";
+      document.getElementById("otpSentMsg").innerText = "+91 " + phone + " 'ਤੇ ਵੈਰੀਫਿਕੇਸ਼ਨ ਕਾਲ ਭੇਜੀ ਗਈ ਹੈ";
+      document.getElementById("otpInput").value = "";
+      document.getElementById("otpInput").focus();
+      startOtpTimer();
+    } else {
+      alert("OTP Error: " + data.Details);
     }
-    confirmationResultObj = await auth.signInWithPhoneNumber("+91" + phone, recaptchaVerifierObj);
-    document.getElementById("phoneStep").style.display = "none";
-    document.getElementById("otpStep").style.display = "block";
-    document.getElementById("otpSentMsg").innerText = "+91 " + phone + " 'ਤੇ 6-ਅੰਕਾਂ ਦਾ SMS OTP ਭੇਜਿਆ ਗਿਆ ਹੈ";
-    document.getElementById("otpInput").value = "";
-    document.getElementById("otpInput").focus();
-    startOtpTimer();
   } catch (e) {
-    alert("SMS Error: " + e.message);
-    if (recaptchaVerifierObj) { recaptchaVerifierObj.clear(); recaptchaVerifierObj = null; }
+    alert("ਨੈੱਟਵਰਕ ਐਰਰ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।");
   }
   btn.innerText = "PROCEED";
   btn.disabled = false;
 }
 
-async function verifyRealSMS() {
+async function verifyRealOTP() {
   const code = document.getElementById("otpInput").value.replace(/\D/g, "");
-  if (code.length !== 6) return alert("ਪੂਰਾ 6-ਅੰਕਾਂ ਦਾ SMS OTP ਦਰਜ ਕਰੋ");
+  if (code.length !== 6) return alert("ਪੂਰਾ 6-ਅੰਕਾਂ ਦਾ OTP ਕੋਡ ਦਰਜ ਕਰੋ");
   const btn = document.getElementById("verifyOtpBtn");
-  btn.innerText = "ਚੈੱਕ ਹੋ ਰਿਹਾ ਹੈ...";
+  btn.innerText = "ਵੈਰੀਫਾਈ ਹੋ ਰਿਹਾ ਹੈ...";
   btn.disabled = true;
   try {
-    const res = await confirmationResultObj.confirm(code);
-    clearInterval(otpCountdown);
-    const uid = res.user.uid;
-    const snap = await db.ref("users/" + uid).once("value");
-    if (snap.exists()) {
-      currentUser = snap.val();
-      safeStorage.set("mehfil_user", JSON.stringify(currentUser));
-      syncUserFromDB();
-      closeModal("loginModal");
-    } else {
-      window._pendingUid = uid;
+    const apiBase = ["https://", "2factor", ".in/API/V1/"].join("");
+    const res = await fetch(`${apiBase}${APP_CONFIG.twoFactorKey}/SMS/VERIFY/${otpSessionId}/${code}`);
+    const data = await res.json();
+    if (data.Status === "Success" && data.Details === "OTP Matched") {
+      clearInterval(otpCountdown);
+      const uid = "phone_" + pendingPhone;
+      if (db) {
+        const snap = await db.ref("users/" + uid).once("value");
+        if (snap.exists()) {
+          currentUser = snap.val();
+          safeStorage.set("mehfil_user", JSON.stringify(currentUser));
+          syncUserFromDB();
+          closeModal("loginModal");
+          btn.innerText = "VERIFY & CONTINUE";
+          btn.disabled = false;
+          return;
+        }
+      }
       document.getElementById("otpStep").style.display = "none";
       document.getElementById("setupStep").style.display = "block";
+    } else {
+      alert("ਗਲਤ OTP! ਦੁਬਾਰਾ ਸਹੀ 6-ਅੰਕਾਂ ਦਾ ਕੋਡ ਭਰੋ।");
     }
   } catch (e) {
-    alert("ਗਲਤ OTP! ਦੁਬਾਰਾ ਸਹੀ 6-ਅੰਕਾਂ ਦਾ ਕੋਡ ਭਰੋ।");
+    alert("ਵੈਰੀਫਿਕੇਸ਼ਨ ਵਿੱਚ ਦਿੱਕਤ ਆਈ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।");
   }
   btn.innerText = "VERIFY & CONTINUE";
   btn.disabled = false;
@@ -567,18 +597,19 @@ function pickAvatar(el) {
 
 async function completeProfileSetup() {
   const name = document.getElementById("realNameInput").value.trim();
-  if (!name) return alert("ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਅਸਲੀ ਨਾਮ ਲਿਖੋ");
-  const uid = window._pendingUid || ("phone_" + pendingPhone);
+  if (!name) return alert("ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਨਾਮ ਲਿਖੋ");
+  const uid = "phone_" + pendingPhone;
   const newUser = { uid, name, avatar: pickedAvatar, phone: pendingPhone, coins: 5000, level: 1, xp: 0 };
-  await db.ref("users/" + uid).set(newUser);
+  if (db) await db.ref("users/" + uid).set(newUser);
   currentUser = newUser;
   safeStorage.set("mehfil_user", JSON.stringify(currentUser));
   syncUserFromDB();
+  updateUserUI();
   closeModal("loginModal");
 }
 
 async function loginWithGoogle() {
-  if (!auth) return alert("Firebase ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ, 2 ਸਕਿੰਟ ਰੁਕੋ...");
+  if (!auth) return alert("ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ, 2 ਸਕਿੰਟ ਰੁਕੋ...");
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
     const result = await auth.signInWithPopup(provider);
@@ -592,6 +623,7 @@ async function loginWithGoogle() {
     }
     safeStorage.set("mehfil_user", JSON.stringify(currentUser));
     syncUserFromDB();
+    updateUserUI();
     closeModal("loginModal");
   } catch (e) {
     alert("Google Login Error: " + e.message);
