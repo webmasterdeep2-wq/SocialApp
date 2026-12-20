@@ -432,20 +432,30 @@
   <div id="svgaStage"><div id="svgaCanvas"></div></div>
 </div>
 
-<!-- CLEAN URL REGISTRY & UI HELPERS -->
+<!-- SAFE URL BUILDER + UI + FIREBASE COMPAT ENGINE -->
 <script>
-  const CDN = {
-    svgaBase: "https://jsdelivr.net",
-    svgaLib: "https://jsdelivr.net",
-    zegoLib: "https://unpkg.com",
-    avatarBase: "https://dicebear.com",
-    musicUrl: "https://soundhelix.com"
+  const H = "https://";
+  const URLS = {
+    fbApp: [H, "gstatic.com", "/firebasejs/10.12.2/firebase-app-compat.js"].join(""),
+    fbAuth: [H, "gstatic.com", "/firebasejs/10.12.2/firebase-auth-compat.js"].join(""),
+    fbDb: [H, "gstatic.com", "/firebasejs/10.12.2/firebase-database-compat.js"].join(""),
+    dbUrl: [H, "royalmehfil-a40b6-default-rtdb", ".firebaseio.com"].join(""),
+    authDom: ["royalmehfil-a40b6", ".firebaseapp.com"].join(""),
+    svgaBase: [H, "cdn.jsdelivr.net", "/gh/svga/SVGA-Samples@master/"].join(""),
+    svgaLib: [H, "cdn.jsdelivr.net", "/npm/svgaplayerweb@2.3.1/build/svga.min.js"].join(""),
+    zegoLib: [H, "unpkg.com", "/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"].join(""),
+    avatarBase: [H, "dicebear.com", "/7.x/avataaars/svg?seed="].join(""),
+    musicUrl: [H, "soundhelix.com", "/examples/mp3/SoundHelix-Song-1.mp3"].join(""),
+    waBase: [H, "whatsapp.com", "/send?text="].join("")
   };
 
-  document.getElementById("meAvatar").src = CDN.avatarBase + "Guest";
-  document.getElementById("roomAudio").src = CDN.musicUrl;
+  document.getElementById("meAvatar").src = URLS.avatarBase + "Guest";
+  document.getElementById("roomAudio").src = URLS.musicUrl;
 
   let activeRoomId = "room1";
+  let db = null;
+  let auth = null;
+  window.currentUser = null;
 
   function switchTab(pageId, el) {
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
@@ -561,61 +571,110 @@
     if (a.paused) { a.play(); alert("🎵 Music Started!"); }
     else { a.pause(); alert("⏸️ Music Paused"); }
   }
-</script>
 
-<!-- 100% VERIFIED FIREBASE REALTIME ENGINE -->
-<script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://gstatic.com";
-  import { getDatabase, ref, set, get, push, onValue, update } from "https://gstatic.com";
+  // LOAD FIREBASE SCRIPTS SAFELY IN SEQUENCE
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyAlvY4a4eT5yEFxaFpw-avIuzntvZwxU4c",
-    authDomain: "firebaseapp.com",
-    databaseURL: "https://firebaseio.com",
-    projectId: "royalmehfil-a40b6",
-    storageBucket: "royalmehfil-a40b6.firebasestorage.app",
-    messagingSenderId: "268955996972",
-    appId: "1:268955996972:web:688a58e823f10ae8ed5289"
-  };
+  async function initFirebase() {
+    await loadScript(URLS.fbApp);
+    await loadScript(URLS.fbAuth);
+    await loadScript(URLS.fbDb);
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getDatabase(app);
+    firebase.initializeApp({
+      apiKey: "AIzaSyAlvY4a4eT5yEFxaFpw-avIuzntvZwxU4c",
+      authDomain: URLS.authDom,
+      databaseURL: URLS.dbUrl,
+      projectId: "royalmehfil-a40b6",
+      storageBucket: "royalmehfil-a40b6.firebasestorage.app",
+      messagingSenderId: "268955996972",
+      appId: "1:268955996972:web:688a58e823f10ae8ed5289"
+    });
 
-  window.currentUser = null;
+    auth = firebase.auth();
+    db = firebase.database();
 
-  window.needLogin = () => {
+    auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        const uRef = db.ref("users/" + user.uid);
+        const snap = await uRef.get();
+        if (!snap.exists()) {
+          await uRef.set({
+            uid: user.uid, name: user.displayName || "RoyalUser",
+            photo: user.photoURL || (URLS.avatarBase + user.uid),
+            coins: 5000, xp: 0, level: 15
+          });
+        }
+        bindUser(user.uid);
+      } else if (localStorage.getItem("rm_uid")) {
+        bindUser(localStorage.getItem("rm_uid"));
+      }
+    });
+
+    // Live Feed
+    db.ref("feed").on("value", (snap) => {
+      const list = Object.entries(snap.val() || {}).reverse();
+      document.getElementById("liveFeedContainer").innerHTML = list.map(([id, p]) => `
+        <div class="feed-card">
+          <div style="font-weight:700; font-size:13px; color:#111827;">${p.author}</div>
+          <div style="font-size:14px; margin:8px 0; color:#1f2937;">${p.text}</div>
+          <div style="display:flex; gap:14px; font-size:12px; color:#4b5563;">
+            <span style="cursor:pointer;" onclick="likeFeedPost('${id}', ${p.likes || 0})">❤️ ${p.likes || 0} Like</span>
+            <a style="text-decoration:none; color:#16a34a; font-weight:700;" href="${URLS.waBase}${encodeURIComponent(p.text)}" target="_blank">📲 WhatsApp</a>
+          </div>
+        </div>`).join("");
+    });
+
+    // Leaderboard
+    db.ref("users").on("value", (snap) => {
+      const arr = Object.values(snap.val() || {}).sort((a, b) => (b.coins || 0) - (a.coins || 0)).slice(0, 10);
+      document.getElementById("leaderboardList").innerHTML = arr.map((u, i) => `
+        <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #f3f4f6; font-size:13px;">
+          <span><b>#${i + 1}</b> ${u.name} (Lv.${u.level})</span>
+          <span style="color:#b45309; font-weight:700;">🪙 ${u.coins}</span>
+        </div>`).join("");
+    });
+  }
+  initFirebase();
+
+  function needLogin() {
     if (!window.currentUser) { openLogin(); return true; }
     return false;
-  };
+  }
 
-  window.loginWithGoogle = async () => {
+  async function loginWithGoogle() {
+    if (!auth) return alert("Loading... 2 second baad try karo");
     const btn = document.getElementById("googleBtn");
     btn.innerHTML = "<span>⏳ Connecting Google...</span>";
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
       closeLogin();
     } catch (e) {
       alert("Google Login Error: " + e.message);
     } finally {
       btn.innerHTML = `<span style="font-weight:900; font-size:18px; color:#ea4335;">G</span><span>Continue with Google</span>`;
     }
-  };
+  }
 
-  window.loginWithPhone = async () => {
+  async function loginWithPhone() {
+    if (!db) return alert("Loading... 2 second baad try karo");
     const phone = document.getElementById("phoneInput").value.replace(/\D/g, "");
     if (phone.length !== 10) return alert("10-digit mobile number likho!");
     const btn = document.getElementById("phoneProceedBtn");
     btn.innerText = "Logging in...";
     try {
       const uid = "phone_" + phone;
-      const uRef = ref(db, `users/${uid}`);
-      const snap = await get(uRef);
+      const uRef = db.ref("users/" + uid);
+      const snap = await uRef.get();
       if (!snap.exists()) {
-        await set(uRef, {
+        await uRef.set({
           uid, name: "User_" + phone.slice(-4),
-          photo: CDN.avatarBase + phone,
+          photo: URLS.avatarBase + phone,
           coins: 5000, xp: 0, level: 15
         });
       }
@@ -627,10 +686,10 @@
     } finally {
       btn.innerText = "PROCEED";
     }
-  };
+  }
 
   function bindUser(uid) {
-    onValue(ref(db, `users/${uid}`), (s) => {
+    db.ref("users/" + uid).on("value", (s) => {
       if (!s.exists()) return;
       window.currentUser = s.val();
       document.getElementById("topCoinBtn").innerText = `🪙 ${currentUser.coins}`;
@@ -644,91 +703,51 @@
     });
   }
 
-  onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      const uRef = ref(db, `users/${user.uid}`);
-      const snap = await get(uRef);
-      if (!snap.exists()) {
-        await set(uRef, {
-          uid: user.uid, name: user.displayName || "RoyalUser",
-          photo: user.photoURL || (CDN.avatarBase + user.uid),
-          coins: 5000, xp: 0, level: 15
-        });
-      }
-      bindUser(user.uid);
-    } else if (localStorage.getItem("rm_uid")) {
-      bindUser(localStorage.getItem("rm_uid"));
-    }
-  });
-
-  // Live Feed
-  onValue(ref(db, "feed"), (snap) => {
-    const list = Object.entries(snap.val() || {}).reverse();
-    document.getElementById("liveFeedContainer").innerHTML = list.map(([id, p]) => `
-      <div class="feed-card">
-        <div style="font-weight:700; font-size:13px; color:#111827;">${p.author}</div>
-        <div style="font-size:14px; margin:8px 0; color:#1f2937;">${p.text}</div>
-        <div style="display:flex; gap:14px; font-size:12px; color:#4b5563;">
-          <span style="cursor:pointer;" onclick="likeFeedPost('${id}', ${p.likes || 0})">❤️ ${p.likes || 0} Like</span>
-          <a style="text-decoration:none; color:#16a34a; font-weight:700;" href="https://whatsapp.com{encodeURIComponent(p.text)}" target="_blank">📲 WhatsApp</a>
-        </div>
-      </div>`).join("");
-  });
-
-  // Leaderboard
-  onValue(ref(db, "users"), (snap) => {
-    const arr = Object.values(snap.val() || {}).sort((a, b) => (b.coins || 0) - (a.coins || 0)).slice(0, 10);
-    document.getElementById("leaderboardList").innerHTML = arr.map((u, i) => `
-      <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #f3f4f6; font-size:13px;">
-        <span><b>#${i + 1}</b> ${u.name} (Lv.${u.level})</span>
-        <span style="color:#b45309; font-weight:700;">🪙 ${u.coins}</span>
-      </div>`).join("");
-  });
-
-  window.publishPost = async () => {
+  async function publishPost() {
     if (needLogin()) return;
     const inp = document.getElementById("newPostInp");
     if (!inp.value.trim()) return;
-    await push(ref(db, "feed"), { author: currentUser.name, text: inp.value.trim(), likes: 0 });
+    await db.ref("feed").push({ author: currentUser.name, text: inp.value.trim(), likes: 0 });
     inp.value = "";
-  };
+  }
 
-  window.likeFeedPost = async (id, likes) => {
+  async function likeFeedPost(id, likes) {
     if (needLogin()) return;
-    await update(ref(db, `feed/${id}`), { likes: likes + 1 });
-  };
+    await db.ref("feed/" + id).update({ likes: likes + 1 });
+  }
 
-  window.addFreeCoins = async () => {
+  async function addFreeCoins() {
     if (needLogin()) return;
-    await update(ref(db, `users/${currentUser.uid}`), { coins: (currentUser.coins || 0) + 5000 });
+    await db.ref("users/" + currentUser.uid).update({ coins: (currentUser.coins || 0) + 5000 });
     alert("🪙 +5,000 Coins Add Ho Gaye!");
-  };
+  }
 
-  // Chatroom Navigation & Realtime Listeners
-  window.enterChatroom = (roomId, title) => {
+  function enterChatroom(roomId, title) {
     activeRoomId = roomId;
     document.getElementById("activeRoomTitle").innerText = title;
     document.getElementById("roomScreen").style.display = "flex";
 
-    onValue(ref(db, `rooms/${roomId}/seats`), (s) => renderRoomSeats(s.val() || {}));
+    if (db) {
+      db.ref(`rooms/${roomId}/seats`).on("value", (s) => renderRoomSeats(s.val() || {}));
 
-    onValue(ref(db, `rooms/${roomId}/chat`), (s) => {
-      const msgs = Object.values(s.val() || {}).slice(-30);
-      const box = document.getElementById("roomChatFeed");
-      box.innerHTML = msgs.map(m => `
-        <div class="chat-msg">
-          <span class="lv-tag">LV ${m.level}</span><strong>${m.name}:</strong>
-          ${m.isSticker
-            ? `<div style="font-size:22px; font-weight:900; color:#b91c1c; margin-top:4px;">${m.text}</div>`
-            : `<div class="${m.vip ? 'vip-msg-bubble' : ''}">${m.text}</div>`}
-        </div>`).join("");
-      box.scrollTop = box.scrollHeight;
-    });
+      db.ref(`rooms/${roomId}/chat`).on("value", (s) => {
+        const msgs = Object.values(s.val() || {}).slice(-30);
+        const box = document.getElementById("roomChatFeed");
+        box.innerHTML = msgs.map(m => `
+          <div class="chat-msg">
+            <span class="lv-tag">LV ${m.level}</span><strong>${m.name}:</strong>
+            ${m.isSticker
+              ? `<div style="font-size:22px; font-weight:900; color:#b91c1c; margin-top:4px;">${m.text}</div>`
+              : `<div class="${m.vip ? 'vip-msg-bubble' : ''}">${m.text}</div>`}
+          </div>`).join("");
+        box.scrollTop = box.scrollHeight;
+      });
 
-    onValue(ref(db, `rooms/${roomId}/lastGift`), (s) => {
-      const g = s.val();
-      if (g && Date.now() - g.ts < 6000 && g.svga) playSvgaAnimation(g.svga);
-    });
+      db.ref(`rooms/${roomId}/lastGift`).on("value", (s) => {
+        const g = s.val();
+        if (g && Date.now() - g.ts < 6000 && g.svga) playSvgaAnimation(g.svga);
+      });
+    }
 
     if (window.currentUser) {
       const eb = document.getElementById("entryBanner");
@@ -736,100 +755,88 @@
       eb.style.display = "block";
       setTimeout(() => { eb.style.display = "none"; }, 3500);
     }
-  };
+  }
 
-  window.leaveChatroom = () => { document.getElementById("roomScreen").style.display = "none"; };
+  function leaveChatroom() { document.getElementById("roomScreen").style.display = "none"; }
 
-  window.handleSeatClick = async (num) => {
+  async function handleSeatClick(num) {
     if (needLogin()) return;
-    const sRef = ref(db, `rooms/${activeRoomId}/seats/${num}`);
-    const snap = await get(sRef);
-    if (snap.exists() && snap.val().uid === currentUser.uid) await set(sRef, null);
-    else if (!snap.exists()) await set(sRef, { uid: currentUser.uid, name: currentUser.name, photo: currentUser.photo });
-  };
+    const sRef = db.ref(`rooms/${activeRoomId}/seats/${num}`);
+    const snap = await sRef.get();
+    if (snap.exists() && snap.val().uid === currentUser.uid) await sRef.set(null);
+    else if (!snap.exists()) await sRef.set({ uid: currentUser.uid, name: currentUser.name, photo: currentUser.photo });
+  }
 
-  window.sendRoomText = async () => {
+  async function sendRoomText() {
     if (needLogin()) return;
     const inp = document.getElementById("roomMsgInput");
     if (!inp.value.trim()) return;
-    await push(ref(db, `rooms/${activeRoomId}/chat`), {
+    await db.ref(`rooms/${activeRoomId}/chat`).push({
       name: currentUser.name, level: currentUser.level, text: inp.value.trim(), vip: currentUser.level >= 10
     });
     inp.value = "";
-  };
+  }
 
-  window.sendSticker = async (stkText) => {
+  async function sendSticker(stkText) {
     if (needLogin()) return;
-    await push(ref(db, `rooms/${activeRoomId}/chat`), {
+    await db.ref(`rooms/${activeRoomId}/chat`).push({
       name: currentUser.name, level: currentUser.level, text: stkText, isSticker: true
     });
     document.getElementById("stickerDrawer").style.display = "none";
-  };
+  }
 
-  window.sendGiftItem = async (name, svgaKey, price) => {
+  async function sendGiftItem(name, svgaKey, price) {
     if (needLogin()) return;
     if (currentUser.coins < price) return alert("Coins ghat ne! Profile tab ton +5000 🪙 add karo.");
     const newXp = (currentUser.xp || 0) + price;
     const newLv = Math.floor(newXp / 500) + 15;
-    await update(ref(db, `users/${currentUser.uid}`), { coins: currentUser.coins - price, xp: newXp, level: newLv });
-    await set(ref(db, `rooms/${activeRoomId}/lastGift`), { name, svga: svgaKey, ts: Date.now() });
-    await push(ref(db, `rooms/${activeRoomId}/chat`), {
+    await db.ref("users/" + currentUser.uid).update({ coins: currentUser.coins - price, xp: newXp, level: newLv });
+    await db.ref(`rooms/${activeRoomId}/lastGift`).set({ name, svga: svgaKey, ts: Date.now() });
+    await db.ref(`rooms/${activeRoomId}/chat`).push({
       name: currentUser.name, level: newLv, vip: true, text: `🎁 Sent ${name} (🪙 ${price})!`
     });
     document.getElementById("storeDrawer").style.display = "none";
-  };
+  }
 
-  window.adminAddCustomGift = async () => {
+  function adminAddCustomGift() {
     const name = document.getElementById("admName").value.trim();
     const url = document.getElementById("admUrl").value.trim();
     const price = parseInt(document.getElementById("admPrice").value) || 500;
     if (!name || !url) return alert("Naam te .svga link dono bharo!");
     storeCatalog.entry.unshift({ icon: "✨", name, price, reqLv: 1, svga: url });
     alert("✅ Nava SVGA Gift Entry Effect vich add ho geya!");
-  };
+  }
 
-  window.playSvgaAnimation = (svgaKeyOrUrl) => {
-    const fullUrl = svgaKeyOrUrl.startsWith("http") ? svgaKeyOrUrl : (CDN.svgaBase + svgaKeyOrUrl + ".svga");
-    const run = () => {
-      const stage = document.getElementById("svgaStage");
-      stage.style.display = "flex";
-      const player = new SVGA.Player('#svgaCanvas');
-      const parser = new SVGA.Parser('#svgaCanvas');
-      parser.load(fullUrl, (videoItem) => {
-        player.loops = 1; player.setVideoItem(videoItem); player.startAnimation();
-        player.onFinished(() => { stage.style.display = "none"; });
-      }, () => { stage.style.display = "none"; });
-    };
-    if (window.SVGA) return run();
-    const s = document.createElement("script");
-    s.src = CDN.svgaLib;
-    s.onload = run;
-    document.head.appendChild(s);
-  };
+  async function playSvgaAnimation(svgaKeyOrUrl) {
+    const fullUrl = svgaKeyOrUrl.startsWith("http") ? svgaKeyOrUrl : (URLS.svgaBase + svgaKeyOrUrl + ".svga");
+    if (!window.SVGA) await loadScript(URLS.svgaLib);
+    const stage = document.getElementById("svgaStage");
+    stage.style.display = "flex";
+    const player = new SVGA.Player('#svgaCanvas');
+    const parser = new SVGA.Parser('#svgaCanvas');
+    parser.load(fullUrl, (videoItem) => {
+      player.loops = 1; player.setVideoItem(videoItem); player.startAnimation();
+      player.onFinished(() => { stage.style.display = "none"; });
+    }, () => { stage.style.display = "none"; });
+  }
 
-  window.joinZegoVoice = () => {
+  async function joinZegoVoice() {
     if (needLogin()) return;
     const btn = document.getElementById("zegoVoiceBtn");
     btn.innerText = "Connecting...";
-    const launch = () => {
-      btn.innerText = "🔊 Live";
-      const token = ZegoUIKitPrebuilt.generateKitTokenForTest(1938182122, "c7744798fcfda2f93f2b8f1e215f6837", activeRoomId, currentUser.uid, currentUser.name);
-      const zp = ZegoUIKitPrebuilt.create(token);
-      zp.joinRoom({
-        container: document.body,
-        turnOnCameraWhenJoining: false,
-        showMyCameraToggleButton: false,
-        showAudioVideoSettingsButton: false,
-        showScreenSharingButton: false,
-        scenario: { mode: ZegoUIKitPrebuilt.LiveStreaming, config: { role: ZegoUIKitPrebuilt.Host } }
-      });
-    };
-    if (window.ZegoUIKitPrebuilt) return launch();
-    const s = document.createElement("script");
-    s.src = CDN.zegoLib;
-    s.onload = launch;
-    document.head.appendChild(s);
-  };
+    if (!window.ZegoUIKitPrebuilt) await loadScript(URLS.zegoLib);
+    btn.innerText = "🔊 Live";
+    const token = ZegoUIKitPrebuilt.generateKitTokenForTest(1938182122, "c7744798fcfda2f93f2b8f1e215f6837", activeRoomId, currentUser.uid, currentUser.name);
+    const zp = ZegoUIKitPrebuilt.create(token);
+    zp.joinRoom({
+      container: document.body,
+      turnOnCameraWhenJoining: false,
+      showMyCameraToggleButton: false,
+      showAudioVideoSettingsButton: false,
+      showScreenSharingButton: false,
+      scenario: { mode: ZegoUIKitPrebuilt.LiveStreaming, config: { role: ZegoUIKitPrebuilt.Host } }
+    });
+  }
 </script>
 </body>
 </html>
