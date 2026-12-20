@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RoyalMehfil - 8-Seat Live Voice Party & Desi Feed</title>
+  <!-- Official SVGA Player & ZegoCloud UIKit -->
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root {
+      --bg: #0c0907; --card: #1a130e; --gold: #ffd700; --amber: #f59e0b;
+      --border: rgba(255, 215, 0, 0.25); --text: #fff; --muted: #cbb282;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #050403; color: var(--text); display: flex; justify-content: center; overflow-x: hidden; }
+    .app-shell {
+      width: 100%; max-width: 450px; height: 100vh; background: var(--bg);
+      display: flex; flex-direction: column; position: relative; border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    }
+
+    /* LOGIN SCREEN */
+    #loginScreen {
+      position: absolute; inset: 0; z-index: 100;
+      background: radial-gradient(circle at top, #3b230d 0%, #120b07 70%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center;
+    }
+    .brand-logo { font-size: 32px; font-weight: 900; color: var(--gold); text-shadow: 0 0 20px rgba(255,215,0,0.4); margin-bottom: 8px; }
+    .btn-google {
+      margin-top: 24px; background: linear-gradient(90deg, #f59e0b, #ffd700); color: #000;
+      border: none; padding: 14px 28px; border-radius: 30px; font-weight: 800; font-size: 15px; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(245,158,11,0.4);
+    }
+
+    /* TOP BAR */
+    .topbar {
+      padding: 10px 14px; background: #140e0a; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .coin-pill {
+      background: rgba(255,215,0,0.12); border: 1px solid var(--gold); color: var(--gold);
+      padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 800;
+    }
+
+    /* TABS & PAGES */
+    .page { flex: 1; overflow-y: auto; display: none; padding: 12px; padding-bottom: 70px; }
+    .page.active { display: block; }
+    .bottom-nav {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 58px; background: #140e0a;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 30;
+    }
+    .nav-item { color: var(--muted); font-size: 11px; font-weight: 700; text-align: center; cursor: pointer; }
+    .nav-item.active { color: var(--gold); }
+    .nav-item span { display: block; font-size: 18px; margin-bottom: 2px; }
+
+    /* 5-TIER METALLIC ENTRY NAMEPLATE BANNER */
+    #entryBanner {
+      position: absolute; top: 58px; left: 12px; right: 12px; z-index: 60;
+      padding: 10px 14px; border-radius: 14px; font-weight: 800; font-size: 13px;
+      display: none; align-items: center; gap: 10px; animation: slideIn 0.5s ease;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+    }
+    @keyframes slideIn { from { transform: translateX(110%); } to { transform: translateX(0); } }
+    .plate-bronze { background: linear-gradient(90deg, #5c3a21, #8c5832); border: 1.5px solid #cd7f32; color: #ffedd5; }
+    .plate-silver { background: linear-gradient(90deg, #334155, #64748b); border: 1.5px solid #e2e8f0; color: #fff; }
+    .plate-gold { background: linear-gradient(90deg, #78350f, #d97706); border: 1.5px solid #ffd700; color: #fef08a; }
+    .plate-platinum { background: linear-gradient(90deg, #1e3a8a, #0284c7); border: 1.5px solid #7dd3fc; color: #e0f2fe; }
+    .plate-crown { background: linear-gradient(90deg, #581c87, #b91c1c, #d97706); border: 2px solid #ffd700; color: #fff; }
+
+    /* ANIMATED AVATAR FRAMES */
+    .avatar-wrap { position: relative; width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
+    .avatar-wrap img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; z-index: 2; }
+    .frame-gold::before {
+      content: ""; position: absolute; inset: -3px; border-radius: 50%;
+      background: conic-gradient(#ffd700, #f59e0b, #fff, #ffd700); animation: spin 3s linear infinite;
+    }
+    .frame-neon::before {
+      content: ""; position: absolute; inset: -3px; border-radius: 50%;
+      background: conic-gradient(#06b6d4, #ec4899, #8b5cf6, #06b6d4); animation: spin 2s linear infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    /* 8 MIC SEATS ROYAL GRID (4x2) */
+    .seats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+    .seat {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,215,0,0.22);
+      border-radius: 14px; padding: 10px 4px; text-align: center; cursor: pointer; transition: 0.2s;
+    }
+    .seat.occupied { border-color: var(--gold); background: rgba(255,215,0,0.1); }
+    .seat-name { font-size: 11px; font-weight: 600; color: #eee; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* CHAT & VIP BUBBLES */
+    .chat-box { height: 210px; overflow-y: auto; background: rgba(0,0,0,0.4); border-radius: 12px; padding: 8px; margin-bottom: 8px; border: 1px solid var(--border); }
+    .msg-row { margin-bottom: 6px; font-size: 12px; }
+    .bubble-vip {
+      display: inline-block; padding: 5px 10px; border-radius: 12px; margin-top: 2px;
+      background: linear-gradient(90deg, rgba(245,158,11,0.25), rgba(220,38,38,0.25)); border: 1px solid var(--gold);
+    }
+    .bubble-normal { display: inline-block; padding: 5px 10px; border-radius: 12px; margin-top: 2px; background: #261c15; }
+
+    /* CARDS & BUTTONS */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .btn { background: linear-gradient(90deg, #f59e0b, #ffd700); color: #000; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .btn-dark { background: #291e16; color: var(--gold); border: 1px solid var(--border); padding: 7px 12px; border-radius: 10px; font-size: 12px; cursor: pointer; }
+    input { width: 100%; background: #120c08; border: 1px solid var(--border); color: #fff; padding: 9px; border-radius: 10px; font-size: 12px; margin-bottom: 8px; }
+
+    /* SVGA OVERLAY */
+    #svgaStage { position: absolute; inset: 0; pointer-events: none; z-index: 80; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); }
+    #svgaCanvas { width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- GOOGLE LOGIN OVERLAY -->
+  <div id="loginScreen">
+    <div class="brand-logo">👑 RoyalMehfil</div>
+    <p style="color:var(--muted); font-size:13px;">8-Seat HD Voice Chatrooms • VIP Levels • SVGA Gifts</p>
+    <button class="btn-google" onclick="loginWithGoogle()">G Continue with Google</button>
+  </div>
+
+  <!-- TOP HEADER -->
+  <div class="topbar">
+    <div style="font-weight:900; color:var(--gold); font-size:15px;">👑 RoyalMehfil</div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span class="coin-pill">💎 <span id="hdrCoins">0</span></span>
+      <span class="coin-pill" style="border-color:#38bdf8; color:#38bdf8;">Lv.<span id="hdrLevel">1</span></span>
+    </div>
+  </div>
+
+  <!-- 5-TIER LEVEL ENTRY NAMEPLATE -->
+  <div id="entryBanner"></div>
+
+  <!-- FULL-SCREEN SVGA ANIMATION PLAYER -->
+  <div id="svgaStage"><div id="svgaCanvas"></div></div>
+
+  <!-- PAGE 1: LIVE VOICE CHATROOM (8 SEATS) -->
+  <div id="pageRoom" class="page active">
+    <div class="card" style="padding:8px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-size:13px; font-weight:800; color:var(--gold);">🎙️ Royal Punjabi Mehfil</div>
+        <div style="font-size:11px; color:var(--muted);">ZegoCloud HD Audio • 8 Seats</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn" onclick="startZegoAudio()">🔊 Join Mic</button>
+        <button class="btn-dark" onclick="toggleMusic()">🎵 Music</button>
+      </div>
+    </div>
+
+    <audio id="bgMusic" loop src="https://soundhelix.com"></audio>
+
+    <!-- 8 MIC SEATS -->
+    <div class="seats-grid" id="seatsGrid"></div>
+
+    <!-- LIVE CHAT MESSAGES -->
+    <div class="chat-box" id="chatBox"></div>
+
+    <!-- CHAT INPUT & GIFT BUTTON -->
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="chatInput" placeholder="Kuch likho..." style="margin:0;" onkeypress="if(event.key==='Enter') sendChat()" />
+      <button class="btn" onclick="sendChat()">Send</button>
+      <button class="btn" style="background:linear-gradient(90deg,#ec4899,#f43f5e); color:#fff;" onclick="toggleGiftDrawer()">🎁</button>
+    </div>
+
+    <!-- GIFT DRAWER -->
+    <div id="giftDrawer" class="card" style="display:none; margin-top:8px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+        <span style="font-weight:800; color:var(--gold); font-size:13px;">🎁 SVGA Luxury Gifts</span>
+        <span style="font-size:12px; color:var(--muted); cursor:pointer;" onclick="toggleGiftDrawer()">✕</span>
+      </div>
+      <div id="giftList" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: CLEAN DESI FEED -->
+  <div id="pageFeed" class="page">
+    <div class="card">
+      <input type="text" id="postText" placeholder="Apni Shayari ya Status likho..." />
+      <button class="btn" style="width:100%;" onclick="createPost()">Post on Feed ✨</button>
+    </div>
+    <div id="feedList"></div>
+  </div>
+
+  <!-- PAGE 3: VIP STORE & FRAMES -->
+  <div id="pageStore" class="page">
+    <div class="card">
+      <h4 style="color:var(--gold); margin-bottom:8px;">🖼️ Animated Frames & VIP</h4>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="card" style="text-align:center; margin:0;">
+          <div class="avatar-wrap frame-gold"><img src="https://dicebear.com" /></div>
+          <div style="font-size:12px; font-weight:700; margin:6px 0;">Royal Gold Frame</div>
+          <button class="btn" onclick="equipItem('frame', 'frame-gold', 500)">Equip (500 💎)</button>
+        </div>
+        <div class="card" style="text-align:center; margin:0;">
+          <div class="avatar-wrap frame-neon"><img src="https://dicebear.com" /></div>
+          <div style="font-size:12px; font-weight:700; margin:6px 0;">Cyber Neon Frame</div>
+          <button class="btn" onclick="equipItem('frame', 'frame-neon', 800)">Equip (800 💎)</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="color:var(--gold); margin-bottom:8px;">💬 VIP Chat Bubble</h4>
+      <button class="btn" style="width:100%;" onclick="equipItem('bubble', 'bubble-vip', 1000)">Activate Royal VIP Bubble (1000 💎)</button>
+    </div>
+  </div>
+
+  <!-- PAGE 4: 3-WAY RANKINGS -->
+  <div id="pageRank" class="page">
+    <div class="card">
+      <h4 style="color:var(--gold); margin-bottom:8px;">🏆 Top Rich & Level Leaderboard</h4>
+      <div id="rankList"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 5: PROFILE & BUILT-IN ADMIN PANEL -->
+  <div id="pageProfile" class="page">
+    <div class="card" style="text-align:center;">
+      <div id="profAvatarWrap" class="avatar-wrap frame-gold" style="width:68px; height:68px;">
+        <img id="profImg" src="" style="width:58px; height:58px;" />
+      </div>
+      <h3 id="profName" style="margin-top:8px; color:var(--gold);">User</h3>
+      <p id="profTier" style="font-size:12px; color:var(--muted);">Bronze Entry Plate • Lv.1</p>
+      <button class="btn-dark" style="margin-top:8px;" onclick="triggerEntryBanner(currentUser.name, currentUser.level)">Test Entry Nameplate ✨</button>
+    </div>
+
+    <!-- BUILT-IN ADMIN PANEL -->
+    <div class="card">
+      <h4 style="color:var(--gold); margin-bottom:8px;">👑 Admin Control Panel (Live Database)</h4>
+      <input type="text" id="admGiftName" placeholder="Nava Gift Naam (e.g. Royal Car)" />
+      <input type="text" id="admGiftUrl" placeholder="Direct .svga Link (https://...svga)" />
+      <input type="number" id="admGiftPrice" placeholder="Coins Price (e.g. 999)" />
+      <button class="btn" style="width:100%; margin-bottom:10px;" onclick="adminAddGift()">➕ Add New SVGA Gift</button>
+      <button class="btn-dark" style="width:100%;" onclick="adminFreeCoins()">💎 Add +5,000 Test Coins to My Account</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchPage('pageRoom', this)"><span>🎙️</span>Room</div>
+    <div class="nav-item" onclick="switchPage('pageFeed', this)"><span>📰</span>Feed</div>
+    <div class="nav-item" onclick="switchPage('pageStore', this)"><span>🛍️</span>Store</div>
+    <div class="nav-item" onclick="switchPage('pageRank', this)"><span>🏆</span>Rank</div>
+    <div class="nav-item" onclick="switchPage('pageProfile', this)"><span>👑</span>Me/Admin</div>
+  </div>
+</div>
+
+<!-- FIREBASE SDK & APP LOGIC -->
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://gstatic.com";
+  import { getDatabase, ref, set, get, push, onValue, update } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAlvY4a4eT5yEFxaFpw-avIuzntvZwxU4c",
+    authDomain: "firebaseapp.com",
+    databaseURL: "https://firebaseio.com",
+    projectId: "royalmehfil-a40b6",
+    storageBucket: "royalmehfil-a40b6.firebasestorage.app",
+    messagingSenderId: "268955996972",
+    appId: "1:268955996972:web:688a58e823f10ae8ed5289"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  window.currentUser = null;
+
+  // Working Open-Source SVGA Sample Gifts
+  const defaultGifts = {
+    g1: { name: "👑 Kingship", price: 2999, url: "https://jsdelivr.net" },
+    g2: { name: "👼 Angel", price: 1999, url: "https://jsdelivr.net" },
+    g3: { name: "🚀 Rocket", price: 999, url: "https://jsdelivr.net" },
+    g4: { name: "🌹 Rose", price: 299, url: "https://jsdelivr.net" },
+    g5: { name: "💖 Heart", price: 99, url: "https://jsdelivr.net" }
+  };
+
+  window.loginWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+    try { await signInWithPopup(auth, provider); }
+    catch (e) { alert("Login Error: Firebase Authorized Domains check karo — " + e.message); }
+  };
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) return;
+    document.getElementById("loginScreen").style.display = "none";
+    const userRef = ref(db, `users/${user.uid}`);
+    const snap = await get(userRef);
+    if (!snap.exists()) {
+      await set(userRef, {
+        uid: user.uid, name: user.displayName || "RoyalUser",
+        photo: user.photoURL || "https://dicebear.com" + user.uid,
+        coins: 2000, xp: 0, level: 1, frame: "frame-gold", bubble: "bubble-normal"
+      });
+    }
+    onValue(userRef, (s) => {
+      window.currentUser = s.val();
+      document.getElementById("hdrCoins").innerText = currentUser.coins;
+      document.getElementById("hdrLevel").innerText = currentUser.level;
+      document.getElementById("profName").innerText = currentUser.name;
+      document.getElementById("profImg").src = currentUser.photo;
+      document.getElementById("profAvatarWrap").className = `avatar-wrap ${currentUser.frame || ''}`;
+      document.getElementById("profTier").innerText = `${getTierInfo(currentUser.level).label} • Lv.${currentUser.level}`;
+    });
+
+    triggerEntryBanner(user.displayName || "RoyalUser", 1);
+    initRealtimeListeners();
+  });
+
+  // 5-Tier Level Nameplate Helper
+  window.getTierInfo = (lv) => {
+    if (lv >= 81) return { cls: "plate-crown", label: "👑 Emperor Crown Plate" };
+    if (lv >= 51) return { cls: "plate-platinum", label: "💠 Platinum Diamond Plate" };
+    if (lv >= 26) return { cls: "plate-gold", label: "🌟 Royal Gold Plate" };
+    if (lv >= 11) return { cls: "plate-silver", label: "🥈 Silver Wing Plate" };
+    return { cls: "plate-bronze", label: "🥉 Bronze Star Plate" };
+  };
+
+  window.triggerEntryBanner = (name, lv) => {
+    const info = getTierInfo(lv);
+    const el = document.getElementById("entryBanner");
+    el.className = info.cls;
+    el.innerHTML = `<span>✨</span><div><div>${name} entered the room!</div><div style="font-size:10px;opacity:0.85;">${info.label} (Lv.${lv})</div></div>`;
+    el.style.display = "flex";
+    setTimeout(() => { el.style.display = "none"; }, 4000);
+  };
+
+  function initRealtimeListeners() {
+    // 1. 8 Mic Seats
+    onValue(ref(db, "rooms/room1/seats"), (snap) => {
+      const seats = snap.val() || {};
+      let html = "";
+      for (let i = 1; i <= 8; i++) {
+        const s = seats[i];
+        html += `<div class="seat ${s ? 'occupied' : ''}" onclick="toggleSeat(${i})">
+          <div class="avatar-wrap ${s ? s.frame : ''}" style="width:44px;height:44px;">
+            ${s ? `<img src="${s.photo}" style="width:38px;height:38px;" />` : `<span style="font-size:18px;color:var(--muted);">🎙️</span>`}
+          </div>
+          <div class="seat-name">${s ? s.name : 'Seat ' + i}</div>
+        </div>`;
+      }
+      document.getElementById("seatsGrid").innerHTML = html;
+    });
+
+    // 2. Live Chat
+    onValue(ref(db, "rooms/room1/chat"), (snap) => {
+      const msgs = Object.values(snap.val() || {}).slice(-25);
+      const box = document.getElementById("chatBox");
+      box.innerHTML = msgs.map(m => `
+        <div class="msg-row">
+          <span style="color:var(--gold); font-weight:700;">[Lv.${m.level}] ${m.name}:</span><br/>
+          <span class="${m.bubble || 'bubble-normal'}">${m.text}</span>
+        </div>`).join("");
+      box.scrollTop = box.scrollHeight;
+    });
+
+    // 3. SVGA Gifts Catalog
+    onValue(ref(db, "catalog/gifts"), async (snap) => {
+      if (!snap.exists()) await set(ref(db, "catalog/gifts"), defaultGifts);
+      const gifts = snap.val() || defaultGifts;
+      document.getElementById("giftList").innerHTML = Object.entries(gifts).map(([id, g]) => `
+        <div class="card" style="text-align:center; padding:8px; margin:0; cursor:pointer;" onclick="sendSvgaGift('${g.name}','${g.url}',${g.price})">
+          <div style="font-size:12px; font-weight:800; color:var(--gold);">${g.name}</div>
+          <div style="font-size:10px; color:var(--muted);">💎 ${g.price}</div>
+        </div>`).join("");
+    });
+
+    // 4. Live Gift Broadcast Trigger
+    onValue(ref(db, "rooms/room1/lastGift"), (snap) => {
+      const g = snap.val();
+      if (g && Date.now() - g.ts < 6000) playSVGA(g.url);
+    });
+
+    // 5. Desi Feed
+    onValue(ref(db, "feed"), (snap) => {
+      const posts = Object.entries(snap.val() || {}).reverse();
+      document.getElementById("feedList").innerHTML = posts.map(([id, p]) => `
+        <div class="card">
+          <div style="font-size:12px; font-weight:800; color:var(--gold);">${p.author}</div>
+          <div style="font-size:13px; margin:8px 0;">${p.text}</div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn-dark" onclick="likePost('${id}', ${p.likes || 0})">❤️ ${p.likes || 0}</button>
+            <a class="btn-dark" style="text-decoration:none;" href="https://whatsapp.com{encodeURIComponent(p.text + ' - RoyalMehfil')}" target="_blank">📲 WhatsApp</a>
+          </div>
+        </div>`).join("");
+    });
+
+    // 6. Rankings
+    onValue(ref(db, "users"), (snap) => {
+      const users = Object.values(snap.val() || {}).sort((a, b) => (b.xp || 0) - (a.xp || 0)).slice(0, 10);
+      document.getElementById("rankList").innerHTML = users.map((u, idx) => `
+        <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:12px;">
+          <span><b>#${idx + 1}</b> ${u.name} (Lv.${u.level})</span>
+          <span style="color:var(--gold);">💎 ${u.coins}</span>
+        </div>`).join("");
+    });
+  }
+
+  window.toggleSeat = async (num) => {
+    const seatRef = ref(db, `rooms/room1/seats/${num}`);
+    const snap = await get(seatRef);
+    if (snap.exists() && snap.val().uid === currentUser.uid) await set(seatRef, null);
+    else if (!snap.exists()) await set(seatRef, { uid: currentUser.uid, name: currentUser.name, photo: currentUser.photo, frame: currentUser.frame });
+  };
+
+  window.sendChat = async () => {
+    const inp = document.getElementById("chatInput");
+    if (!inp.value.trim()) return;
+    await push(ref(db, "rooms/room1/chat"), {
+      name: currentUser.name, level: currentUser.level, bubble: currentUser.bubble, text: inp.value.trim()
+    });
+    inp.value = "";
+  };
+
+  window.sendSvgaGift = async (name, url, price) => {
+    if (currentUser.coins < price) { alert("Coins ghat ne! Admin panel ton test coins add karo."); return; }
+    const newXp = (currentUser.xp || 0) + price;
+    const newLv = Math.floor(newXp / 500) + 1;
+    await update(ref(db, `users/${currentUser.uid}`), { coins: currentUser.coins - price, xp: newXp, level: newLv });
+    await set(ref(db, "rooms/room1/lastGift"), { sender: currentUser.name, name, url, ts: Date.now() });
+    await push(ref(db, "rooms/room1/chat"), { name: currentUser.name, level: newLv, bubble: "bubble-vip", text: `🎁 Sent ${name} (${price} 💎)!` });
+    toggleGiftDrawer();
+  };
+
+  window.playSVGA = (url) => {
+    const stage = document.getElementById("svgaStage");
+    stage.style.display = "flex";
+    const player = new SVGA.Player('#svgaCanvas');
+    const parser = new SVGA.Parser('#svgaCanvas');
+    parser.load(url, (videoItem) => {
+      player.loops = 1; player.setVideoItem(videoItem); player.startAnimation();
+      player.onFinished(() => { stage.style.display = "none"; });
+    }, () => { stage.style.display = "none"; });
+  };
+
+  // ZegoCloud Live Voice Integration
+  window.startZegoAudio = () => {
+    const appID = 1938182122;
+    const serverSecret = "c7744798fcfda2f93f2b8f1e215f6837";
+    const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(appID, serverSecret, "royal_room_1", currentUser.uid, currentUser.name);
+    const zp = ZegoUIKitPrebuilt.create(kitToken);
+    zp.joinRoom({
+      container: document.body,
+      turnOnCameraWhenJoining: false,
+      showMyCameraToggleButton: false,
+      showAudioVideoSettingsButton: false,
+      showScreenSharingButton: false,
+      scenario: { mode: ZegoUIKitPrebuilt.LiveStreaming, config: { role: ZegoUIKitPrebuilt.Host } }
+    });
+  };
+
+  window.toggleMusic = () => {
+    const audio = document.getElementById("bgMusic");
+    if (audio.paused) { audio.play(); alert("🎵 Room Background Music Started!"); }
+    else { audio.pause(); alert("⏸️ Music Paused"); }
+  };
+
+  window.createPost = async () => {
+    const txt = document.getElementById("postText").value.trim();
+    if (!txt) return;
+    await push(ref(db, "feed"), { author: currentUser.name, text: txt, likes: 0 });
+    document.getElementById("postText").value = "";
+  };
+
+  window.likePost = async (id, likes) => update(ref(db, `feed/${id}`), { likes: likes + 1 });
+
+  window.equipItem = async (type, val, cost) => {
+    if (currentUser.coins < cost) { alert("Coins ghat ne!"); return; }
+    await update(ref(db, `users/${currentUser.uid}`), { coins: currentUser.coins - cost, [type]: val });
+    alert("✅ Equipped Successfully!");
+  };
+
+  window.adminAddGift = async () => {
+    const name = document.getElementById("admGiftName").value.trim();
+    const url = document.getElementById("admGiftUrl").value.trim();
+    const price = parseInt(document.getElementById("admGiftPrice").value) || 500;
+    if (!name || !url) return alert("Naam te .svga URL dono bharo!");
+    await push(ref(db, "catalog/gifts"), { name, url, price });
+    alert("✅ Nava SVGA Gift Live Add Ho Geya!");
+  };
+
+  window.adminFreeCoins = async () => {
+    await update(ref(db, `users/${currentUser.uid}`), { coins: (currentUser.coins || 0) + 5000 });
+    alert("💎 +5,000 Coins Add Ho Gaye!");
+  };
+
+  window.switchPage = (id, el) => {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    el.classList.add("active");
+  };
+
+  window.toggleGiftDrawer = () => {
+    const d = document.getElementById("giftDrawer");
+    d.style.display = d.style.display === "none" ? "block" : "none";
+  };
+</script>
+</body>
+</html>
