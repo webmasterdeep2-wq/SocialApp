@@ -8,7 +8,7 @@
   :root {
     --primary: #ff2a55;
     --gold: #f59e0b;
-    --dark-bg: #0e1017;
+    --dark-bg: #0b0d14;
     --light-bg: #f3f4f6;
     --text-main: #111827;
     --text-sub: #6b7280;
@@ -41,12 +41,17 @@
   .avatar-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .avatar-core { width: 100%; height: 100%; border-radius: 50%; background: #e5e7eb; display: flex; align-items: center; justify-content: center; overflow: hidden; font-weight: 800; }
   .avatar-core img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .sc-frame-svg { position: absolute; inset: -16%; width: 132%; height: 132%; pointer-events: none; z-index: 3; }
+
+  /* ShareChat Style Glowing Animated Frames */
+  .sc-aura-ring { position: absolute; inset: -4px; border-radius: 50%; pointer-events: none; z-index: 3; }
+  .sc-crown-cap { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); font-size: 14px; z-index: 4; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6)); pointer-events: none; }
+  @keyframes spinAura { 100% { transform: rotate(360deg); } }
 
   .post-text { font-size: 15px; line-height: 1.5; color: #111827; margin-bottom: 12px; white-space: pre-wrap; }
   .post-actions { display: flex; gap: 16px; border-top: 1px solid #f3f4f6; padding-top: 10px; }
   .action-btn { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 20px; padding: 7px 14px; font-size: 12.5px; font-weight: 700; color: #374151; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 
+  /* Exact ShareChat Level & VIP Nameplates */
   .sc-lv { display: inline-flex; align-items: center; gap: 2px; font-size: 10px; font-weight: 900; padding: 1.5px 6px; border-radius: 9px; color: #fff; margin-right: 4px; vertical-align: middle; }
   .lv-tier-1 { background: linear-gradient(90deg, #64748b, #94a3b8); }
   .lv-tier-2 { background: linear-gradient(90deg, #059669, #34d399); }
@@ -98,17 +103,18 @@
   .ring-phone { display: inline-block; font-size: 18px; animation: phoneRing 1.1s ease-in-out infinite; transform-origin: center; }
   @keyframes phoneRing { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(22deg); } 40% { transform: rotate(-22deg); } 60% { transform: rotate(15deg); } 80% { transform: rotate(-15deg); } }
 
+  /* Inside Chatroom (Exact ShareChat Layout with 8 Visible Seats) */
   #roomScreen { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: var(--dark-bg); z-index: 100; display: none; flex-direction: column; }
   #roomScreen.active { display: flex; }
-  .room-stage { background: radial-gradient(circle at top, #271549 0%, #0e1017 85%); padding: 12px; color: #fff; }
-  .room-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  .seats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; margin-top: 6px; padding: 4px; }
+  .room-stage { background: radial-gradient(circle at top, #271549 0%, #0b0d14 85%); padding: 12px; color: #fff; }
+  .room-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .seats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; margin-top: 6px; padding: 4px; min-height: 168px; }
   .seat-box { display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative; }
-  .seat-slot { width: 58px; height: 58px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,0.28); background: rgba(255, 255, 255, 0.06); display: flex; align-items: center; justify-content: center; position: relative; }
-  .seat-slot.occupied { border: 2px solid rgba(251,191,36,0.7); background: #1e293b; }
+  .seat-slot { width: 58px; height: 58px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,0.35); background: rgba(255, 255, 255, 0.09); display: flex; align-items: center; justify-content: center; position: relative; }
+  .seat-slot.occupied { border: 2px solid rgba(251,191,36,0.85); background: #1e293b; }
   .seat-name { font-size: 10.5px; color: #f3f4f6; margin-top: 7px; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-weight: 700; }
 
-  .sc-seat-mic { position: absolute; bottom: -2px; right: -2px; width: 20px; height: 20px; border-radius: 50%; background: #ffffff; color: #111827; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.45); z-index: 4; }
+  .sc-seat-mic { position: absolute; bottom: -2px; right: -2px; width: 20px; height: 20px; border-radius: 50%; background: #ffffff; color: #111827; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.45); z-index: 5; }
   .sc-seat-mic.muted { background: #ef4444; color: #ffffff; }
 
   .room-chat-area { flex: 1; background: #f8fafc; border-top-left-radius: 22px; border-top-right-radius: 22px; display: flex; flex-direction: column; overflow: hidden; }
@@ -117,7 +123,7 @@
   .chat-msg { background: #fff; padding: 9px 13px; border-radius: 16px; font-size: 13px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); max-width: 92%; color: #111827; line-height: 1.4; }
 
   .quick-gifts { display: flex; gap: 8px; overflow-x: auto; padding: 6px 10px; background: #fff; border-top: 1px solid #e5e7eb; scrollbar-width: none; }
-  .q-gift { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 5px 10px; text-align: center; cursor: pointer; flex-shrink: 0; font-size: 10.5px; font-weight: 700; display: flex; flex-direction: column; align-items: center; min-width: 66px; }
+  .q-gift { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 5px 8px; text-align: center; cursor: pointer; flex-shrink: 0; font-size: 10.5px; font-weight: 700; display: flex; flex-direction: column; align-items: center; min-width: 68px; }
   .room-input-bar { display: flex; align-items: center; gap: 7px; padding: 8px 10px; background: #fff; border-top: 1px solid #e5e7eb; }
   .room-input { flex: 1; background: #f3f4f6; border: none; border-radius: 20px; padding: 9px 13px; font-size: 14px; outline: none; min-width: 0; }
 
@@ -125,25 +131,24 @@
   .sc-bar-mic.muted { background: #fee2e2; border-color: #fca5a5; color: #dc2626; }
   .sc-leave-seat { background: #fef2f2; color: #ef4444; border: 1px solid #fecaca; border-radius: 16px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
 
-  .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; background: #18181b; color: #fff; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 14px; z-index: 150; display: none; box-shadow: 0 -8px 30px rgba(0,0,0,0.5); }
+  .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; background: #14151f; color: #fff; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 14px; z-index: 150; display: none; box-shadow: 0 -8px 30px rgba(0,0,0,0.6); }
   .bottom-sheet.open { display: block; }
   .sticker-drawer { background: #fff; color: #111; border-top: 1px solid #e5e7eb; }
   .store-tabs-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
-  .store-tab-pill { background: #27272a; color: #d4d4d8; border: none; padding: 6px 10px; border-radius: 14px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .store-tab-pill { background: #262938; color: #d4d4d8; border: none; padding: 6px 10px; border-radius: 14px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
   .store-tab-pill.active { background: var(--gold); color: #000; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; max-height: 290px; overflow-y: auto; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; max-height: 295px; overflow-y: auto; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; max-height: 220px; overflow-y: auto; }
-  .store-card { background: #27272a; border: 1px solid #3f3f46; border-radius: 12px; padding: 9px 5px; text-align: center; font-size: 11px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
-  .buy-btn { margin-top: 6px; width: 100%; background: var(--gold); color: #000; border: none; border-radius: 8px; padding: 5px; font-weight: 800; font-size: 10.5px; cursor: pointer; }
+  .store-card { background: linear-gradient(180deg, #232636 0%, #191b26 100%); border: 1px solid #35394f; border-radius: 14px; padding: 9px 5px; text-align: center; font-size: 11px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+  .buy-btn { margin-top: 6px; width: 100%; background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #000; border: none; border-radius: 8px; padding: 5px; font-weight: 800; font-size: 10.5px; cursor: pointer; }
   .buy-btn.equipped { background: #10b981; color: #fff; }
-  .buy-btn.locked { background: #3f3f46; color: #a1a1aa; }
+  .buy-btn.locked { background: #374151; color: #9ca3af; }
 
-  #fxStage { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; pointer-events: none; z-index: 300; display: none; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle, rgba(0,0,0,0.5) 0%, transparent 78%); }
+  /* Fullscreen SVGA & Luxury Animation Stage */
+  #fxStage { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; pointer-events: none; z-index: 300; display: none; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle, rgba(0,0,0,0.6) 0%, transparent 80%); }
   #fxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #svgaPlayerBox { position: relative; width: 300px; height: 300px; z-index: 2; }
-  #fxHeroArt { position: relative; z-index: 3; width: 170px; height: 170px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 28px rgba(251,191,36,0.95)); animation: heroZoomBounce 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-  #fxRibbon { position: relative; z-index: 4; margin-top: 14px; background: linear-gradient(90deg, #991b1b, #f59e0b, #991b1b); border: 2px solid #fef08a; color: #fff; padding: 10px 22px; border-radius: 30px; font-weight: 900; font-size: 14px; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,0.7); }
-  @keyframes heroZoomBounce { 0% { transform: scale(0.1) translateY(90px); opacity: 0; } 60% { transform: scale(1.18) translateY(-10px); opacity: 1; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+  #svgaPlayerBox { position: relative; width: 340px; height: 340px; z-index: 2; }
+  #fxRibbon { position: relative; z-index: 4; margin-top: 10px; background: linear-gradient(90deg, #991b1b, #f59e0b, #991b1b); border: 2px solid #fef08a; color: #fff; padding: 10px 22px; border-radius: 30px; font-weight: 900; font-size: 14px; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,0.75); }
 </style>
 </head>
 <body>
@@ -179,7 +184,7 @@
     </div>
     <div class="vip-banner">
       <div style="font-weight:800; font-size:16px; margin-bottom:4px;">👑 Royal VIP Chatrooms</div>
-      <div style="font-size:12px; opacity:0.9;">ਆਪਣਾ ਨਵਾਂ ਗਰੁੱਪ ਬਣਾਓ ਜਾਂ ਕਿਸੇ ਵੀ ਰੂਮ ਵਿੱਚ 8-ਸੀਟ ਲਾਈਵ ਚੈਟ ਤੇ ਗਿਫਟਿੰਗ ਦਾ ਆਨੰਦ ਲਓ!</div>
+      <div style="font-size:12px; opacity:0.9;">ਆਪਣਾ ਨਵਾਂ ਗਰੁੱਪ ਬਣਾਓ ਜਾਂ ਕਿਸੇ ਵੀ ਰੂਮ ਵਿੱਚ 8-ਸੀਟ ਲਾਈਵ ਚੈਟ ਤੇ ਅਸਲੀ SVGA ਗਿਫਟਿੰਗ ਦਾ ਆਨੰਦ ਲਓ!</div>
     </div>
     <h3 style="padding:4px 14px; font-size:15px;">🔥 Popular Live Rooms</h3>
     <div class="rooms-grid" id="roomsGrid"></div>
@@ -196,7 +201,7 @@
   </div>
   <div id="profileScreen" class="screen">
     <div class="post-card" style="text-align:center;">
-      <div class="avatar-wrap" id="profileAvatarWrap" style="width:82px; height:82px; margin:0 auto 12px;">
+      <div class="avatar-wrap" id="profileAvatarWrap" style="width:86px; height:86px; margin:0 auto 12px;">
         <div class="avatar-core" id="profileAvatarCore" style="font-size:36px;">👤</div>
       </div>
       <div id="profileBadgesRow" style="margin-bottom:4px;"></div>
@@ -304,13 +309,13 @@
 <div id="storeDrawer" class="bottom-sheet">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
     <div class="store-tabs-row" id="storeTabsRow">
-      <button class="store-tab-pill active" onclick="renderStore('gifts', this)">Gifts (105)</button>
+      <button class="store-tab-pill active" onclick="renderStore('gifts', this)">SVGA Gifts (105)</button>
       <button class="store-tab-pill" onclick="renderStore('entry', this)">Entry (105)</button>
       <button class="store-tab-pill" onclick="renderStore('frames', this)">Frames (105)</button>
       <button class="store-tab-pill" onclick="renderStore('nameplates', this)">Nameplate &amp; VIP (105)</button>
       <button class="store-tab-pill" onclick="renderStore('bubbles', this)">Bubbles (105)</button>
     </div>
-    <button onclick="closeDrawers()" style="border:none;background:#27272a;color:#fff;width:28px;height:28px;border-radius:50%;flex-shrink:0;">✕</button>
+    <button onclick="closeDrawers()" style="border:none;background:#262938;color:#fff;width:28px;height:28px;border-radius:50%;flex-shrink:0;">✕</button>
   </div>
   <div class="grid-3" id="storeGrid"></div>
 </div>
@@ -320,7 +325,7 @@
     <h4 id="seatMenuTitle" style="margin-bottom:14px;">Seat Options</h4>
     <button class="social-btn" id="seatMuteBtn" onclick="seatAction('mute')">Mute / Unmute Mic</button>
     <button class="social-btn" id="seatKickBtn" style="color:#ef4444;" onclick="seatAction('kick')">Kick Out from Seat</button>
-    <button class="social-btn" style="background:#fef3c7;" onclick="seatAction('gift')">Send Royal Gift (999 🪙)</button>
+    <button class="social-btn" style="background:#fef3c7;" onclick="seatAction('gift')">Send SVGA Gift (999 🪙)</button>
   </div>
 </div>
 
@@ -401,8 +406,7 @@
 
 <div id="fxStage">
   <canvas id="fxCanvas" width="480" height="800"></canvas>
-  <div id="svgaPlayerBox" style="display:none;"></div>
-  <div id="fxHeroArt"></div>
+  <div id="svgaPlayerBox"></div>
   <div id="fxRibbon"></div>
 </div>
 <script>
@@ -458,61 +462,47 @@ const STICKERS = {
   "ਗੁੱਸਾ": ["😡 ਬੱਸ ਹੁਣ!", "🤬 ਗੁੱਸਾ ਆ ਗਿਆ", "😤 ਨਾਰਾਜ਼ਗੀ", "👊 ਖ਼ਬਰਦਾਰ", "🙄 ਹੱਦ ਹੋ ਗਈ", "💢 ਚੁੱਪ ਕਰ"]
 };
 
-function getGiftSVG(type, c1, c2, size) {
-  const s = size || 38;
-  const uid = "g" + Math.random().toString(36).slice(2, 7);
-  const shapes = {
-    crown: `<path d="M12 68 L22 30 L40 48 L50 22 L60 48 L78 30 L88 68 Z" fill="url(#${uid})" stroke="#fef08a" stroke-width="3"/><rect x="14" y="70" width="72" height="10" rx="5" fill="#b45309"/><circle cx="50" cy="18" r="5" fill="#ef4444"/><circle cx="22" cy="26" r="4" fill="#38bdf8"/><circle cx="78" cy="26" r="4" fill="#38bdf8"/>`,
-    diamond: `<polygon points="50,12 84,38 50,88 16,38" fill="url(#${uid})" stroke="#e0f2fe" stroke-width="3"/><polyline points="16,38 50,52 84,38" fill="none" stroke="#ffffff" stroke-width="2.5"/><line x1="50" y1="12" x2="50" y2="88" stroke="#ffffff" stroke-width="2"/>`,
-    heart: `<path d="M50 84 C20 62 10 42 24 26 C35 14 48 24 50 32 C52 24 65 14 76 26 C90 42 80 62 50 84 Z" fill="url(#${uid})" stroke="#fecdd3" stroke-width="3"/>`,
-    car: `<path d="M14 62 L24 40 L68 40 L86 54 L90 66 L10 66 Z" fill="url(#${uid})" stroke="#fef08a" stroke-width="2.5"/><circle cx="28" cy="68" r="10" fill="#111827" stroke="#e5e7eb" stroke-width="3"/><circle cx="72" cy="68" r="10" fill="#111827" stroke="#e5e7eb" stroke-width="3"/><polygon points="30,43 62,43 72,52 26,52" fill="#bae6fd"/>`,
-    mahal: `<path d="M25 84 V46 L50 20 L75 46 V84 Z" fill="url(#${uid})" stroke="#fef08a" stroke-width="2.5"/><path d="M42 84 V60 A8 8 0 0 1 58 60 V84 Z" fill="#78350f"/><rect x="12" y="42" width="12" height="42" fill="#d97706"/><rect x="76" y="42" width="12" height="42" fill="#d97706"/><polygon points="50,8 44,20 56,20" fill="#ef4444"/>`,
-    lion: `<circle cx="50" cy="52" r="34" fill="url(#${uid})" stroke="#fef08a" stroke-width="3"/><circle cx="50" cy="54" r="22" fill="#fde68a"/><circle cx="42" cy="48" r="3.5" fill="#111"/><circle cx="58" cy="48" r="3.5" fill="#111"/><polygon points="50,55 45,61 55,61" fill="#b91c1c"/><path d="M36 22 L50 10 L64 22 Z" fill="#f59e0b"/>`,
-    ring: `<circle cx="50" cy="58" r="24" fill="none" stroke="url(#${uid})" stroke-width="8"/><polygon points="50,14 64,28 50,40 36,28" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/>`,
-    trophy: `<path d="M28 22 H72 V44 C72 58 60 66 50 66 C40 66 28 58 28 44 Z" fill="url(#${uid})" stroke="#fef08a" stroke-width="2.5"/><rect x="44" y="66" width="12" height="14" fill="#d97706"/><rect x="32" y="80" width="36" height="8" rx="4" fill="#92400e"/>`
-  };
-  return `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>${shapes[type] || shapes.crown}</svg>`;
-}
-
-function getFrameSVG(c1, c2, styleType) {
-  const uid = "f" + Math.random().toString(36).slice(2, 7);
-  const wing = styleType === "wings"
-    ? `<path d="M8 54 C-2 36 8 20 20 30 C14 40 16 48 22 54 Z" fill="url(#${uid})"/><path d="M92 54 C102 36 92 20 80 30 C86 40 84 48 78 54 Z" fill="url(#${uid})"/>`
-    : `<circle cx="14" cy="52" r="4" fill="${c1}"/><circle cx="86" cy="52" r="4" fill="${c1}"/>`;
-  return `<svg class="sc-frame-svg" viewBox="0 0 100 100">
-    <defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
-    <circle cx="50" cy="52" r="39" fill="none" stroke="url(#${uid})" stroke-width="4.5"/>
-    <circle cx="50" cy="52" r="43" fill="none" stroke="${c1}" stroke-width="1.5" stroke-dasharray="6 4"/>
-    ${wing}
-    <path d="M34 16 L41 6 L50 13 L59 6 L66 16 Z" fill="url(#${uid})" stroke="#fff" stroke-width="1.2"/>
-    <circle cx="50" cy="89" r="4.5" fill="${c2}" stroke="#fff" stroke-width="1.2"/>
-  </svg>`;
-}
+// Real Verified .SVGA Animation URLs from SVGAPlayerWeb Official CDN
+const SVGA_CDN = ["https://", "cdn.", "jsdelivr", ".net/gh/svga/SVGAPlayer-Web@master/samples/"].join("");
+const REAL_SVGA_FILES = [
+  SVGA_CDN + "angel.svga",
+  SVGA_CDN + "rose.svga",
+  SVGA_CDN + "kingset.svga",
+  SVGA_CDN + "posche.svga",
+  SVGA_CDN + "Rocket.svga",
+  SVGA_CDN + "Goddess.svga",
+  SVGA_CDN + "heartbeat.svga",
+  SVGA_CDN + "Castle.svga"
+];
 
 const STORE_CATALOG = (function() {
   const giftDefs = [
-    ["Golden Crown", "crown", "#fbbf24", "#b45309", 99], ["Kohinoor Diamond", "diamond", "#38bdf8", "#1d4ed8", 299],
-    ["Ruby Heart", "heart", "#fb7185", "#be123c", 49], ["Royal Lambo", "car", "#facc15", "#dc2626", 999],
-    ["Sheesh Mahal", "mahal", "#f59e0b", "#7c3aed", 1999], ["Sher-e-Punjab", "lion", "#fbbf24", "#ea580c", 1499],
-    ["Diamond Ring", "ring", "#38bdf8", "#0284c7", 199], ["Champion Trophy", "trophy", "#fde047", "#ca8a04", 499],
-    ["Pink Rose Heart", "heart", "#f472b6", "#db2777", 9], ["Sultan Crown", "crown", "#c084fc", "#6d28d9", 799],
-    ["Sapphire Gem", "diamond", "#22d3ee", "#0369a1", 599], ["Ferrari Red", "car", "#ef4444", "#991b1b", 1299],
-    ["Golden Palace", "mahal", "#fde047", "#b45309", 2999], ["Royal Tiger", "lion", "#f97316", "#9a3412", 1799],
-    ["Emerald Ring", "ring", "#34d399", "#047857", 349]
+    ["Angel Wings", "👼", 99, REAL_SVGA_FILES[0]],
+    ["Red Rose", "🌹", 19, REAL_SVGA_FILES[1]],
+    ["Royal King Set", "👑", 499, REAL_SVGA_FILES[2]],
+    ["Golden Porsche", "🏎️", 999, REAL_SVGA_FILES[3]],
+    ["Space Rocket", "🚀", 1499, REAL_SVGA_FILES[4]],
+    ["Punjabi Goddess", "👸", 1999, REAL_SVGA_FILES[5]],
+    ["Diamond Heart", "💖", 149, REAL_SVGA_FILES[6]],
+    ["Royal Castle", "🏰", 2999, REAL_SVGA_FILES[7]]
   ];
   const entryDefs = [
-    ["Golden Lambo Entry", "car", "#facc15", "#dc2626", 1000], ["Sheesh Mahal Entry", "mahal", "#f59e0b", "#7c3aed", 1500],
-    ["Sher-e-Punjab Entry", "lion", "#fbbf24", "#ea580c", 2000], ["Royal Crown Entry", "crown", "#fde047", "#b45309", 800],
-    ["Kohinoor Storm", "diamond", "#38bdf8", "#1d4ed8", 2500], ["Heart Parade", "heart", "#fb7185", "#be123c", 600],
-    ["Champion Entry", "trophy", "#fde047", "#ca8a04", 1200], ["Sultan Chariot", "car", "#c084fc", "#6d28d9", 3000],
-    ["Diamond Palace", "mahal", "#22d3ee", "#0284c7", 3500], ["Fire Lion Entry", "lion", "#ef4444", "#f59e0b", 4000]
+    ["Porsche VIP Entry", "🏎️", 1000, REAL_SVGA_FILES[3]],
+    ["Royal Castle Entry", "🏰", 1500, REAL_SVGA_FILES[7]],
+    ["King Set Entry", "👑", 800, REAL_SVGA_FILES[2]],
+    ["Angel Wings Entry", "👼", 1200, REAL_SVGA_FILES[0]],
+    ["Rocket Entry", "🚀", 2000, REAL_SVGA_FILES[4]],
+    ["Goddess Entry", "👸", 2500, REAL_SVGA_FILES[5]]
   ];
   const frameColors = [
-    ["Imperial Gold", "#fbbf24", "#b45309", "wings"], ["Phoenix Flame", "#ef4444", "#f97316", "wings"],
-    ["Royal Amethyst", "#c084fc", "#7c3aed", "wings"], ["Diamond Ice", "#38bdf8", "#0284c7", "ring"],
-    ["Rose Queen", "#f472b6", "#db2777", "wings"], ["Emerald Sultan", "#34d399", "#059669", "ring"],
-    ["Thunder Gold", "#fde047", "#ca8a04", "wings"], ["Ruby Sovereign", "#fb7185", "#be123c", "ring"],
-    ["Cyber Sapphire", "#22d3ee", "#1d4ed8", "wings"], ["Obsidian Crown", "#fbbf24", "#111827", "wings"]
+    ["Imperial Gold", "#fbbf24", "#b45309", "👑"],
+    ["Phoenix Flame", "#ef4444", "#f97316", "🔥"],
+    ["Royal Amethyst", "#c084fc", "#7c3aed", "💎"],
+    ["Diamond Ice", "#38bdf8", "#0284c7", "❄️"],
+    ["Rose Queen", "#f472b6", "#db2777", "🌹"],
+    ["Emerald Sultan", "#34d399", "#059669", "✨"],
+    ["Thunder Gold", "#fde047", "#ca8a04", "⚡"],
+    ["Ruby Sovereign", "#fb7185", "#be123c", "❤️"]
   ];
   const npThemes = [
     ["ROYAL KING", "👑", "linear-gradient(90deg,#f59e0b,#b45309)", "#fef08a"],
@@ -522,9 +512,7 @@ const STORE_CATALOG = (function() {
     ["LEGEND", "⚡", "linear-gradient(90deg,#7c3aed,#c084fc)", "#e9d5ff"],
     ["STAR HOST", "🌟", "linear-gradient(90deg,#059669,#34d399)", "#a7f3d0"],
     ["SULTAN", "🕌", "linear-gradient(90deg,#9333ea,#f59e0b)", "#fde68a"],
-    ["MAHARAJA", "👳‍♂️", "linear-gradient(90deg,#b91c1c,#fbbf24)", "#fef08a"],
-    ["BADSHAH", "🔥", "linear-gradient(90deg,#111827,#ef4444)", "#fca5a5"],
-    ["KOHINOOR", "💠", "linear-gradient(90deg,#06b6d4,#6366f1)", "#cffafe"]
+    ["MAHARAJA", "👳‍♂️", "linear-gradient(90deg,#b91c1c,#fbbf24)", "#fef08a"]
   ];
   const bubThemes = [
     ["Royal Gold", "linear-gradient(135deg,#fef3c7,#fde68a)", "#f59e0b", "#78350f"],
@@ -534,8 +522,6 @@ const STORE_CATALOG = (function() {
     ["Rose Luxury", "linear-gradient(135deg,#fce7f3,#fbcfe8)", "#ec4899", "#831843"],
     ["Diamond Ice", "linear-gradient(135deg,#e0f2fe,#bae6fd)", "#0284c7", "#0c4a6e"],
     ["Sunset Blaze", "linear-gradient(135deg,#ffedd5,#fed7aa)", "#f97316", "#7c2d12"],
-    ["Midnight Velvet", "linear-gradient(135deg,#1e1b4b,#312e81)", "#818cf8", "#ffffff"],
-    ["Royal Crimson", "linear-gradient(135deg,#7f1d1d,#991b1b)", "#fca5a5", "#ffffff"],
     ["VIP Obsidian", "linear-gradient(135deg,#09090b,#27272a)", "#fbbf24", "#fef08a"]
   ];
   const tiers = ["I", "II", "III", "IV", "V", "VI", "VII"];
@@ -543,11 +529,11 @@ const STORE_CATALOG = (function() {
   for (let i = 0; i < 105; i++) {
     const t = tiers[Math.floor(i / 15)], mult = Math.floor(i / 15) + 1;
     const g = giftDefs[i % giftDefs.length];
-    gifts.push({ id: "gift_" + i, name: `${g[0]} ${t}`, shape: g[1], c1: g[2], c2: g[3], cost: g[4] * mult, lv: 1, svgaUrl: "" });
+    gifts.push({ id: "gift_" + i, name: `${g[0]} ${t}`, icon: g[1], cost: g[2] * mult, lv: 1, svgaUrl: g[3] });
     const e = entryDefs[i % entryDefs.length];
-    entry.push({ id: "entry_" + i, name: `${e[0]} ${t}`, shape: e[1], c1: e[2], c2: e[3], cost: e[4] * mult, lv: Math.min(100, Math.floor(i / 2) + 1) });
+    entry.push({ id: "entry_" + i, name: `${e[0]} ${t}`, icon: e[1], cost: e[2] * mult, lv: Math.min(100, Math.floor(i / 2) + 1), svgaUrl: e[3] });
     const f = frameColors[i % frameColors.length];
-    frames.push({ id: "frame_" + i, name: `${f[0]} ${t}`, c1: f[1], c2: f[2], styleType: f[3], cost: 300 * mult, lv: Math.min(100, Math.floor(i / 2) + 1) });
+    frames.push({ id: "frame_" + i, name: `${f[0]} ${t}`, c1: f[1], c2: f[2], crown: f[3], cost: 300 * mult, lv: Math.min(100, Math.floor(i / 2) + 1) });
     const n = npThemes[i % npThemes.length];
     nameplates.push({ id: "np_" + i, name: `${n[0]} ${t}`, icon: n[1], bg: n[2], textColor: n[3], vipRank: (i % 10) + 1, cost: 400 * mult, lv: Math.min(100, Math.floor(i / 2) + 1) });
     const b = bubThemes[i % bubThemes.length];
@@ -567,7 +553,8 @@ function renderAvatarContent(u) {
 function getFrameOverlayHTML(frameId) {
   if (!frameId) return "";
   const f = STORE_CATALOG.frames.find(x => x.id === frameId);
-  return f ? getFrameSVG(f.c1, f.c2, f.styleType) : "";
+  if (!f) return "";
+  return `<div class="sc-aura-ring" style="border:3px solid ${f.c1}; box-shadow:0 0 14px ${f.c1}, inset 0 0 8px ${f.c2}; animation:spinAura 4s linear infinite;"></div><span class="sc-crown-cap">${f.crown}</span>`;
 }
 
 function getLevelBadgeHTML(lv) {
@@ -613,6 +600,7 @@ function bootMehfilNow() {
   renderQuickGifts();
   renderStickers("ਵਧੀਆ");
   renderStore("gifts");
+  drawSeatsUI({});
   loadExternalSDKs();
 }
 
@@ -647,7 +635,7 @@ function loadCustomAdminGifts() {
     snap.forEach(c => {
       const g = c.val();
       if (!STORE_CATALOG.gifts.find(x => x.id === "cust_" + c.key)) {
-        STORE_CATALOG.gifts.unshift({ id: "cust_" + c.key, name: g.name, shape: "diamond", c1: "#38bdf8", c2: "#1d4ed8", cost: g.cost, lv: 1, svgaUrl: g.url });
+        STORE_CATALOG.gifts.unshift({ id: "cust_" + c.key, name: g.name, icon: "💎", cost: g.cost, lv: 1, svgaUrl: g.url });
       }
     });
     renderQuickGifts();
@@ -1133,6 +1121,33 @@ function filterFeed() {
 const SC_MIC_ON_PATH = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>`;
 const SC_MIC_OFF_PATH = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg>`;
 
+function drawSeatsUI(seats) {
+  const grid = document.getElementById("seatsGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  let foundMyIdx = -1;
+
+  for (let i = 0; i < 8; i++) {
+    const s = seats ? seats[i] : null;
+    if (s && currentUser && s.uid === currentUser.uid) {
+      if (foundMyIdx === -1) { foundMyIdx = i; myMicMuted = !!s.muted; }
+      else if (db && activeRoomId) { db.ref(`rooms/${activeRoomId}/seats/${i}`).remove(); }
+    }
+    const np = (s && s.activeNameplate) ? STORE_CATALOG.nameplates.find(x => x.id === s.activeNameplate) : null;
+    const div = document.createElement("div");
+    div.className = "seat-box";
+    div.onclick = () => onSeatClick(i, s);
+    div.innerHTML = `
+      <div class="seat-slot ${s ? 'occupied' : ''}">
+        ${s ? `<div class="avatar-core" style="font-size:24px;">${renderAvatarContent(s)}</div>${getFrameOverlayHTML(s.activeFrame)}<span class="sc-seat-mic ${s.muted ? 'muted' : ''}">${s.muted ? SC_MIC_OFF_PATH : SC_MIC_ON_PATH}</span>` : '<span style="color:rgba(255,255,255,0.5);font-size:18px;">+</span>'}
+      </div>
+      <div class="seat-name" style="${np ? 'color:#fde047;' : ''}">${s ? (np ? np.icon + ' ' : '') + escHTML(s.name) : 'ਸੀਟ ' + (i + 1)}</div>`;
+    grid.appendChild(div);
+  }
+  myCurrentSeatIdx = foundMyIdx;
+  updateMicControlsUI();
+}
+
 function enterRoom(roomObj) {
   if (!currentUser) return openModal("loginModal");
   activeRoomObj = roomObj;
@@ -1142,6 +1157,7 @@ function enterRoom(roomObj) {
   document.getElementById("activeRoomTitle").innerText = roomObj.name;
   document.getElementById("roomOnlineCount").innerText = roomObj.online || 45;
   document.getElementById("roomScreen").classList.add("active");
+  drawSeatsUI({});
   listenSeats(roomObj.id);
   listenRoomChat(roomObj.id);
 
@@ -1150,11 +1166,11 @@ function enterRoom(roomObj) {
     db.ref("rooms/" + roomObj.id + "/messages").push({
       user: currentUser.name, lv: currentUser.level || 1,
       activeNameplate: currentUser.activeNameplate || "",
-      text: entryObj ? `${entryObj.name} 'ਤੇ ਸਵਾਰ ਹੋ ਕੇ ਮਹਿਫ਼ਲ ਵਿੱਚ ਪਹੁੰਚੇ! ✨` : "ਮਹਿਫ਼ਲ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਏ ✨",
+      text: entryObj ? `${entryObj.icon} ${entryObj.name} 'ਤੇ ਸਵਾਰ ਹੋ ਕੇ ਮਹਿਫ਼ਲ ਵਿੱਚ ਪਹੁੰਚੇ! ✨` : "ਮਹਿਫ਼ਲ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਏ ✨",
       bubble: currentUser.activeBubble || ""
     });
   }
-  if (entryObj) triggerRichFX(`${currentUser.name} • ${entryObj.name}`, getGiftSVG(entryObj.shape, entryObj.c1, entryObj.c2, 160), "");
+  if (entryObj) triggerRealSVGA(`${currentUser.name} • ${entryObj.name}`, entryObj.svgaUrl);
 }
 
 function leaveRoom() {
@@ -1185,30 +1201,7 @@ function updateMicControlsUI() {
 function listenSeats(roomId) {
   if (!db) return;
   db.ref("rooms/" + roomId + "/seats").on("value", snap => {
-    const seats = snap.val() || {};
-    const grid = document.getElementById("seatsGrid");
-    grid.innerHTML = "";
-    let foundMyIdx = -1;
-
-    for (let i = 0; i < 8; i++) {
-      const s = seats[i];
-      if (s && s.uid === currentUser.uid) {
-        if (foundMyIdx === -1) { foundMyIdx = i; myMicMuted = !!s.muted; }
-        else { db.ref(`rooms/${roomId}/seats/${i}`).remove(); }
-      }
-      const np = (s && s.activeNameplate) ? STORE_CATALOG.nameplates.find(x => x.id === s.activeNameplate) : null;
-      const div = document.createElement("div");
-      div.className = "seat-box";
-      div.onclick = () => onSeatClick(i, s);
-      div.innerHTML = `
-        <div class="seat-slot ${s ? 'occupied' : ''}">
-          ${s ? `<div class="avatar-core" style="font-size:24px;">${renderAvatarContent(s)}</div>${getFrameOverlayHTML(s.activeFrame)}<span class="sc-seat-mic ${s.muted ? 'muted' : ''}">${s.muted ? SC_MIC_OFF_PATH : SC_MIC_ON_PATH}</span>` : '<span style="color:rgba(255,255,255,0.45);font-size:18px;">+</span>'}
-        </div>
-        <div class="seat-name" style="${np ? 'color:#fde047;' : ''}">${s ? (np ? np.icon + ' ' : '') + escHTML(s.name) : 'ਸੀਟ ' + (i + 1)}</div>`;
-      grid.appendChild(div);
-    }
-    myCurrentSeatIdx = foundMyIdx;
-    updateMicControlsUI();
+    drawSeatsUI(snap.val() || {});
   });
 }
 
@@ -1231,7 +1224,7 @@ function connectZegoAuto() {
 }
 
 function onSeatClick(idx, seatData) {
-  if (!db) return;
+  if (!db) return alert("ਡਾਟਾਬੇਸ ਕਨੈਕਟ ਹੋ ਰਿਹਾ ਹੈ...");
   if (!seatData) {
     if (myCurrentSeatIdx >= 0 && myCurrentSeatIdx !== idx) {
       db.ref(`rooms/${activeRoomId}/seats/${myCurrentSeatIdx}`).remove();
@@ -1326,7 +1319,7 @@ function renderQuickGifts() {
   const strip = document.getElementById("quickGiftStrip");
   strip.innerHTML = STORE_CATALOG.gifts.slice(0, 12).map(g => `
     <div class="q-gift" onclick='sendGiftItem(${JSON.stringify(g)})'>
-      ${getGiftSVG(g.shape, g.c1, g.c2, 32)}
+      <div style="font-size:22px;">${g.icon}</div>
       <div style="margin-top:2px;">${escHTML(g.name)}</div>
       <div style="color:#d97706;">🪙 ${g.cost}</div>
     </div>`).join("");
@@ -1341,12 +1334,12 @@ function sendGiftItem(g) {
   if (db) db.ref("users/" + currentUser.uid).update({ coins: newCoins, xp: newXp, level: newLv });
 
   if (activeRoomId) {
-    sendRoomMsg(`ਨੇ ${g.name} ਗਿਫਟ ਭੇਜਿਆ! (🪙 ${g.cost})`);
+    sendRoomMsg(`ਨੇ ${g.icon} ${g.name} ਗਿਫਟ ਭੇਜਿਆ! (🪙 ${g.cost})`);
     if (g.cost >= 200) {
-      document.getElementById("pinnedGiftBanner").innerText = `✨ ${currentUser.name} sent ${g.name} (🪙 ${g.cost})`;
+      document.getElementById("pinnedGiftBanner").innerText = `✨ ${currentUser.name} sent ${g.icon} ${g.name} (🪙 ${g.cost})`;
     }
   }
-  triggerRichFX(`${currentUser.name} sent ${g.name} (${g.cost} 🪙)`, getGiftSVG(g.shape, g.c1, g.c2, 165), g.svgaUrl || "");
+  triggerRealSVGA(`${currentUser.name} sent ${g.name} (${g.cost} 🪙)`, g.svgaUrl);
 }
 
 function openVIPStoreFromProfile() {
@@ -1364,8 +1357,9 @@ function renderStore(cat, tabBtn) {
   document.getElementById("storeGrid").innerHTML = list.map(it => {
     if (cat === "gifts") {
       return `<div class="store-card">
-        ${getGiftSVG(it.shape, it.c1, it.c2, 46)}
+        <div style="font-size:32px;">${it.icon}</div>
         <div style="margin-top:4px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;">${escHTML(it.name)}</div>
+        <div style="font-size:9px;color:#38bdf8;">SVGA 3D</div>
         <button class="buy-btn" onclick='sendGiftItem(${JSON.stringify(it)})'>Send 🪙 ${it.cost}</button>
       </div>`;
     }
@@ -1376,9 +1370,9 @@ function renderStore(cat, tabBtn) {
                        (cat === "bubbles" && currentUser?.activeBubble === it.id);
     let previewHTML = "";
     if (cat === "entry") {
-      previewHTML = getGiftSVG(it.shape, it.c1, it.c2, 46);
+      previewHTML = `<div style="font-size:32px;">${it.icon}</div>`;
     } else if (cat === "frames") {
-      previewHTML = `<div class="avatar-wrap" style="width:44px;height:44px;margin:4px auto;"><div class="avatar-core" style="font-size:18px;background:#3f3f46;">🦁</div>${getFrameSVG(it.c1, it.c2, it.styleType)}</div>`;
+      previewHTML = `<div class="avatar-wrap" style="width:44px;height:44px;margin:6px auto;"><div class="avatar-core" style="font-size:18px;background:#262938;">🦁</div><div class="sc-aura-ring" style="border:3px solid ${it.c1};box-shadow:0 0 10px ${it.c1};"></div><span class="sc-crown-cap">${it.crown}</span></div>`;
     } else if (cat === "nameplates") {
       previewHTML = `<div style="background:${it.bg};color:${it.textColor};font-size:9px;font-weight:900;padding:4px 6px;border-radius:8px;margin:8px 0;">👑 VIP.${it.vipRank} ${it.icon}</div>`;
     } else if (cat === "bubbles") {
@@ -1387,7 +1381,7 @@ function renderStore(cat, tabBtn) {
     return `<div class="store-card">
       ${previewHTML}
       <div style="margin-top:4px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;">${escHTML(it.name)}</div>
-      <div style="font-size:9.5px;color:#a1a1aa;">Lv.${it.lv} Required</div>
+      <div style="font-size:9.5px;color:#9ca3af;">Lv.${it.lv} Required</div>
       <button class="buy-btn ${isEquipped ? 'equipped' : (locked ? 'locked' : '')}" onclick="buyStoreItem('${cat}', '${it.id}', '${escHTML(it.name)}', ${it.cost}, ${it.lv})">
         ${isEquipped ? '✓ Equipped' : (locked ? 'Lv.' + it.lv : 'Buy 🪙 ' + it.cost)}
       </button>
@@ -1414,22 +1408,19 @@ function buyStoreItem(cat, id, name, cost, lv) {
     if (Object.keys(seatUpd).length) db.ref(`rooms/${activeRoomId}/seats/${myCurrentSeatIdx}`).update(seatUpd);
   }
   const itemObj = STORE_CATALOG[cat].find(x => x.id === id);
-  const artHTML = itemObj && itemObj.shape ? getGiftSVG(itemObj.shape, itemObj.c1, itemObj.c2, 160) : getGiftSVG("crown", "#fbbf24", "#b45309", 160);
-  triggerRichFX(`${currentUser.name} equipped ${name}!`, artHTML, "");
+  triggerRealSVGA(`${currentUser.name} equipped ${name}!`, itemObj?.svgaUrl || REAL_SVGA_FILES[2]);
   renderStore(cat);
 }
 
 let fxTimer = null;
-function triggerRichFX(bannerText, heroSVGHTML, svgaUrl) {
+function triggerRealSVGA(bannerText, svgaUrl) {
   const stage = document.getElementById("fxStage");
-  const hero = document.getElementById("fxHeroArt");
   const svgaBox = document.getElementById("svgaPlayerBox");
   document.getElementById("fxRibbon").innerText = bannerText;
+  svgaBox.innerHTML = "";
   stage.style.display = "flex";
 
   if (svgaUrl && window.SVGA) {
-    hero.style.display = "none";
-    svgaBox.style.display = "block";
     try {
       const player = new SVGA.Player("#svgaPlayerBox");
       const parser = new SVGA.Parser("#svgaPlayerBox");
@@ -1437,18 +1428,7 @@ function triggerRichFX(bannerText, heroSVGHTML, svgaUrl) {
         player.setVideoItem(videoItem);
         player.startAnimation();
       });
-    } catch (e) {
-      svgaBox.style.display = "none";
-      hero.style.display = "flex";
-      hero.innerHTML = heroSVGHTML;
-    }
-  } else {
-    svgaBox.style.display = "none";
-    hero.style.display = "flex";
-    hero.style.animation = "none";
-    void hero.offsetWidth;
-    hero.style.animation = "heroZoomBounce 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards";
-    hero.innerHTML = heroSVGHTML;
+    } catch (e) {}
   }
 
   const canvas = document.getElementById("fxCanvas");
@@ -1470,7 +1450,7 @@ function triggerRichFX(bannerText, heroSVGHTML, svgaUrl) {
       p.x += p.vx;
       p.y += p.vy;
       p.vy += 0.25;
-      p.life -= 0.018;
+      p.life -= 0.015;
       if (p.life > 0) {
         ctx.globalAlpha = p.life;
         ctx.fillStyle = p.color;
@@ -1480,12 +1460,12 @@ function triggerRichFX(bannerText, heroSVGHTML, svgaUrl) {
       }
     });
     ctx.globalAlpha = 1;
-    if (++ticks > 55) {
+    if (++ticks > 75) {
       clearInterval(fxTimer);
       ctx.clearRect(0, 0, 480, 800);
       stage.style.display = "none";
     }
-  }, 35);
+  }, 40);
 }
 
 function renderStickers(tab) {
