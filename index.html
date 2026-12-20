@@ -305,6 +305,7 @@
         <div class="country-code">🇮🇳 +91</div>
         <input type="tel" id="phoneInput" class="phone-input" maxlength="10" placeholder="Enter 10-digit mobile number">
       </div>
+      <div id="recaptcha-container" style="display:flex;justify-content:center;margin-bottom:10px;"></div>
       <button class="proceed-btn" id="sendOtpBtn" onclick="sendRealSMS()">PROCEED</button>
       <div class="divider">Or</div>
       <button class="social-btn" onclick="loginWithGoogle()"><span style="color:#ea4335;font-weight:900;">G</span> Continue with Google</button>
@@ -316,12 +317,11 @@
         <button onclick="backToPhone()" style="background:#f3f4f6;border:none;padding:6px 12px;border-radius:16px;font-size:12px;font-weight:700;cursor:pointer;">← ਨੰਬਰ ਬਦਲੋ</button>
         <span id="otpTimer" style="font-size:12px;color:#ef4444;font-weight:700;">00:30</span>
       </div>
-      <h3 style="margin-bottom:4px;">OTP ਦਰਜ ਕਰੋ</h3>
-      <p id="otpSentMsg" style="font-size:13px; color:#6b7280; margin-bottom:10px;"></p>
-      <p style="font-size:11px; color:#059669; background:#ecfdf5; padding:6px; border-radius:8px; margin-bottom:12px;">📞 ਜੇ SMS ਨਾ ਆਵੇ ਤਾਂ 2Factor ਤੋਂ ਆਉਣ ਵਾਲੀ ਕਾਲ ਸੁਣ ਕੇ OTP ਭਰੋ</p>
+      <h3 style="margin-bottom:4px;">SMS OTP ਦਰਜ ਕਰੋ</h3>
+      <p id="otpSentMsg" style="font-size:13px; color:#6b7280; margin-bottom:12px;"></p>
       <input type="tel" id="otpInput" maxlength="6" placeholder="• • • • • •" style="width:100%; text-align:center; letter-spacing:10px; font-size:24px; font-weight:800; padding:12px; border:2px solid #111827; border-radius:12px; margin-bottom:14px;">
       <button class="proceed-btn" id="verifyOtpBtn" onclick="verifyRealSMS()">VERIFY &amp; CONTINUE</button>
-      <button onclick="sendRealSMS()" style="background:none;border:none;color:#ff2a55;font-weight:700;font-size:13px;margin-top:12px;cursor:pointer;">🔄 OTP ਦੁਬਾਰਾ ਭੇਜੋ (Resend)</button>
+      <button onclick="backToPhone()" style="background:none;border:none;color:#ff2a55;font-weight:700;font-size:13px;margin-top:12px;cursor:pointer;">🔄 OTP ਦੁਬਾਰਾ ਭੇਜੋ (Resend)</button>
     </div>
     <div id="setupStep" style="display:none; text-align:center;">
       <h3 style="margin-bottom:6px;">ਆਪਣੀ ਅਸਲੀ ਪ੍ਰੋਫਾਈਲ ਬਣਾਓ</h3>
@@ -344,6 +344,12 @@
   <canvas id="svgaCanvas" width="320" height="320"></canvas>
 </div>
 <script>
+const memStore = {};
+const safeStorage = {
+  get(k) { try { return window.localStorage.getItem(k); } catch(e) { return memStore[k] || null; } },
+  set(k, v) { memStore[k] = v; try { window.localStorage.setItem(k, v); } catch(e) {} }
+};
+
 (function() {
   const gHost = ["https://", "www.", "gstatic", ".com", "/firebasejs/10.12.2/"].join("");
   const zHost = ["https://", "unpkg", ".com", "/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"].join("");
@@ -377,13 +383,12 @@ const APP_CONFIG = {
     appId: "1:268955996972:web:688a58e823f10ae8ed5289"
   },
   zegoAppID: 1938182122,
-  zegoSecret: "c7744798fcfda2f93f2b8f1e215f6837",
-  twoFactorKey: "3653c815-fc45-11f1-a10a-0200cd936042"
+  zegoSecret: "c7744798fcfda2f93f2b8f1e215f6837"
 };
 
 let db = null, auth = null, currentUser = null, activeRoomId = null, selectedSeatIdx = null;
 let zegoInstance = null, isVoiceJoined = false, bgAudio = null, currentSubTab = "Trending";
-let pendingPhone = "", otpSessionId = "", pickedAvatar = "🦁", otpCountdown = null;
+let pendingPhone = "", confirmationResultObj = null, recaptchaVerifierObj = null, pickedAvatar = "🦁", otpCountdown = null;
 
 const DEFAULT_ROOMS = [
   { id: "room_1", name: "❤️ Dil Diyan gallan", icon: "👸", online: 110 },
@@ -443,7 +448,7 @@ function initMehfilApp() {
     auth = firebase.auth();
     db = firebase.database();
   }
-  const saved = localStorage.getItem("mehfil_user");
+  const saved = safeStorage.get("mehfil_user");
   if (saved) {
     currentUser = JSON.parse(saved);
     syncUserFromDB();
@@ -463,7 +468,7 @@ function syncUserFromDB() {
   db.ref("users/" + currentUser.uid).on("value", snap => {
     if (snap.exists()) {
       currentUser = { ...currentUser, ...snap.val() };
-      localStorage.setItem("mehfil_user", JSON.stringify(currentUser));
+      safeStorage.set("mehfil_user", JSON.stringify(currentUser));
     }
     updateUserUI();
   });
@@ -502,27 +507,25 @@ function startOtpTimer() {
 async function sendRealSMS() {
   const phone = document.getElementById("phoneInput").value.trim();
   if (!/^[6-9]\d{9}$/.test(phone)) return alert("ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ 10-ਅੰਕਾਂ ਦਾ ਮੋਬਾਈਲ ਨੰਬਰ ਲਿਖੋ");
+  if (!auth) return alert("Firebase ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ, 2 ਸਕਿੰਟ ਰੁਕੋ...");
   pendingPhone = phone;
   const btn = document.getElementById("sendOtpBtn");
-  btn.innerText = "OTP ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ...";
+  btn.innerText = "SMS OTP ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ...";
   btn.disabled = true;
   try {
-    const apiUrl = ["https://", "2factor", ".in", "/API/V1/", APP_CONFIG.twoFactorKey, "/SMS/+91", phone, "/AUTOGEN2"].join("");
-    const res = await fetch(apiUrl);
-    const data = await res.json();
-    if (data.Status === "Success") {
-      otpSessionId = data.Details;
-      document.getElementById("phoneStep").style.display = "none";
-      document.getElementById("otpStep").style.display = "block";
-      document.getElementById("otpSentMsg").innerText = "+91 " + phone + " 'ਤੇ OTP ਭੇਜਿਆ ਗਿਆ ਹੈ";
-      document.getElementById("otpInput").value = "";
-      document.getElementById("otpInput").focus();
-      startOtpTimer();
-    } else {
-      alert("OTP Error: " + (data.Details || "Failed"));
+    if (!recaptchaVerifierObj) {
+      recaptchaVerifierObj = new firebase.auth.RecaptchaVerifier("recaptcha-container", { size: "invisible" });
     }
+    confirmationResultObj = await auth.signInWithPhoneNumber("+91" + phone, recaptchaVerifierObj);
+    document.getElementById("phoneStep").style.display = "none";
+    document.getElementById("otpStep").style.display = "block";
+    document.getElementById("otpSentMsg").innerText = "+91 " + phone + " 'ਤੇ 6-ਅੰਕਾਂ ਦਾ SMS OTP ਭੇਜਿਆ ਗਿਆ ਹੈ";
+    document.getElementById("otpInput").value = "";
+    document.getElementById("otpInput").focus();
+    startOtpTimer();
   } catch (e) {
-    alert("ਨੈੱਟਵਰਕ ਸਮੱਸਿਆ: " + e.message);
+    alert("SMS Error: " + e.message);
+    if (recaptchaVerifierObj) { recaptchaVerifierObj.clear(); recaptchaVerifierObj = null; }
   }
   btn.innerText = "PROCEED";
   btn.disabled = false;
@@ -530,32 +533,27 @@ async function sendRealSMS() {
 
 async function verifyRealSMS() {
   const code = document.getElementById("otpInput").value.replace(/\D/g, "");
-  if (code.length < 4) return alert("ਕਾਲ ਜਾਂ SMS ਵਾਲਾ ਪੂਰਾ OTP ਦਰਜ ਕਰੋ");
+  if (code.length !== 6) return alert("ਪੂਰਾ 6-ਅੰਕਾਂ ਦਾ SMS OTP ਦਰਜ ਕਰੋ");
   const btn = document.getElementById("verifyOtpBtn");
   btn.innerText = "ਚੈੱਕ ਹੋ ਰਿਹਾ ਹੈ...";
   btn.disabled = true;
   try {
-    const verifyUrl = ["https://", "2factor", ".in", "/API/V1/", APP_CONFIG.twoFactorKey, "/SMS/VERIFY/", otpSessionId, "/", code].join("");
-    const res = await fetch(verifyUrl);
-    const data = await res.json();
-    if (data.Status === "Success") {
-      clearInterval(otpCountdown);
-      const uid = "phone_" + pendingPhone;
-      const snap = await db.ref("users/" + uid).once("value");
-      if (snap.exists()) {
-        currentUser = snap.val();
-        localStorage.setItem("mehfil_user", JSON.stringify(currentUser));
-        syncUserFromDB();
-        closeModal("loginModal");
-      } else {
-        document.getElementById("otpStep").style.display = "none";
-        document.getElementById("setupStep").style.display = "block";
-      }
+    const res = await confirmationResultObj.confirm(code);
+    clearInterval(otpCountdown);
+    const uid = res.user.uid;
+    const snap = await db.ref("users/" + uid).once("value");
+    if (snap.exists()) {
+      currentUser = snap.val();
+      safeStorage.set("mehfil_user", JSON.stringify(currentUser));
+      syncUserFromDB();
+      closeModal("loginModal");
     } else {
-      alert("ਗਲਤ OTP (" + (data.Details || "Not Match") + ")! ਕਾਲ 'ਤੇ ਸੁਣਿਆ ਸਹੀ OTP ਭਰੋ।");
+      window._pendingUid = uid;
+      document.getElementById("otpStep").style.display = "none";
+      document.getElementById("setupStep").style.display = "block";
     }
   } catch (e) {
-    alert("Verify Error: " + e.message);
+    alert("ਗਲਤ OTP! ਦੁਬਾਰਾ ਸਹੀ 6-ਅੰਕਾਂ ਦਾ ਕੋਡ ਭਰੋ।");
   }
   btn.innerText = "VERIFY & CONTINUE";
   btn.disabled = false;
@@ -570,11 +568,11 @@ function pickAvatar(el) {
 async function completeProfileSetup() {
   const name = document.getElementById("realNameInput").value.trim();
   if (!name) return alert("ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਅਸਲੀ ਨਾਮ ਲਿਖੋ");
-  const uid = "phone_" + pendingPhone;
+  const uid = window._pendingUid || ("phone_" + pendingPhone);
   const newUser = { uid, name, avatar: pickedAvatar, phone: pendingPhone, coins: 5000, level: 1, xp: 0 };
   await db.ref("users/" + uid).set(newUser);
   currentUser = newUser;
-  localStorage.setItem("mehfil_user", JSON.stringify(currentUser));
+  safeStorage.set("mehfil_user", JSON.stringify(currentUser));
   syncUserFromDB();
   closeModal("loginModal");
 }
@@ -592,7 +590,7 @@ async function loginWithGoogle() {
       currentUser = { uid: u.uid, name: u.displayName, avatar: "👑", coins: 5000, level: 1, xp: 0 };
       await db.ref("users/" + u.uid).set(currentUser);
     }
-    localStorage.setItem("mehfil_user", JSON.stringify(currentUser));
+    safeStorage.set("mehfil_user", JSON.stringify(currentUser));
     syncUserFromDB();
     closeModal("loginModal");
   } catch (e) {
