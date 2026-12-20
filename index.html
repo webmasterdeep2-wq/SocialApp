@@ -1,821 +1,906 @@
 <!DOCTYPE html>
 <html lang="pa">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ - Live Voice Chatrooms & Feed</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: #111; color: #111827; display: flex; justify-content: center; overflow: hidden; }
-    .app-shell {
-      width: 100%; max-width: 450px; height: 100dvh; height: 100vh; background: #ffffff;
-      display: flex; flex-direction: column; position: relative; overflow: hidden;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ - Live Voice Chatrooms & Feed</title>
+<style>
+  :root {
+    --primary: #ff2a55;
+    --gold: #f59e0b;
+    --dark-bg: #11131a;
+    --light-bg: #f3f4f6;
+    --text-main: #111827;
+    --text-sub: #6b7280;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: #000; display: flex; justify-content: center; height: 100dvh; overflow: hidden; }
+  #app { width: 100%; max-width: 480px; height: 100dvh; background: var(--light-bg); display: flex; flex-direction: column; position: relative; overflow: hidden; }
 
-    /* EXACT SHARECHAT WHITE LOGIN SCREEN */
-    #loginModal {
-      position: absolute; inset: 0; z-index: 150; background: #ffffff; color: #111827;
-      display: none; flex-direction: column; justify-content: space-between; padding: 18px 22px 24px;
-    }
-    .sc-top { display: flex; align-items: center; gap: 14px; font-size: 17px; font-weight: 600; color: #1f2937; }
-    .sc-close { font-size: 22px; color: #4b5563; cursor: pointer; padding: 4px; }
-    .sc-logo {
-      width: 66px; height: 66px; margin: 0 auto 14px; border-radius: 18px;
-      background: linear-gradient(135deg, #f59e0b, #ef4444, #3b82f6, #10b981);
-      display: flex; align-items: center; justify-content: center; font-size: 32px; color: #fff;
-      transform: rotate(45deg); box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-    }
-    .sc-logo span { transform: rotate(-45deg); }
-    .sc-phone-row { display: flex; gap: 10px; margin-bottom: 14px; }
-    .sc-code { border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 14px; font-size: 15px; font-weight: 600; }
-    .sc-input { flex: 1; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 14px; font-size: 15px; outline: none; }
-    .sc-btn-blue { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 13px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 14px; }
-    .sc-or { display: flex; align-items: center; gap: 10px; color: #9ca3af; font-size: 13px; margin: 12px 0; }
-    .sc-or::before, .sc-or::after { content: ""; flex: 1; height: 1px; background: #e5e7eb; }
-    .sc-social-btn {
-      width: 100%; background: #fff; border: 1px solid #d1d5db; border-radius: 8px;
-      padding: 12px 16px; display: flex; align-items: center; gap: 14px;
-      font-size: 15px; font-weight: 500; color: #374151; cursor: pointer; margin-bottom: 12px;
-    }
+  /* Header */
+  .top-header { background: #fff; padding: 10px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e5e7eb; z-index: 10; }
+  .logo-badge { width: 34px; height: 34px; background: #111; color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex-shrink: 0; }
+  .search-pill { flex: 1; background: #f3f4f6; border-radius: 20px; padding: 8px 14px; font-size: 13px; color: #6b7280; border: none; outline: none; }
+  .icon-btn { background: none; border: none; font-size: 20px; cursor: pointer; }
+  .coin-chip { background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; color: #92400e; display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
 
-    /* TOP HEADER */
-    .sc-header {
-      padding: 10px 12px; background: #fff; border-bottom: 1px solid #f3f4f6;
-      display: flex; align-items: center; gap: 10px; z-index: 20; flex-shrink: 0;
-    }
-    .panjabi-badge {
-      width: 32px; height: 32px; border-radius: 8px; background: #18181b; color: #fff;
-      font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center;
-    }
-    .search-pill {
-      flex: 1; background: #f3f4f6; border-radius: 20px; padding: 7px 14px;
-      font-size: 12px; color: #6b7280; display: flex; align-items: center; gap: 6px; cursor: pointer;
-    }
-    .coin-chip {
-      background: #fef3c7; border: 1px solid #f59e0b; color: #b45309;
-      padding: 5px 11px; border-radius: 16px; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
+  /* Sub Tabs */
+  .sub-tabs { background: #fff; display: flex; overflow-x: auto; border-bottom: 1px solid #e5e7eb; scrollbar-width: none; }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-tab { padding: 10px 16px; font-size: 14px; font-weight: 600; color: var(--text-sub); white-space: nowrap; border-bottom: 2px solid transparent; cursor: pointer; }
+  .sub-tab.active { color: var(--text-main); border-bottom-color: var(--primary); }
 
-    /* PAGES & BOTTOM BAR */
-    .page { flex: 1; overflow-y: auto; display: none; padding-bottom: 20px; background: #f9fafb; }
-    .page.active { display: block; }
-    .bottom-nav {
-      height: 58px; background: #ffffff; border-top: 1px solid #e5e7eb;
-      display: flex; justify-content: space-around; align-items: center; z-index: 40; flex-shrink: 0;
-    }
-    .nav-btn { color: #6b7280; font-size: 11px; font-weight: 600; text-align: center; cursor: pointer; flex: 1; }
-    .nav-btn.active { color: #2563eb; }
-    .nav-btn span { display: block; font-size: 18px; margin-bottom: 1px; }
-    .plus-circle {
-      width: 36px; height: 36px; border-radius: 50%; background: #111827; color: #fff;
-      font-size: 22px; display: flex; align-items: center; justify-content: center; margin: 0 auto;
-    }
+  /* Screens */
+  .screen { display: none; flex: 1; overflow-y: auto; padding-bottom: 75px; }
+  .screen.active { display: block; }
 
-    /* HOME FEED */
-    .feed-tabs { display: flex; gap: 16px; padding: 10px 14px; background: #fff; border-bottom: 1px solid #f3f4f6; font-size: 13px; font-weight: 600; color: #6b7280; overflow-x: auto; }
-    .feed-tabs span { cursor: pointer; white-space: nowrap; }
-    .feed-tabs span.active { color: #111827; border-bottom: 2px solid #111827; padding-bottom: 4px; }
-    .trending-box { background: #fff; padding: 12px 14px; margin-bottom: 8px; border-bottom: 1px solid #e5e7eb; }
-    .trend-item { padding: 7px 0; font-size: 13px; color: #1f2937; border-bottom: 1px solid #f3f4f6; }
-    .feed-card { background: #fff; padding: 12px 14px; margin-bottom: 8px; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; }
+  /* Trending & Feed */
+  .trending-box { background: #fff; margin: 10px; padding: 12px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .trending-header { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .trend-item { font-size: 13px; padding: 6px 0; border-bottom: 1px solid #f3f4f6; color: #1f2937; }
+  .trend-item:last-child { border-bottom: none; }
 
-    /* LIVE LOBBY */
-    .vip-banner {
-      margin: 10px 12px; padding: 14px; border-radius: 14px;
-      background: linear-gradient(135deg, #311068, #581c87); color: #fff;
-    }
-    .rooms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 10px 14px; }
-    .room-circle-card { text-align: center; cursor: pointer; }
-    .room-ring {
-      width: 78px; height: 78px; margin: 0 auto 6px; border-radius: 50%; padding: 3px;
-      background: linear-gradient(45deg, #f59e0b, #ef4444, #8b5cf6);
-    }
-    .room-ring-inner {
-      width: 100%; height: 100%; border-radius: 50%; background: #1f2937;
-      display: flex; align-items: center; justify-content: center; font-size: 32px; color: #fff; overflow: hidden;
-    }
+  .post-card { background: #fff; margin: 10px; padding: 14px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .post-user { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .avatar-circle { width: 40px; height: 40px; border-radius: 50%; background: #e5e7eb; display: flex; align-items: center; justify-content: center; font-size: 20px; position: relative; flex-shrink: 0; }
+  .post-text { font-size: 15px; line-height: 1.5; color: #111827; margin-bottom: 12px; white-space: pre-wrap; }
+  .post-actions { display: flex; gap: 16px; border-top: 1px solid #f3f4f6; padding-top: 10px; }
+  .action-btn { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600; color: #374151; cursor: pointer; display: flex; align-items: center; gap: 5px; }
 
-    /* INSIDE CHATROOM (SPLIT SCREEN) */
-    #roomScreen {
-      position: absolute; inset: 0; z-index: 90; background: #f3f4f6;
-      display: none; flex-direction: column;
-    }
-    .room-top-stage {
-      background: linear-gradient(180deg, #1c1008 0%, #2d180c 100%);
-      color: #fff; padding: 10px 12px 14px; flex-shrink: 0;
-    }
-    .seats-4x2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
-    .mic-slot { text-align: center; cursor: pointer; }
-    .mic-circle {
-      width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 4px;
-      border: 1.5px dashed rgba(255, 215, 0, 0.6); background: rgba(0,0,0,0.45);
-      display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fbbf24;
-    }
-    .mic-circle.occupied { border: 2px solid #ffd700; box-shadow: 0 0 12px rgba(255,215,0,0.5); background: #291d14; }
-    .mic-label { font-size: 11px; color: #e5e7eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Live Lobby */
+  .vip-banner { margin: 12px; padding: 16px; border-radius: 16px; background: linear-gradient(135deg, #4c1d95, #7c3aed, #db2777); color: #fff; }
+  .rooms-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px; }
+  .room-card { background: #fff; border-radius: 16px; padding: 14px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.06); cursor: pointer; }
+  .room-ring { width: 68px; height: 68px; margin: 0 auto 8px; border-radius: 50%; padding: 3px; background: linear-gradient(45deg, #f59e0b, #ec4899, #8b5cf6); display: flex; align-items: center; justify-content: center; }
+  .room-inner { width: 100%; height: 100%; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+  .room-name { font-weight: 700; font-size: 14px; color: #111; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room-online { font-size: 12px; color: #059669; font-weight: 600; }
 
-    .pin-bar {
-      background: #e5e7eb; padding: 7px 12px; display: flex; justify-content: space-between;
-      align-items: center; font-size: 12px; color: #374151; border-bottom: 1px solid #d1d5db; flex-shrink: 0;
-    }
-    .room-chat-area { flex: 1; overflow-y: auto; padding: 10px 12px; background: #f3f4f6; }
-    .chat-msg { margin-bottom: 8px; font-size: 13px; color: #111827; }
-    .lv-tag {
-      background: #1f2937; color: #fbbf24; font-size: 10px; font-weight: 800;
-      padding: 2px 6px; border-radius: 6px; margin-right: 4px;
-    }
-    .vip-msg-bubble {
-      display: inline-block; background: linear-gradient(90deg, #fef3c7, #fde68a);
-      border: 1px solid #f59e0b; padding: 5px 10px; border-radius: 12px; margin-top: 3px;
-    }
+  /* Bottom Navigation */
+  .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; height: 64px; background: #fff; border-top: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-around; z-index: 50; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 600; color: #6b7280; cursor: pointer; gap: 2px; border: none; background: none; }
+  .nav-item.active { color: var(--primary); }
+  .nav-icon { font-size: 20px; }
+  .create-btn { width: 44px; height: 44px; background: #111; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.25); border: none; cursor: pointer; }
 
-    .quick-gifts {
-      display: flex; gap: 6px; padding: 6px 10px; background: #fff; border-top: 1px solid #e5e7eb; overflow-x: auto; flex-shrink: 0;
-    }
-    .q-gift-card {
-      min-width: 66px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
-      padding: 5px; text-align: center; cursor: pointer; font-size: 10px; font-weight: 700;
-    }
-    .room-input-bar {
-      display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: #fff; border-top: 1px solid #e5e7eb; flex-shrink: 0;
-    }
-    .room-input-bar input {
-      flex: 1; background: #f3f4f6; border: none; border-radius: 20px; padding: 8px 14px; font-size: 13px; outline: none;
-    }
-    .icon-btn {
-      width: 34px; height: 34px; border-radius: 50%; border: none; background: #f3f4f6;
-      font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
+  /* ShareChat White Login Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-overlay.open { display: flex; }
+  .login-sheet { background: #fff; width: 100%; max-width: 420px; border-radius: 20px; padding: 20px; position: relative; }
+  .login-top { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .close-x { background: #f3f4f6; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; font-weight: bold; }
+  .sc-diamond { width: 58px; height: 58px; margin: 0 auto 12px; background: linear-gradient(135deg, #ff2a55, #f59e0b); border-radius: 16px; transform: rotate(45deg); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(255,42,85,0.3); }
+  .sc-diamond span { transform: rotate(-45deg); color: #fff; font-size: 26px; font-weight: 900; }
+  .phone-row { display: flex; border: 1.5px solid #d1d5db; border-radius: 12px; overflow: hidden; margin: 16px 0; }
+  .country-code { background: #f9fafb; padding: 12px; font-weight: 700; font-size: 15px; border-right: 1px solid #d1d5db; }
+  .phone-input { flex: 1; border: none; padding: 12px; font-size: 16px; outline: none; }
+  .proceed-btn { width: 100%; background: #111827; color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .divider { text-align: center; margin: 16px 0; position: relative; color: #9ca3af; font-size: 13px; }
+  .divider::before, .divider::after { content: ""; position: absolute; top: 50%; width: 42%; height: 1px; background: #e5e7eb; }
+  .divider::before { left: 0; } .divider::after { right: 0; }
+  .social-btn { width: 100%; background: #fff; border: 1.5px solid #e5e7eb; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; margin-bottom: 10px; }
 
-    /* STICKERS & DARK STORE DRAWER */
-    #stickerDrawer {
-      background: #fff; border-top: 1px solid #d1d5db; display: none; flex-direction: column; height: 220px; flex-shrink: 0;
-    }
-    .stk-tabs { display: flex; justify-content: space-around; padding: 8px; border-bottom: 1px solid #e5e7eb; font-size: 13px; font-weight: 700; color: #4b5563; }
-    .stk-tabs span.active { color: #2563eb; border-bottom: 2px solid #2563eb; padding-bottom: 3px; }
-    .stk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; overflow-y: auto; }
-    .stk-item {
-      background: #fef9c3; border: 1.5px solid #f59e0b; border-radius: 12px; padding: 10px 4px;
-      text-align: center; font-weight: 900; font-size: 14px; color: #b91c1c; cursor: pointer;
-    }
+  /* Inside Chatroom */
+  #roomScreen { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: var(--dark-bg); z-index: 100; display: none; flex-direction: column; }
+  #roomScreen.active { display: flex; }
+  .room-stage { background: linear-gradient(180deg, #1e1b4b 0%, #11131a 100%); padding: 12px; color: #fff; }
+  .room-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .voice-btn { background: #10b981; color: #fff; border: none; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .voice-btn.connected { background: #ef4444; }
+  .seats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
+  .seat-box { display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative; }
+  .seat-circle { width: 56px; height: 56px; border-radius: 50%; border: 2px dashed #f59e0b; background: rgba(245, 158, 11, 0.08); display: flex; align-items: center; justify-content: center; font-size: 22px; position: relative; }
+  .seat-circle.occupied { border-style: solid; background: #1f2937; }
+  .seat-name { font-size: 11px; color: #e5e7eb; margin-top: 4px; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mute-badge { position: absolute; bottom: -2px; right: -2px; background: #ef4444; color: #fff; font-size: 11px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 
-    #storeDrawer {
-      position: absolute; left: 0; right: 0; bottom: 0; z-index: 110;
-      background: #181a20; color: #fff; border-radius: 18px 18px 0 0;
-      display: none; flex-direction: column; max-height: 62vh; box-shadow: 0 -10px 30px rgba(0,0,0,0.6);
-    }
-    .store-tabs { display: flex; gap: 14px; padding: 10px 14px; border-bottom: 1px solid #2d3139; font-size: 12px; font-weight: 700; color: #9ca3af; overflow-x: auto; }
-    .store-tabs span.active { color: #fbbf24; border-bottom: 2px solid #fbbf24; padding-bottom: 4px; }
-    .store-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; overflow-y: auto; }
-    .store-item { background: #23262f; border-radius: 12px; padding: 10px 6px; text-align: center; }
-    .buy-pill { background: #eab308; color: #000; border: none; border-radius: 14px; padding: 5px 16px; font-weight: 800; font-size: 11px; margin-top: 6px; cursor: pointer; }
-    .locked-pill { background: #374151; color: #9ca3af; border: none; border-radius: 14px; padding: 5px 12px; font-weight: 700; font-size: 11px; margin-top: 6px; }
+  /* VIP Frames */
+  .frame-gold::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 3px solid #fbbf24; box-shadow: 0 0 10px #f59e0b; animation: spinRing 4s linear infinite; pointer-events: none; }
+  .frame-fire::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 3px dashed #ef4444; box-shadow: 0 0 12px #f97316; animation: spinRing 3s linear infinite; pointer-events: none; }
+  .frame-royal::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 3px solid #a855f7; box-shadow: 0 0 12px #ec4899; animation: spinRing 5s linear infinite; pointer-events: none; }
+  @keyframes spinRing { 100% { transform: rotate(360deg); } }
 
-    #entryBanner {
-      position: absolute; top: 75px; left: 12px; right: 12px; z-index: 105;
-      background: linear-gradient(90deg, #78350f, #d97706); border: 1.5px solid #ffd700;
-      color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 800; display: none;
-    }
-    #svgaStage { position: absolute; inset: 0; pointer-events: none; z-index: 130; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); }
-    #svgaCanvas { width: 100%; height: 100%; }
-  </style>
+  /* Chat Area */
+  .room-chat-area { flex: 1; background: #f8fafc; border-top-left-radius: 20px; border-top-right-radius: 20px; display: flex; flex-direction: column; overflow: hidden; }
+  .pin-bar { background: #fef3c7; padding: 7px 12px; font-size: 12px; font-weight: 700; color: #92400e; display: flex; justify-content: space-between; align-items: center; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .chat-msg { background: #fff; padding: 8px 12px; border-radius: 12px; font-size: 13px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); max-width: 88%; }
+  .chat-msg.vip-bubble { background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b; font-weight: 600; }
+  .lv-badge { background: #4f46e5; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 8px; font-weight: 700; margin-right: 5px; }
+
+  .quick-gifts { display: flex; gap: 8px; overflow-x: auto; padding: 6px 10px; background: #fff; border-top: 1px solid #e5e7eb; scrollbar-width: none; }
+  .q-gift { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 4px 10px; text-align: center; cursor: pointer; flex-shrink: 0; font-size: 11px; font-weight: 700; }
+  .room-input-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #fff; border-top: 1px solid #e5e7eb; }
+  .room-input { flex: 1; background: #f3f4f6; border: none; border-radius: 20px; padding: 9px 14px; font-size: 14px; outline: none; }
+
+  /* Drawers & SVGA */
+  .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; background: #18181b; color: #fff; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 16px; z-index: 150; display: none; }
+  .bottom-sheet.open { display: block; }
+  .sticker-drawer { background: #fff; color: #111; border-top: 1px solid #e5e7eb; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; max-height: 220px; overflow-y: auto; }
+  .store-card { background: #27272a; border-radius: 12px; padding: 10px; text-align: center; font-size: 12px; }
+  .buy-btn { margin-top: 6px; width: 100%; background: var(--gold); color: #000; border: none; border-radius: 8px; padding: 5px; font-weight: 700; font-size: 11px; cursor: pointer; }
+  .buy-btn.locked { background: #3f3f46; color: #a1a1aa; }
+
+  #svgaOverlay { position: fixed; inset: 0; pointer-events: none; z-index: 300; display: none; flex-direction: column; align-items: center; justify-content: center; }
+  #svgaBanner { background: linear-gradient(90deg, #db2777, #f59e0b); color: #fff; padding: 10px 20px; border-radius: 30px; font-weight: 800; font-size: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); margin-bottom: 16px; }
+</style>
 </head>
 <body>
-
-<div class="app-shell">
-  <!-- EXACT SHARECHAT WHITE LOGIN SCREEN -->
-  <div id="loginModal">
-    <div class="sc-top">
-      <span class="sc-close" onclick="closeLogin()">✕</span>
-      <span>Create Account / Login</span>
-    </div>
-    <div style="text-align:center;">
-      <div class="sc-logo"><span>ਪੰ</span></div>
-      <h2 style="font-size:22px; margin-bottom:4px;">Welcome!</h2>
-      <p style="font-size:13px; color:#6b7280; margin-bottom:22px;">Login for an amazing experience</p>
-      <div class="sc-phone-row">
-        <div class="sc-code">🇮🇳 +91</div>
-        <input type="tel" id="phoneInput" class="sc-input" maxlength="10" placeholder="Enter your phone number" oninput="togglePhoneBtn()" />
-      </div>
-      <button id="phoneProceedBtn" class="sc-btn-blue" style="display:none;" onclick="loginWithPhone()">PROCEED</button>
-      <div class="sc-or">Or</div>
-      <button id="googleBtn" class="sc-social-btn" onclick="loginWithGoogle()">
-        <span style="font-weight:900; font-size:18px; color:#ea4335;">G</span>
-        <span>Continue with Google</span>
-      </button>
-      <button class="sc-social-btn" onclick="document.getElementById('phoneInput').focus()">
-        <span style="font-size:18px; color:#0284c7;">📞</span>
-        <span>Continue with Truecaller</span>
-      </button>
-    </div>
-    <p style="font-size:11px; color:#6b7280; text-align:center;">
-      Your Privacy is important to us and your number will be safe. By continuing, you agree to Terms &amp; Privacy Policy.
-    </p>
+<div id="app">
+  <!-- Header -->
+  <div class="top-header">
+    <div class="logo-badge">ਪੰ</div>
+    <input type="text" class="search-pill" id="searchInput" placeholder='🔍 "ਪੰਜਾਬੀ ਸ਼ਾਇਰੀ / ਚੈਟ ਰੂਮ" ਖੋਜੋ' onkeyup="filterFeed()">
+    <button class="icon-btn" onclick="alert('ਕੋਈ ਨਵਾਂ ਨੋਟੀਫਿਕੇਸ਼ਨ ਨਹੀਂ ਹੈ')">🔔</button>
+    <div class="coin-chip" id="headerCoins" onclick="openLoginOrProfile()">🪙 Login</div>
   </div>
 
-  <!-- TOP HEADER -->
-  <div class="sc-header">
-    <div class="panjabi-badge">ਪੰ</div>
-    <div class="search-pill" onclick="switchTab('pageLive', document.getElementById('navLive'))">🔍 "ਪੰਜਾਬੀ ਸ਼ਾਇਰੀ / ਚੈਟ ਰੂਮ" ਖੋਜੋ</div>
-    <span style="font-size:18px;">🔔</span>
-    <div class="coin-chip" id="topCoinBtn" onclick="openLogin()">🪙 Login</div>
+  <!-- Sub Tabs -->
+  <div class="sub-tabs" id="homeSubTabs">
+    <div class="sub-tab active" onclick="setSubTab('Trending', this)">Trending</div>
+    <div class="sub-tab" onclick="setSubTab('Video', this)">Video</div>
+    <div class="sub-tab" onclick="setSubTab('Following', this)">Following</div>
+    <div class="sub-tab" onclick="setSubTab('Safar E Shahadat', this)">Safar E Shahadat</div>
   </div>
 
-  <!-- PAGE 1: HOME FEED -->
-  <div id="pageHome" class="page active">
-    <div class="feed-tabs">
-      <span class="active" onclick="selectFeedTab(this)">Trending</span>
-      <span onclick="selectFeedTab(this)">Video</span>
-      <span onclick="selectFeedTab(this)">Following</span>
-      <span onclick="selectFeedTab(this)">Safar E Shahadat</span>
-    </div>
+  <!-- Screen 1: Home -->
+  <div id="homeScreen" class="screen active">
     <div class="trending-box">
-      <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-        <strong style="font-size:14px;">Trending Today</strong>
-        <span style="font-size:12px; color:#2563eb; font-weight:600; cursor:pointer;" onclick="switchTab('pageLive', document.getElementById('navLive'))">Live Rooms &gt;</span>
-      </div>
+      <div class="trending-header"><span>🔥 Trending Today</span><span style="color:#ff2a55;cursor:pointer" onclick="switchTab('live')">Live Rooms &gt;</span></div>
       <div class="trend-item">🍁 ਕੈਨੇਡਾ ਸਰਕਾਰ ਨੇ ਇਨ੍ਹਾਂ ਪੰਜਾਬੀਆਂ ਨੂੰ ਕੀਤਾ ਡਿਪੋਰਟ</div>
       <div class="trend-item">📈 ਅੱਜ ਫੇਰ ਸਸਤੇ ਹੋ ਗਏ ਸੋਨਾ-ਚਾਂਦੀ!</div>
       <div class="trend-item">❤️ ਸਰਦੀਆਂ ਲਈ ਸਪੈਸ਼ਲ ਸੂਟਾਂ ਦੇ ਡਿਜ਼ਾਈਨ 👗</div>
     </div>
-
-    <div class="feed-card">
-      <input type="text" id="newPostInp" placeholder="ਆਪਣੀ ਸ਼ਾਇਰੀ ਜਾਂ ਸਟੇਟਸ ਲਿਖੋ..." style="width:100%; padding:9px; border:1px solid #d1d5db; border-radius:8px; margin-bottom:8px;" />
-      <button onclick="publishPost()" style="width:100%; background:#111827; color:#fff; border:none; padding:9px; border-radius:8px; font-weight:700; cursor:pointer;">ਪੋਸਟ ਕਰੋ ✨</button>
-    </div>
-    <div id="liveFeedContainer"></div>
+    <div id="feedContainer"></div>
   </div>
 
-  <!-- PAGE 2: LIVE CHATROOMS LOBBY -->
-  <div id="pageLive" class="page">
-    <div style="padding:12px 14px 4px; display:flex; justify-content:space-between; align-items:center;">
-      <h2 style="font-size:20px; font-weight:800;">Live</h2>
+  <!-- Screen 2: Live Rooms -->
+  <div id="liveScreen" class="screen">
+    <div style="padding:14px 16px; display:flex; justify-content:space-between; align-items:center; background:#fff;">
+      <h2 style="font-size:20px;">Live</h2>
       <div style="display:flex; gap:10px; align-items:center;">
-        <span class="coin-chip" id="lobbyCoins">🪙 5000</span>
-        <span style="font-size:20px; cursor:pointer;" onclick="switchTab('pageProfile', document.getElementById('navProfile'))">🏆</span>
+        <span class="coin-chip" id="liveCoins">🪙 5000</span>
+        <span style="font-size:22px; cursor:pointer;" onclick="switchTab('profile')">🏆</span>
       </div>
     </div>
-
     <div class="vip-banner">
-      <div style="font-weight:800; font-size:14px; margin-bottom:3px;">👑 Royal VIP Chatrooms</div>
-      <div style="font-size:11px; opacity:0.9;">ਕਿਸੇ ਵੀ ਰੂਮ 'ਤੇ ਕਲਿੱਕ ਕਰੋ ਤੇ 8-ਸੀਟ ਲਾਈਵ ਚੈਟ ਤੇ ਗਿਫਟਿੰਗ ਦਾ ਆਨੰਦ ਲਓ!</div>
+      <div style="font-weight:800; font-size:16px; margin-bottom:4px;">👑 Royal VIP Chatrooms</div>
+      <div style="font-size:12px; opacity:0.9;">ਕਿਸੇ ਵੀ ਰੂਮ 'ਤੇ ਕਲਿੱਕ ਕਰੋ ਤੇ 8-ਸੀਟ ਲਾਈਵ ਚੈਟ ਤੇ ਗਿਫਟਿੰਗ ਦਾ ਆਨੰਦ ਲਓ!</div>
     </div>
+    <h3 style="padding:4px 14px; font-size:15px;">🔥 Popular Live Rooms</h3>
+    <div class="rooms-grid" id="roomsGrid"></div>
+  </div>
 
-    <div style="padding:8px 14px; font-weight:800; font-size:14px;">🔥 Popular Live Rooms</div>
-    <div class="rooms-grid">
-      <div class="room-circle-card" onclick="enterChatroom('room1', '❤️ Dil Diyan gallan')">
-        <div class="room-ring"><div class="room-ring-inner">👸</div></div>
-        <div style="font-size:12px; font-weight:700;">❤️ Dil Diyan g...</div>
-        <div style="font-size:11px; color:#2563eb;">👥 110 ਆਨਲਾਈਨ</div>
-      </div>
-      <div class="room-circle-card" onclick="enterChatroom('room2', 'ੴ ਗੁਰੂ ਰਵਿਦਾਸ ਜੀ')">
-        <div class="room-ring"><div class="room-ring-inner">🙏</div></div>
-        <div style="font-size:12px; font-weight:700;">ੴ ਗੁਰੂ ਰਵਿਦਾਸ...</div>
-        <div style="font-size:11px; color:#2563eb;">👥 167 ਆਨਲਾਈਨ</div>
-      </div>
-      <div class="room-circle-card" onclick="enterChatroom('room3', 'preet •')">
-        <div class="room-ring"><div class="room-ring-inner">💃</div></div>
-        <div style="font-size:12px; font-weight:700;">preet •</div>
-        <div style="font-size:11px; color:#2563eb;">👥 14 ਆਨਲਾਈਨ</div>
-      </div>
-      <div class="room-circle-card" onclick="enterChatroom('room4', 'Preet ❤️')">
-        <div class="room-ring"><div class="room-ring-inner">🌸</div></div>
-        <div style="font-size:12px; font-weight:700;">Preet ❤️</div>
-        <div style="font-size:11px; color:#2563eb;">👥 11 ਆਨਲਾਈਨ</div>
-      </div>
-      <div class="room-circle-card" onclick="enterChatroom('room5', 'ਸਰਦਾਰ ਜੀ')">
-        <div class="room-ring"><div class="room-ring-inner">🦁</div></div>
-        <div style="font-size:12px; font-weight:700;">ਸਰਦਾਰ ਜੀ</div>
-        <div style="font-size:11px; color:#2563eb;">👥 105 ਆਨਲਾਈਨ</div>
-      </div>
-      <div class="room-circle-card" onclick="enterChatroom('room6', 'preet brar')">
-        <div class="room-ring"><div class="room-ring-inner">👑</div></div>
-        <div style="font-size:12px; font-weight:700;">preet brar</div>
-        <div style="font-size:11px; color:#2563eb;">👥 97 ਆਨਲਾਈਨ</div>
+  <!-- Screen 3: Chat -->
+  <div id="chatScreen" class="screen">
+    <div style="padding:16px; background:#fff; font-weight:800; font-size:18px; border-bottom:1px solid #e5e7eb;">💬 Inbox Messages</div>
+    <div class="post-card" style="display:flex; gap:12px; align-items:center;">
+      <div class="avatar-circle" style="background:#fef3c7;">👑</div>
+      <div>
+        <div style="font-weight:700; font-size:14px;">RoyalMehfil Support</div>
+        <div style="font-size:13px; color:#4b5563; margin-top:2px;">Welcome! Live tab ton kisi vi chatroom vich ja ke 8-seat voice call te SVGA gifts chala sakde ho.</div>
       </div>
     </div>
   </div>
 
-  <!-- PAGE 3: INBOX CHAT -->
-  <div id="pageChat" class="page">
-    <div style="padding:14px;">
-      <h3 style="margin-bottom:10px;">💬 Inbox Messages</h3>
-      <div class="feed-card" style="border-radius:12px;">
-        <strong>👑 RoyalMehfil Support</strong>
-        <p style="font-size:12px; color:#6b7280; margin-top:4px;">Welcome! Live tab ton kisi vi chatroom vich ja ke 8-seat voice call te SVGA gifts chala sakde ho.</p>
+  <!-- Screen 4: Profile & Admin -->
+  <div id="profileScreen" class="screen">
+    <div class="post-card" style="text-align:center;">
+      <div class="avatar-circle" id="profileAvatar" style="width:70px; height:70px; margin:0 auto 10px; font-size:34px;">👤</div>
+      <h3 id="profileName">Guest User</h3>
+      <p id="profileStats" style="font-size:13px; color:#6b7280; margin:6px 0 12px;">Lv.1 • 🪙 0 Coins</p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="action-btn" onclick="openModal('loginModal')">Login / Switch</button>
+        <button class="action-btn" style="background:#fef3c7;" onclick="addTestCoins(5000)">+5000 🪙</button>
       </div>
+    </div>
+    <div class="post-card">
+      <h4 style="margin-bottom:10px;">🏆 Top Rich Leaderboard</h4>
+      <div id="leaderboardList" style="font-size:13px;"></div>
+    </div>
+    <div class="post-card">
+      <h4 style="margin-bottom:8px;">👑 Admin: Add Custom .SVGA Gift</h4>
+      <input type="text" id="adminGiftName" placeholder="Gift Name (e.g. Royal Lion)" class="room-input" style="width:100%; margin-bottom:8px; border-radius:10px;">
+      <input type="number" id="adminGiftCost" placeholder="Coins Cost (e.g. 999)" class="room-input" style="width:100%; margin-bottom:8px; border-radius:10px;">
+      <input type="text" id="adminGiftUrl" placeholder="Direct .svga URL" class="room-input" style="width:100%; margin-bottom:8px; border-radius:10px;">
+      <button class="proceed-btn" onclick="saveAdminGift()">➕ Save SVGA Gift</button>
     </div>
   </div>
 
-  <!-- PAGE 4: PROFILE, RANKINGS & ADMIN PANEL -->
-  <div id="pageProfile" class="page">
-    <div style="padding:14px;">
-      <div class="feed-card" style="border-radius:14px; text-align:center;">
-        <div style="width:68px; height:68px; border-radius:50%; margin:0 auto; background:#1f2937; color:#ffd700; font-size:34px; display:flex; align-items:center; justify-content:center; border:3px solid #f59e0b;">👑</div>
-        <h3 id="meName" style="margin-top:6px;">Guest User</h3>
-        <p id="meStats" style="font-size:12px; color:#6b7280;">Lv.15 • 🪙 5000 Coins</p>
-        <div style="margin-top:10px; display:flex; gap:8px; justify-content:center;">
-          <button onclick="openLogin()" style="background:#2563eb; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Login / Switch</button>
-          <button onclick="addFreeCoins()" style="background:#eab308; color:#000; border:none; padding:8px 14px; border-radius:8px; font-weight:700; cursor:pointer;">+5000 🪙</button>
-        </div>
-      </div>
-
-      <div class="feed-card" style="border-radius:14px;">
-        <h4 style="margin-bottom:8px;">🏆 Top Rich Leaderboard</h4>
-        <div id="leaderboardList"></div>
-      </div>
-
-      <div class="feed-card" style="border-radius:14px;">
-        <h4 style="margin-bottom:8px;">👑 Admin: Add Custom .SVGA Gift</h4>
-        <input type="text" id="admName" placeholder="Gift Naam (e.g. Royal Car)" style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:8px; margin-bottom:6px;" />
-        <input type="text" id="admUrl" placeholder="Direct .svga URL" style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:8px; margin-bottom:6px;" />
-        <input type="number" id="admPrice" placeholder="Coins Price (e.g. 999)" style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:8px; margin-bottom:8px;" />
-        <button onclick="adminAddCustomGift()" style="width:100%; background:#111827; color:#fff; border:none; padding:9px; border-radius:8px; font-weight:700; cursor:pointer;">➕ Save SVGA Gift</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- BOTTOM NAVIGATION -->
+  <!-- Bottom Nav -->
   <div class="bottom-nav">
-    <div class="nav-btn active" id="navHome" onclick="switchTab('pageHome', this)"><span>🏠</span>Home</div>
-    <div class="nav-btn" id="navLive" onclick="switchTab('pageLive', this)"><span>🎙️</span>Live</div>
-    <div class="nav-btn" onclick="switchTab('pageHome', document.getElementById('navHome')); document.getElementById('newPostInp').focus();">
-      <div class="plus-circle">+</div>
-    </div>
-    <div class="nav-btn" onclick="switchTab('pageChat', this)"><span>💬</span>Chat</div>
-    <div class="nav-btn" id="navProfile" onclick="switchTab('pageProfile', this)"><span>👤</span>Profile</div>
+    <button class="nav-item active" onclick="switchTab('home', this)"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-item" onclick="switchTab('live', this)"><span class="nav-icon">🎙</span>Live</button>
+    <button class="create-btn" onclick="openPostModal()">+</button>
+    <button class="nav-item" onclick="switchTab('chat', this)"><span class="nav-icon">💬</span>Chat</button>
+    <button class="nav-item" onclick="switchTab('profile', this)"><span class="nav-icon">👤</span>Profile</button>
   </div>
-
-  <!-- INSIDE CHATROOM FULL SCREEN OVERLAY -->
-  <div id="roomScreen">
-    <div class="room-top-stage">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-size:20px; cursor:pointer;" onclick="leaveChatroom()">←</span>
-          <div>
-            <div id="activeRoomTitle" style="font-weight:800; font-size:14px;">❤️ Dil Diyan gallan</div>
-            <div style="font-size:11px; color:#fbbf24;">👥 90 Online • Zego HD Voice</div>
-          </div>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <button id="zegoVoiceBtn" onclick="joinZegoVoice()" style="background:#eab308; color:#000; border:none; padding:6px 12px; border-radius:16px; font-weight:800; font-size:11px; cursor:pointer;">🔊 Join Voice</button>
-          <button onclick="toggleRoomMusic()" style="background:rgba(255,255,255,0.15); color:#fff; border:none; padding:6px 10px; border-radius:16px; font-size:11px; cursor:pointer;">🎵</button>
-        </div>
-      </div>
-
-      <!-- 8 DASHED MIC SEATS (4x2) -->
-      <div class="seats-4x2" id="roomSeatsGrid"></div>
-    </div>
-
-    <audio id="roomAudio" loop></audio>
-
-    <div class="pin-bar">
-      <span>✨ Pin My Gift With 🪙 200</span>
-      <span id="roomUserLv" style="font-weight:800; color:#b45309;">Lv.15</span>
-    </div>
-
-    <div id="entryBanner"></div>
-    <div class="room-chat-area" id="roomChatFeed"></div>
-
-    <!-- QUICK GIFT STRIP -->
-    <div class="quick-gifts">
-      <div class="q-gift-card" style="background:#4f46e5; color:#fff;" onclick="sendGiftItem('Welcome Pack', 'kingship', 50)">🎁<br/>Welcome</div>
-      <div class="q-gift-card" style="background:#9333ea; color:#fff;" onclick="sendGiftItem('Magic Gift', 'angel', 199)">🪄<br/>Magic</div>
-      <div class="q-gift-card" onclick="sendGiftItem('Cheers FREE', 'heartbeat', 0)">🎉<br/>FREE</div>
-      <div class="q-gift-card" onclick="sendGiftItem('Red Rose', 'rose', 9)">🌹<br/>🪙 9</div>
-      <div class="q-gift-card" onclick="sendGiftItem('Royal Bracelet', 'Rocket', 99)">📿<br/>🪙 99</div>
-      <div class="q-gift-card" onclick="sendGiftItem('Kingship Crown', 'kingship', 499)">👑<br/>🪙 499</div>
-    </div>
-
-    <!-- BOTTOM INPUT BAR -->
-    <div class="room-input-bar">
-      <span id="roomCoinSmall" style="font-size:11px; font-weight:800; color:#b45309;">🪙 5000</span>
-      <input type="text" id="roomMsgInput" placeholder="Type..." onkeypress="if(event.key==='Enter') sendRoomText()" />
-      <button class="icon-btn" onclick="sendRoomText()">➤</button>
-      <button class="icon-btn" style="background:#fee2e2;" onclick="toggleStoreDrawer()">🎁</button>
-      <button class="icon-btn" onclick="toggleStickerDrawer()">😊</button>
-    </div>
-
-    <!-- PUNJABI STICKERS DRAWER -->
-    <div id="stickerDrawer">
-      <div class="stk-tabs">
-        <span class="active" onclick="loadStickers('vadhiya', this)">ਵਧੀਆ</span>
-        <span onclick="loadStickers('hasso', this)">ਹੱਸੋ</span>
-        <span onclick="loadStickers('pyar', this)">ਪਿਆਰ</span>
-        <span onclick="loadStickers('udaas', this)">ਉਦਾਸ</span>
-        <span onclick="loadStickers('gussa', this)">ਗੁੱਸਾ</span>
-      </div>
-      <div class="stk-grid" id="stickerGrid"></div>
-    </div>
-
-    <!-- DARK STORE & ENTRY EFFECT DRAWER -->
-    <div id="storeDrawer">
-      <div style="padding:12px 14px 6px; display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:13px; font-weight:700; color:#fbbf24;">🪙 Send gifts to reach next Level</span>
-        <div style="display:flex; gap:10px; align-items:center;">
-          <span id="storeCoinCount" style="background:#2d3139; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:800;">🪙 5000</span>
-          <span style="font-size:18px; cursor:pointer;" onclick="toggleStoreDrawer()">✕</span>
-        </div>
-      </div>
-      <div class="store-tabs">
-        <span class="active" onclick="renderStoreTab('entry', this)">Entry Effect</span>
-        <span onclick="renderStoreTab('frames', this)">Frames</span>
-        <span onclick="renderStoreTab('avatars', this)">Animated Avatars</span>
-        <span onclick="renderStoreTab('bubble', this)">Chat Bubble</span>
-      </div>
-      <div class="store-grid" id="storeItemsGrid"></div>
-    </div>
-  </div>
-
-  <!-- FULL-SCREEN SVGA PLAYER -->
-  <div id="svgaStage"><div id="svgaCanvas"></div></div>
 </div>
 
-<!-- FAST SINGAPORE FIREBASE REST ENGINE -->
+<!-- Inside Chatroom -->
+<div id="roomScreen">
+  <div class="room-stage">
+    <div class="room-topbar">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button onclick="leaveRoom()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">←</button>
+        <div>
+          <div id="activeRoomTitle" style="font-weight:800; font-size:15px;">Room Name</div>
+          <div style="font-size:11px; color:#34d399;">👥 <span id="roomOnlineCount">90</span> Online • Zego HD Voice</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="voice-btn" id="voiceJoinBtn" onclick="toggleZegoVoice()">🔊 Join Voice</button>
+        <button onclick="toggleBgMusic()" id="musicBtn" style="background:#374151;border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;">🎵</button>
+      </div>
+    </div>
+    <div class="seats-grid" id="seatsGrid"></div>
+  </div>
+  <div class="room-chat-area">
+    <div class="pin-bar">
+      <span id="pinnedGiftBanner">✨ Pin My Gift With 🪙 200</span>
+      <span id="roomUserLv">Lv.1</span>
+    </div>
+    <div class="chat-messages" id="roomChatBox"></div>
+    <div class="quick-gifts" id="quickGiftStrip"></div>
+    <div class="room-input-bar">
+      <span style="font-size:13px;font-weight:700;color:#d97706;" id="roomWalletDisplay">🪙 0</span>
+      <input type="text" id="roomMsgInput" class="room-input" placeholder="ਕੁਝ ਲਿਖੋ..." onkeypress="if(event.key==='Enter') sendRoomMsg()">
+      <button onclick="sendRoomMsg()" style="background:#ff2a55;color:#fff;border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;">➤</button>
+      <button onclick="toggleDrawer('storeDrawer')" style="background:none;border:none;font-size:22px;cursor:pointer;">🎁</button>
+      <button onclick="toggleDrawer('stickerDrawer')" style="background:none;border:none;font-size:22px;cursor:pointer;">😊</button>
+    </div>
+  </div>
+</div>
+
+<!-- Drawers & Modals -->
+<div id="stickerDrawer" class="bottom-sheet sticker-drawer">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <div style="display:flex; gap:10px; font-size:13px; font-weight:700;" id="stickerTabs"></div>
+    <button onclick="closeDrawers()" style="border:none;background:#f3f4f6;width:28px;height:28px;border-radius:50%;">✕</button>
+  </div>
+  <div class="grid-4" id="stickerGrid"></div>
+</div>
+
+<div id="storeDrawer" class="bottom-sheet">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div style="display:flex; gap:8px; font-size:12px; font-weight:700; overflow-x:auto;">
+      <span style="color:#fbbf24;cursor:pointer;" onclick="renderStore('entry')">Entry Effect</span>
+      <span style="cursor:pointer;" onclick="renderStore('frames')">Frames</span>
+      <span style="cursor:pointer;" onclick="renderStore('avatars')">Animated Avatars</span>
+      <span style="cursor:pointer;" onclick="renderStore('bubbles')">Chat Bubble</span>
+    </div>
+    <button onclick="closeDrawers()" style="border:none;background:#27272a;color:#fff;width:28px;height:28px;border-radius:50%;">✕</button>
+  </div>
+  <div class="grid-4" id="storeGrid"></div>
+</div>
+
+<div id="seatMenuModal" class="modal-overlay" onclick="if(event.target===this) closeModal('seatMenuModal')">
+  <div class="login-sheet" style="max-width:320px; text-align:center;">
+    <h4 id="seatMenuTitle" style="margin-bottom:14px;">Seat Options</h4>
+    <button class="social-btn" onclick="seatAction('mute')">🔇 Mute / Unmute Mic</button>
+    <button class="social-btn" style="color:#ef4444;" onclick="seatAction('kick')">🚫 Kick Out from Seat</button>
+    <button class="social-btn" style="background:#fef3c7;" onclick="seatAction('gift')">🎁 Send Gift (Rose 9 🪙)</button>
+  </div>
+</div>
+
+<div id="postModal" class="modal-overlay" onclick="if(event.target===this) closeModal('postModal')">
+  <div class="login-sheet">
+    <div class="login-top">
+      <button class="close-x" onclick="closeModal('postModal')">✕</button>
+      <strong>ਨਵੀਂ ਪੋਸਟ ਪਾਓ ✨</strong>
+    </div>
+    <select id="postCategory" class="room-input" style="width:100%; margin-bottom:10px; border-radius:10px;">
+      <option value="Trending">Trending</option>
+      <option value="Video">Video</option>
+      <option value="Safar E Shahadat">Safar E Shahadat</option>
+    </select>
+    <textarea id="postTextInput" rows="4" placeholder="ਆਪਣੀ ਪੰਜਾਬੀ ਸ਼ਾਇਰੀ ਜਾਂ ਵਿਚਾਰ ਲਿਖੋ..." style="width:100%; padding:12px; border-radius:12px; border:1px solid #d1d5db; outline:none; margin-bottom:12px;"></textarea>
+    <button class="proceed-btn" onclick="publishPost()">ਪੋਸਟ ਕਰੋ ✨</button>
+  </div>
+</div>
+
+<div id="loginModal" class="modal-overlay">
+  <div class="login-sheet">
+    <div class="login-top">
+      <button class="close-x" onclick="closeModal('loginModal')">✕</button>
+      <span style="font-weight:700; font-size:15px;">Create Account / Login</span>
+    </div>
+    <div id="phoneStep">
+      <div class="sc-diamond"><span>ਪੰ</span></div>
+      <h2 style="text-align:center; font-size:20px; margin-bottom:4px;">Welcome!</h2>
+      <p style="text-align:center; font-size:13px; color:#6b7280;">Login for an amazing experience</p>
+      <div class="phone-row">
+        <div class="country-code">🇮🇳 +91</div>
+        <input type="tel" id="phoneInput" class="phone-input" maxlength="10" placeholder="Enter 10-digit mobile number">
+      </div>
+      <button class="proceed-btn" id="sendOtpBtn" onclick="sendRealSMS()">PROCEED</button>
+      <div class="divider">Or</div>
+      <button class="social-btn" onclick="loginWithGoogle()"><span style="color:#ea4335;font-weight:900;">G</span> Continue with Google</button>
+      <button class="social-btn" onclick="document.getElementById('phoneInput').focus()">📞 Continue with Truecaller</button>
+      <p style="font-size:11px; color:#9ca3af; text-align:center; margin-top:10px;">Your Privacy is important to us and your number will be safe.</p>
+    </div>
+    <div id="otpStep" style="display:none; text-align:center;">
+      <h3 style="margin-bottom:6px;">OTP ਦਰਜ ਕਰੋ</h3>
+      <p id="otpSentMsg" style="font-size:13px; color:#6b7280; margin-bottom:14px;"></p>
+      <input type="tel" id="otpInput" maxlength="6" placeholder="6-Digit OTP" style="width:100%; text-align:center; letter-spacing:8px; font-size:22px; padding:12px; border:1.5px solid #d1d5db; border-radius:12px; margin-bottom:14px;">
+      <button class="proceed-btn" onclick="verifyRealSMS()">VERIFY OTP</button>
+    </div>
+    <div id="setupStep" style="display:none; text-align:center;">
+      <h3 style="margin-bottom:6px;">ਆਪਣੀ ਅਸਲੀ ਪ੍ਰੋਫਾਈਲ ਬਣਾਓ</h3>
+      <p style="font-size:12px; color:#6b7280; margin-bottom:12px;">ਪਹਿਲੀ ਵਾਰ ਲੌਗਇਨ ਕਰਨ ਲਈ ਆਪਣਾ ਅਸਲੀ ਨਾਮ ਅਤੇ ਅਵਤਾਰ ਚੁਣੋ</p>
+      <div id="avatarPicker" style="display:flex; justify-content:center; gap:10px; font-size:28px; margin-bottom:12px; cursor:pointer;">
+        <span onclick="pickAvatar(this)">🦁</span>
+        <span onclick="pickAvatar(this)">👸</span>
+        <span onclick="pickAvatar(this)">👳‍♂️</span>
+        <span onclick="pickAvatar(this)">💃</span>
+        <span onclick="pickAvatar(this)">👑</span>
+      </div>
+      <input type="text" id="realNameInput" placeholder="ਆਪਣਾ ਅਸਲੀ ਨਾਮ ਲਿਖੋ..." style="width:100%; padding:12px; border:1.5px solid #d1d5db; border-radius:12px; margin-bottom:14px; font-size:15px;">
+      <button class="proceed-btn" onclick="completeProfileSetup()">Save & Enter Mehfil ✨</button>
+    </div>
+  </div>
+</div>
+
+<div id="svgaOverlay">
+  <div id="svgaBanner"></div>
+  <canvas id="svgaCanvas" width="320" height="320"></canvas>
+</div>
 <script>
-  const H = "https://";
-  const DB_ROOT = [H, "royalmehfil-a40b6-default-rtdb", ".asia-southeast1.firebasedatabase.app"].join("");
-  const SVGA_BASE = [H, "cdn.jsdelivr.net", "/gh/svga/SVGA-Samples@master/"].join("");
-  const SVGA_LIB = [H, "cdn.jsdelivr.net", "/npm/svgaplayerweb@2.3.1/build/svga.min.js"].join("");
-  const ZEGO_LIB = [H, "unpkg.com", "/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"].join("");
-  const MUSIC_URL = [H, "soundhelix.com", "/examples/mp3/SoundHelix-Song-1.mp3"].join("");
-  const WA_BASE = [H, "whatsapp.com", "/send?text="].join("");
+(function() {
+  const gHost = ["https://", "www.", "gstatic", ".com", "/firebasejs/10.12.2/"].join("");
+  const zHost = ["https://", "unpkg", ".com", "/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"].join("");
+  const sHost = ["https://", "cdn.", "jsdelivr", ".net", "/npm/svgaplayerweb@2.3.1/build/svga.min.js"].join("");
+  const urls = [
+    gHost + "firebase-app-compat.js",
+    gHost + "firebase-auth-compat.js",
+    gHost + "firebase-database-compat.js",
+    zHost,
+    sHost
+  ];
+  let loaded = 0;
+  urls.forEach(src => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.async = false;
+    s.onload = () => { if (++loaded === urls.length) initMehfilApp(); };
+    s.onerror = () => { if (++loaded === urls.length) initMehfilApp(); };
+    document.head.appendChild(s);
+  });
+})();
 
-  document.getElementById("roomAudio").src = MUSIC_URL;
+const APP_CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyAlvY4a4eT5yEFxaFpw-avIuzntvZwxU4c",
+    authDomain: ["royalmehfil-a40b6", ".firebaseapp", ".com"].join(""),
+    databaseURL: ["https://", "royalmehfil-a40b6-default-rtdb", ".asia-southeast1", ".firebasedatabase", ".app"].join(""),
+    projectId: "royalmehfil-a40b6",
+    storageBucket: ["royalmehfil-a40b6", ".firebasestorage", ".app"].join(""),
+    messagingSenderId: "268955996972",
+    appId: "1:268955996972:web:688a58e823f10ae8ed5289"
+  },
+  zegoAppID: 1938182122,
+  zegoSecret: "c7744798fcfda2f93f2b8f1e215f6837",
+  twoFactorKey: "3653c815-fc45-11f1-a10a-0200cd936042"
+};
 
-  let activeRoomId = "room1";
-  let roomTimer = null;
-  let lastPlayedGiftTs = 0;
+let db = null, auth = null, currentUser = null, activeRoomId = null, selectedSeatIdx = null;
+let zegoInstance = null, isVoiceJoined = false, bgAudio = null, currentSubTab = "Trending";
+let pendingPhone = "", otpSessionId = "", pickedAvatar = "🦁";
 
-  window.currentUser = JSON.parse(localStorage.getItem("rm_user") || "null");
+const DEFAULT_ROOMS = [
+  { id: "room_1", name: "❤️ Dil Diyan gallan", icon: "👸", online: 110 },
+  { id: "room_2", name: "ੴ ਗੁਰੂ ਰਵਿਦਾਸ ਜੀ", icon: "🙏", online: 167 },
+  { id: "room_3", name: "preet •", icon: "💃", online: 14 },
+  { id: "room_4", name: "Preet ❤️", icon: "🌸", online: 11 },
+  { id: "room_5", name: "ਸਰਦਾਰ ਜੀ", icon: "🦁", online: 105 },
+  { id: "room_6", name: "preet brar", icon: "👑", online: 97 }
+];
 
-  function syncUserUI() {
-    if (!window.currentUser) return;
-    localStorage.setItem("rm_user", JSON.stringify(window.currentUser));
-    document.getElementById("topCoinBtn").innerText = `🪙 ${currentUser.coins}`;
-    document.getElementById("lobbyCoins").innerText = `🪙 ${currentUser.coins}`;
-    document.getElementById("roomCoinSmall").innerText = `🪙 ${currentUser.coins}`;
-    document.getElementById("storeCoinCount").innerText = `🪙 ${currentUser.coins}`;
-    document.getElementById("roomUserLv").innerText = `Lv.${currentUser.level}`;
-    document.getElementById("meName").innerText = currentUser.name;
-    document.getElementById("meStats").innerText = `Lv.${currentUser.level} • 🪙 ${currentUser.coins} Coins`;
+const QUICK_GIFTS = [
+  { name: "Welcome", icon: "🎁", cost: 0 },
+  { name: "Magic", icon: "🪄", cost: 0 },
+  { name: "FREE", icon: "🎉", cost: 0 },
+  { name: "Rose", icon: "🌹", cost: 9 },
+  { name: "Bracelet", icon: "📿", cost: 99 },
+  { name: "Kingship", icon: "👑", cost: 499 }
+];
+
+const STICKERS = {
+  "ਵਧੀਆ": ["👌 ਵਧੀਆ ਜੀ!", "🙌 ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ", "🔥 ਸਿਰਾ ਗੱਲਬਾਤ", "💯 ਪੱਕੀ ਗੱਲ"],
+  "ਹੱਸੋ": ["😂 ਹਾਹਾਹਾ", "🤣 ਲੋਟ-ਪੋਟ", "😆 ਬੱਲੇ ਓਏ", "😹 ਕਮਾਲ ਹੋ ਗਈ"],
+  "ਪਿਆਰ": ["❤️ ਦਿਲ ਤੋਂ ਪਿਆਰ", "🥰 ਸੋਹਣਾ ਲੱਗਿਆ", "🌹 ਤੁਹਾਡੇ ਲਈ", "💖 ਜਾਨ ਹਾਜ਼ਰ"],
+  "ਉਦਾਸ": ["😢 ਦਿਲ ਉਦਾਸ", "💔 ਟੁੱਟਿਆ ਦਿਲ", "🥺 ਯਾਦ ਆਉਂਦੀ", "😔 ਚੁੱਪ ਚਾਪ"],
+  "ਗੁੱਸਾ": ["😡 ਬੱਸ ਹੁਣ!", "🤬 ਗੁੱਸਾ ਆ ਗਿਆ", "😤 ਨਾਰਾਜ਼ਗੀ", "👊 ਖ਼ਬਰਦਾਰ"]
+};
+
+const STORE_ITEMS = {
+  entry: [
+    { id: "e_mahal", name: "Royal Mahal", icon: "🏰", cost: 500, lv: 1 },
+    { id: "e_heart", name: "Fire Heart", icon: "❤️‍🔥", cost: 1000, lv: 2 },
+    { id: "e_car", name: "Sports Car", icon: "🏎️", cost: 2500, lv: 5 },
+    { id: "e_bike", name: "Super Bike", icon: "🏍️", cost: 5000, lv: 10 }
+  ],
+  frames: [
+    { id: "frame-gold", name: "Golden Ring", icon: "🟡", cost: 300, lv: 1 },
+    { id: "frame-fire", name: "Fire Aura", icon: "🔥", cost: 800, lv: 3 },
+    { id: "frame-royal", name: "Royal Crown", icon: "👑", cost: 1500, lv: 5 }
+  ],
+  avatars: [
+    { id: "av_lion", name: "Sher Punjab", icon: "🦁", cost: 200, lv: 1 },
+    { id: "av_queen", name: "Punjabi Queen", icon: "👸", cost: 400, lv: 2 },
+    { id: "av_king", name: "Maharaja", icon: "🤴", cost: 900, lv: 4 }
+  ],
+  bubbles: [
+    { id: "vip-bubble", name: "Royal Gold Bubble", icon: "💬", cost: 600, lv: 2 }
+  ]
+};
+
+function escHTML(str) {
+  return String(str || "").replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function initMehfilApp() {
+  if (window.firebase && !firebase.apps.length) {
+    firebase.initializeApp(APP_CONFIG.firebase);
+    auth = firebase.auth();
+    db = firebase.database();
   }
-  syncUserUI();
+  const saved = localStorage.getItem("mehfil_user");
+  if (saved) {
+    currentUser = JSON.parse(saved);
+    syncUserFromDB();
+  } else {
+    openModal("loginModal");
+  }
+  renderRoomsLobby();
+  listenFeed();
+  listenLeaderboard();
+  renderQuickGifts();
+  renderStickers("ਵਧੀਆ");
+  renderStore("entry");
+}
 
-  async function dbGet(path) {
-    try {
-      const r = await fetch(`${DB_ROOT}/${path}.json`);
-      return await r.json();
-    } catch (e) { return null; }
-  }
-  async function dbSet(path, data) {
-    try {
-      await fetch(`${DB_ROOT}/${path}.json`, { method: "PUT", body: JSON.stringify(data) });
-    } catch (e) {}
-  }
-  async function dbPush(path, data) {
-    try {
-      await fetch(`${DB_ROOT}/${path}.json`, { method: "POST", body: JSON.stringify(data) });
-    } catch (e) {}
-  }
-
-  function needLogin() {
-    if (!window.currentUser) { openLogin(); return true; }
-    return false;
-  }
-
-  async function loginWithPhone() {
-    const phone = document.getElementById("phoneInput").value.replace(/\D/g, "");
-    if (phone.length !== 10) return alert("10-digit mobile number likho!");
-    const uid = "phone_" + phone;
-    window.currentUser = { uid, name: "User_" + phone.slice(-4), coins: 5000, xp: 0, level: 15, emoji: "🦁" };
-    syncUserUI();
-    closeLogin();
-    const existing = await dbGet(`users/${uid}`);
-    if (existing && existing.coins !== undefined) {
-      window.currentUser = existing;
-      syncUserUI();
-    } else {
-      dbSet(`users/${uid}`, window.currentUser);
+function syncUserFromDB() {
+  if (!currentUser || !db) return;
+  db.ref("users/" + currentUser.uid).on("value", snap => {
+    if (snap.exists()) {
+      currentUser = { ...currentUser, ...snap.val() };
+      localStorage.setItem("mehfil_user", JSON.stringify(currentUser));
     }
-  }
+    updateUserUI();
+  });
+}
 
-  async function loginWithGoogle() {
-    const emailName = prompt("Apna Google Name ya Gmail likho:", "Royal Sardar");
-    if (!emailName) return;
-    const uid = "g_" + emailName.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
-    window.currentUser = { uid, name: emailName.trim(), coins: 5000, xp: 0, level: 15, emoji: "👑" };
-    syncUserUI();
-    closeLogin();
-    const existing = await dbGet(`users/${uid}`);
-    if (existing && existing.coins !== undefined) {
-      window.currentUser = existing;
-      syncUserUI();
+function updateUserUI() {
+  if (!currentUser) return;
+  document.getElementById("headerCoins").innerText = "🪙 " + (currentUser.coins || 0);
+  document.getElementById("liveCoins").innerText = "🪙 " + (currentUser.coins || 0);
+  document.getElementById("roomWalletDisplay").innerText = "🪙 " + (currentUser.coins || 0);
+  document.getElementById("profileName").innerText = currentUser.name;
+  document.getElementById("profileAvatar").innerText = currentUser.avatar || "🦁";
+  document.getElementById("profileAvatar").className = "avatar-circle " + (currentUser.activeFrame || "");
+  document.getElementById("profileStats").innerText = `Lv.${currentUser.level || 1} • 🪙 ${currentUser.coins || 0} Coins`;
+  document.getElementById("roomUserLv").innerText = "Lv." + (currentUser.level || 1);
+}
+
+async function sendRealSMS() {
+  const phone = document.getElementById("phoneInput").value.trim();
+  if (!/^[6-9]\d{9}$/.test(phone)) return alert("ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ 10-ਅੰਕਾਂ ਦਾ ਮੋਬਾਈਲ ਨੰਬਰ ਲਿਖੋ");
+  pendingPhone = phone;
+  const btn = document.getElementById("sendOtpBtn");
+  btn.innerText = "OTP ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ...";
+  btn.disabled = true;
+  try {
+    const apiUrl = ["https://", "2factor", ".in", "/API/V1/", APP_CONFIG.twoFactorKey, "/SMS/+91", phone, "/AUTOGEN"].join("");
+    const res = await fetch(apiUrl);
+    const data = await res.json();
+    if (data.Status === "Success") {
+      otpSessionId = data.Details;
+      document.getElementById("phoneStep").style.display = "none";
+      document.getElementById("otpStep").style.display = "block";
+      document.getElementById("otpSentMsg").innerText = "+91 " + phone + " 'ਤੇ 6-ਅੰਕਾਂ ਦਾ OTP ਭੇਜਿਆ ਗਿਆ ਹੈ";
     } else {
-      dbSet(`users/${uid}`, window.currentUser);
+      alert("SMS Error: " + (data.Details || "Failed"));
     }
+  } catch (e) {
+    alert("ਨੈੱਟਵਰਕ ਸਮੱਸਿਆ: " + e.message);
   }
+  btn.innerText = "PROCEED";
+  btn.disabled = false;
+}
 
-  function switchTab(pageId, el) {
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById(pageId).classList.add("active");
-    if (el) el.classList.add("active");
-    if (pageId === "pageProfile") loadLeaderboard();
+async function verifyRealSMS() {
+  const code = document.getElementById("otpInput").value.trim();
+  if (code.length < 4) return alert("ਪੂਰਾ OTP ਦਰਜ ਕਰੋ");
+  try {
+    const verifyUrl = ["https://", "2factor", ".in", "/API/V1/", APP_CONFIG.twoFactorKey, "/SMS/VERIFY/", otpSessionId, "/", code].join("");
+    const res = await fetch(verifyUrl);
+    const data = await res.json();
+    if (data.Status === "Success") {
+      const uid = "phone_" + pendingPhone;
+      const snap = await db.ref("users/" + uid).once("value");
+      if (snap.exists()) {
+        currentUser = snap.val();
+        localStorage.setItem("mehfil_user", JSON.stringify(currentUser));
+        updateUserUI();
+        closeModal("loginModal");
+      } else {
+        document.getElementById("otpStep").style.display = "none";
+        document.getElementById("setupStep").style.display = "block";
+      }
+    } else {
+      alert("ਗਲਤ OTP! ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।");
+    }
+  } catch (e) {
+    alert("Verify Error: " + e.message);
   }
+}
 
-  function selectFeedTab(el) {
-    document.querySelectorAll(".feed-tabs span").forEach(s => s.classList.remove("active"));
-    el.classList.add("active");
+function pickAvatar(el) {
+  pickedAvatar = el.innerText;
+  document.querySelectorAll("#avatarPicker span").forEach(s => s.style.transform = "scale(1)");
+  el.style.transform = "scale(1.35)";
+}
+
+async function completeProfileSetup() {
+  const name = document.getElementById("realNameInput").value.trim();
+  if (!name) return alert("ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਅਸਲੀ ਨਾਮ ਲਿਖੋ");
+  const uid = "phone_" + pendingPhone;
+  const newUser = { uid, name, avatar: pickedAvatar, phone: pendingPhone, coins: 5000, level: 1, xp: 0 };
+  await db.ref("users/" + uid).set(newUser);
+  currentUser = newUser;
+  localStorage.setItem("mehfil_user", JSON.stringify(currentUser));
+  syncUserFromDB();
+  closeModal("loginModal");
+}
+
+async function loginWithGoogle() {
+  if (!auth) return alert("Firebase ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ, 2 ਸਕਿੰਟ ਰੁਕੋ...");
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const result = await auth.signInWithPopup(provider);
+    const u = result.user;
+    const snap = await db.ref("users/" + u.uid).once("value");
+    if (snap.exists()) {
+      currentUser = snap.val();
+    } else {
+      currentUser = { uid: u.uid, name: u.displayName, avatar: "👑", coins: 5000, level: 1, xp: 0 };
+      await db.ref("users/" + u.uid).set(currentUser);
+    }
+    localStorage.setItem("mehfil_user", JSON.stringify(currentUser));
+    syncUserFromDB();
+    closeModal("loginModal");
+  } catch (e) {
+    alert("Google Login Error: " + e.message);
   }
+}
 
-  function openLogin() { document.getElementById("loginModal").style.display = "flex"; }
-  function closeLogin() { document.getElementById("loginModal").style.display = "none"; }
-  function togglePhoneBtn() {
-    const v = document.getElementById("phoneInput").value.replace(/\D/g, "");
-    document.getElementById("phoneProceedBtn").style.display = v.length === 10 ? "block" : "none";
+function switchTab(tab, btn) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(tab + "Screen").classList.add("active");
+  document.getElementById("homeSubTabs").style.display = tab === "home" ? "flex" : "none";
+  if (btn) {
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    btn.classList.add("active");
   }
+}
 
-  async function loadFeed() {
-    const data = await dbGet("feed");
-    const list = Object.entries(data || {}).reverse();
-    document.getElementById("liveFeedContainer").innerHTML = list.length ? list.map(([id, p]) => `
-      <div class="feed-card">
-        <div style="font-weight:700; font-size:13px; color:#111827;">👑 ${p.author}</div>
-        <div style="font-size:14px; margin:8px 0; color:#1f2937;">${p.text}</div>
-        <div style="display:flex; gap:14px; font-size:12px; color:#4b5563;">
-          <span style="cursor:pointer;" onclick="likeFeedPost('${id}', ${p.likes || 0})">❤️ ${p.likes || 0} Like</span>
-          <a style="text-decoration:none; color:#16a34a; font-weight:700;" href="${WA_BASE}${encodeURIComponent(p.text)}" target="_blank">📲 WhatsApp</a>
+function setSubTab(cat, el) {
+  currentSubTab = cat;
+  document.querySelectorAll(".sub-tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  listenFeed();
+}
+
+function openPostModal() {
+  if (!currentUser) return openModal("loginModal");
+  openModal("postModal");
+}
+
+async function publishPost() {
+  const text = document.getElementById("postTextInput").value.trim();
+  const category = document.getElementById("postCategory").value;
+  if (!text) return;
+  await db.ref("posts").push({
+    author: currentUser.name,
+    avatar: currentUser.avatar || "🦁",
+    text, category, likes: 0, ts: Date.now()
+  });
+  document.getElementById("postTextInput").value = "";
+  closeModal("postModal");
+}
+
+function listenFeed() {
+  if (!db) return;
+  db.ref("posts").limitToLast(30).on("value", snap => {
+    const box = document.getElementById("feedContainer");
+    box.innerHTML = "";
+    const items = [];
+    snap.forEach(c => { items.unshift({ id: c.key, ...c.val() }); });
+    items.filter(p => currentSubTab === "Trending" || p.category === currentSubTab).forEach(p => {
+      const div = document.createElement("div");
+      div.className = "post-card";
+      div.innerHTML = `
+        <div class="post-user">
+          <div class="avatar-circle">${escHTML(p.avatar || "👤")}</div>
+          <div><div style="font-weight:700;font-size:14px;">${escHTML(p.author)}</div><div style="font-size:11px;color:#6b7280;">${escHTML(p.category)}</div></div>
         </div>
-      </div>`).join("") : `<div class="feed-card" style="text-align:center;color:#6b7280;">Pehli shayari ya status post karo! ✨</div>`;
-  }
-  loadFeed();
+        <div class="post-text">${escHTML(p.text)}</div>
+        <div class="post-actions">
+          <button class="action-btn" onclick="likePost('${p.id}', ${p.likes || 0})">❤️ ${p.likes || 0}</button>
+          <button class="action-btn" onclick="shareWhatsApp('${encodeURIComponent(p.text)}')">📲 WhatsApp</button>
+        </div>`;
+      box.appendChild(div);
+    });
+  });
+}
 
-  async function publishPost() {
-    if (needLogin()) return;
-    const inp = document.getElementById("newPostInp");
-    if (!inp.value.trim()) return;
-    await dbPush("feed", { author: currentUser.name, text: inp.value.trim(), likes: 0 });
-    inp.value = "";
-    loadFeed();
-  }
+function likePost(id, curr) { db.ref("posts/" + id + "/likes").set(curr + 1); }
+function shareWhatsApp(txt) {
+  window.open(["https://", "api.", "whatsapp", ".com", "/send?text=", txt].join(""), "_blank");
+}
+function filterFeed() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  document.querySelectorAll("#feedContainer .post-card").forEach(c => {
+    c.style.display = c.innerText.toLowerCase().includes(q) ? "block" : "none";
+  });
+}
 
-  async function likeFeedPost(id, likes) {
-    if (needLogin()) return;
-    await dbSet(`feed/${id}/likes`, likes + 1);
-    loadFeed();
-  }
+function renderRoomsLobby() {
+  const grid = document.getElementById("roomsGrid");
+  grid.innerHTML = DEFAULT_ROOMS.map(r => `
+    <div class="room-card" onclick="enterRoom('${r.id}', '${r.name}', ${r.online})">
+      <div class="room-ring"><div class="room-inner">${r.icon}</div></div>
+      <div class="room-name">${r.name}</div>
+      <div class="room-online">👥 ${r.online} ਆਨਲਾਈਨ</div>
+    </div>`).join("");
+}
 
-  async function loadLeaderboard() {
-    const users = await dbGet("users");
-    const arr = Object.values(users || {}).sort((a, b) => (b.coins || 0) - (a.coins || 0)).slice(0, 10);
-    document.getElementById("leaderboardList").innerHTML = arr.map((u, i) => `
-      <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #f3f4f6; font-size:13px;">
-        <span><b>#${i + 1}</b> ${u.name} (Lv.${u.level || 15})</span>
-        <span style="color:#b45309; font-weight:700;">🪙 ${u.coins}</span>
-      </div>`).join("");
-  }
+function enterRoom(id, name, online) {
+  if (!currentUser) return openModal("loginModal");
+  activeRoomId = id;
+  document.getElementById("activeRoomTitle").innerText = name;
+  document.getElementById("roomOnlineCount").innerText = online;
+  document.getElementById("roomScreen").classList.add("active");
+  listenSeats(id);
+  listenRoomChat(id);
+  db.ref("rooms/" + id + "/messages").push({
+    user: currentUser.name, lv: currentUser.level || 1,
+    text: "ਮਹਿਫ਼ਲ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਏ ✨", bubble: currentUser.activeBubble || ""
+  });
+  if (currentUser.activeEntry) triggerSVGA(currentUser.name + " entered with " + currentUser.activeEntry);
+}
 
-  async function addFreeCoins() {
-    if (needLogin()) return;
-    currentUser.coins += 5000;
-    syncUserUI();
-    await dbSet(`users/${currentUser.uid}`, currentUser);
-    alert("🪙 +5,000 Coins Add Ho Gaye!");
-  }
+function leaveRoom() {
+  if (isVoiceJoined) toggleZegoVoice();
+  document.getElementById("roomScreen").classList.remove("active");
+  activeRoomId = null;
+}
 
-  function renderRoomSeats(seats = {}) {
-    let html = "";
-    for (let i = 1; i <= 8; i++) {
+function listenSeats(roomId) {
+  db.ref("rooms/" + roomId + "/seats").on("value", snap => {
+    const seats = snap.val() || {};
+    const grid = document.getElementById("seatsGrid");
+    grid.innerHTML = "";
+    for (let i = 0; i < 8; i++) {
       const s = seats[i];
-      html += `<div class="mic-slot" onclick="handleSeatClick(${i})">
-        <div class="mic-circle ${s ? 'occupied' : ''}">
-          ${s ? `<span style="font-size:26px;">${s.emoji || '👑'}</span>` : `🎙️+`}
+      const div = document.createElement("div");
+      div.className = "seat-box";
+      div.onclick = () => onSeatClick(i, s);
+      div.innerHTML = `
+        <div class="seat-circle ${s ? 'occupied ' + escHTML(s.frame || '') : ''}">
+          ${s ? escHTML(s.avatar) : '+'}
+          ${s && s.muted ? '<span class="mute-badge">🔇</span>' : ''}
         </div>
-        <div class="mic-label">${s ? s.name : 'Join'}</div>
-      </div>`;
+        <div class="seat-name">${s ? escHTML(s.name) : 'ਸੀਟ ' + (i + 1)}</div>`;
+      grid.appendChild(div);
     }
-    document.getElementById("roomSeatsGrid").innerHTML = html;
-  }
+  });
+}
 
-  async function refreshRoomState() {
-    const room = await dbGet(`rooms/${activeRoomId}`) || {};
-    renderRoomSeats(room.seats || {});
-    const msgs = Object.values(room.chat || {}).slice(-30);
-    const box = document.getElementById("roomChatFeed");
-    box.innerHTML = msgs.map(m => `
-      <div class="chat-msg">
-        <span class="lv-tag">LV ${m.level || 15}</span><strong>${m.name}:</strong>
-        ${m.isSticker
-          ? `<div style="font-size:22px; font-weight:900; color:#b91c1c; margin-top:4px;">${m.text}</div>`
-          : `<div class="${m.vip ? 'vip-msg-bubble' : ''}">${m.text}</div>`}
-      </div>`).join("");
-    box.scrollTop = box.scrollHeight;
-
-    if (room.lastGift && room.lastGift.ts > lastPlayedGiftTs && Date.now() - room.lastGift.ts < 8000) {
-      lastPlayedGiftTs = room.lastGift.ts;
-      playSvgaAnimation(room.lastGift.svga);
-    }
-  }
-
-  function enterChatroom(roomId, title) {
-    activeRoomId = roomId;
-    document.getElementById("activeRoomTitle").innerText = title;
-    document.getElementById("roomScreen").style.display = "flex";
-    renderRoomSeats();
-    refreshRoomState();
-    clearInterval(roomTimer);
-    roomTimer = setInterval(refreshRoomState, 2000);
-
-    if (window.currentUser) {
-      const eb = document.getElementById("entryBanner");
-      eb.innerText = `👑 ${currentUser.name} (Lv.${currentUser.level}) ਨੇ ਰੂਮ ਵਿੱਚ ਐਂਟਰੀ ਮਾਰੀ!`;
-      eb.style.display = "block";
-      setTimeout(() => { eb.style.display = "none"; }, 3500);
-    }
-  }
-
-  function leaveChatroom() {
-    clearInterval(roomTimer);
-    document.getElementById("roomScreen").style.display = "none";
-  }
-
-  async function handleSeatClick(num) {
-    if (needLogin()) return;
-    const currentSeat = await dbGet(`rooms/${activeRoomId}/seats/${num}`);
-    if (currentSeat && currentSeat.uid === currentUser.uid) {
-      await dbSet(`rooms/${activeRoomId}/seats/${num}`, null);
-    } else if (!currentSeat) {
-      await dbSet(`rooms/${activeRoomId}/seats/${num}`, { uid: currentUser.uid, name: currentUser.name, emoji: currentUser.emoji || "👑" });
-    }
-    refreshRoomState();
-  }
-
-  async function sendRoomText() {
-    if (needLogin()) return;
-    const inp = document.getElementById("roomMsgInput");
-    if (!inp.value.trim()) return;
-    await dbPush(`rooms/${activeRoomId}/chat`, {
-      name: currentUser.name, level: currentUser.level, text: inp.value.trim(), vip: currentUser.level >= 10
+function onSeatClick(idx, seatData) {
+  if (!seatData) {
+    db.ref(`rooms/${activeRoomId}/seats/${idx}`).set({
+      uid: currentUser.uid, name: currentUser.name, avatar: currentUser.avatar || "🦁",
+      frame: currentUser.activeFrame || "", muted: false
     });
-    inp.value = "";
-    refreshRoomState();
+  } else {
+    selectedSeatIdx = idx;
+    document.getElementById("seatMenuTitle").innerText = seatData.name + " (ਸੀਟ " + (idx + 1) + ")";
+    openModal("seatMenuModal");
   }
+}
 
-  const punjabiStickers = {
-    vadhiya: ["🌟 ਸੁਪਰ!", "🔥 ਅੱਤ ਸਿਰਾ!", "👏 ਵਾਹ ਜੀ ਵਾਹ!!", "👑 ਕਿੰਗ!", "💯 ਘੈਂਟ!", "🙌 ਬੱਲੇ-ਬੱਲੇ!"],
-    hasso: ["😂 ਹਾਹਾਹਾ!", "🤣 ਲੋਟ-ਪੋਟ!", "😆 ਓਏ ਹੋਏ!", "😜 ਸ਼ਰਾਰਤੀ!", "🤭 ਹੀਹੀ!", "😹 ਹੱਸ-ਹੱਸ ਕਮਲੇ!"],
-    pyar: ["❤️ ਦਿਲ ਤੋਂ!", "🌹 ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ!", "💖 ਪਿਆਰ!", "🥰 ਸੋਹਣਾ!", "✨ ਸ਼ੁਭਕਾਮਨਾਵਾਂ!", "💐 ਜੀ ਆਇਆਂ ਨੂੰ!"],
-    udaas: ["😢 ਉਦਾਸ!", "💔 ਦਿਲ ਟੁੱਟਿਆ!", "🥺 ਮਾਫ਼ ਕਰਨਾ!", "🌧️ ਯਾਦਾਂ!", "😔 ਇਕੱਲਾਪਣ!", "🙏 ਵਾਹਿਗੁਰੂ!"],
-    gussa: ["😡 ਗੁੱਸਾ!", "🔥 ਬਸ ਕਰ!", "😤 ਹੱਟ ਪਿੱਛੇ!", "⚡ ਖ਼ਬਰਦਾਰ!", "💢 ਨਾ ਬੋਲ!", "🚫 ਬੰਦ ਕਰ!"]
-  };
-
-  function toggleStickerDrawer() {
-    const d = document.getElementById("stickerDrawer");
-    d.style.display = d.style.display === "flex" ? "none" : "flex";
-    if (d.style.display === "flex") loadStickers("vadhiya");
+function seatAction(type) {
+  const ref = db.ref(`rooms/${activeRoomId}/seats/${selectedSeatIdx}`);
+  if (type === "mute") {
+    ref.once("value", s => { if (s.exists()) ref.update({ muted: !s.val().muted }); });
+  } else if (type === "kick") {
+    ref.remove();
+  } else if (type === "gift") {
+    sendGift("Rose", 9, "🌹");
   }
+  closeModal("seatMenuModal");
+}
 
-  function loadStickers(cat, el) {
-    if (el) {
-      document.querySelectorAll(".stk-tabs span").forEach(s => s.classList.remove("active"));
-      el.classList.add("active");
-    }
-    document.getElementById("stickerGrid").innerHTML = punjabiStickers[cat].map(txt =>
-      `<div class="stk-item" onclick="sendSticker('${txt}')">${txt}</div>`
-    ).join("");
-  }
-
-  async function sendSticker(stkText) {
-    if (needLogin()) return;
-    await dbPush(`rooms/${activeRoomId}/chat`, {
-      name: currentUser.name, level: currentUser.level, text: stkText, isSticker: true
-    });
-    document.getElementById("stickerDrawer").style.display = "none";
-    refreshRoomState();
-  }
-
-  const storeCatalog = {
-    entry: [
-      { icon: "🏰", name: "Royal Mahal", price: 499, reqLv: 1, svga: "kingship" },
-      { icon: "❤️‍🔥", name: "Fire Heart", price: 599, reqLv: 1, svga: "heartbeat" },
-      { icon: "🏎️", name: "Sports Car", price: 1199, reqLv: 1, svga: "Rocket" },
-      { icon: "🏍️", name: "Super Bike", price: 899, reqLv: 1, svga: "angel" },
-      { icon: "📖", name: "Magic Book", price: 0, reqLv: 30, svga: "" },
-      { icon: "🛸", name: "Golden Carpet", price: 0, reqLv: 40, svga: "" }
-    ],
-    frames: [
-      { icon: "🔥", name: "Agni Ring", price: 149, reqLv: 1, svga: "rose" },
-      { icon: "🐉", name: "Gold Dragon", price: 199, reqLv: 1, svga: "kingship" },
-      { icon: "🌸", name: "Rose Crown", price: 59, reqLv: 1, svga: "rose" },
-      { icon: "👑", name: "Emperor Halo", price: 0, reqLv: 66, svga: "" }
-    ],
-    avatars: [
-      { icon: "🦁", name: "Sher Avatar", price: 299, reqLv: 1, svga: "angel" },
-      { icon: "👸", name: "Royal Queen", price: 299, reqLv: 1, svga: "kingship" },
-      { icon: "🧸", name: "Teddy VIP", price: 0, reqLv: 52, svga: "" }
-    ],
-    bubble: [
-      { icon: "💬", name: "Royal Gold Chat", price: 99, reqLv: 1, svga: "heartbeat" },
-      { icon: "🦋", name: "Butterfly Chat", price: 49, reqLv: 1, svga: "rose" }
-    ]
-  };
-
-  function toggleStoreDrawer() {
-    const d = document.getElementById("storeDrawer");
-    d.style.display = d.style.display === "flex" ? "none" : "flex";
-    if (d.style.display === "flex") renderStoreTab("entry");
-  }
-
-  function renderStoreTab(tab, el) {
-    if (el) {
-      document.querySelectorAll(".store-tabs span").forEach(s => s.classList.remove("active"));
-      el.classList.add("active");
-    }
-    const userLv = (window.currentUser && window.currentUser.level) || 15;
-    document.getElementById("storeItemsGrid").innerHTML = storeCatalog[tab].map(item => {
-      const locked = userLv < item.reqLv;
-      return `<div class="store-item">
-        <div style="font-size:32px; margin-bottom:4px;">${item.icon}</div>
-        <div style="font-size:12px; font-weight:700;">${item.name}</div>
-        <div style="font-size:10px; color:#9ca3af; margin-top:2px;">${locked ? 'Reach Lv.' + item.reqLv : '🪙 ' + item.price + '/1d'}</div>
-        ${locked
-          ? `<button class="locked-pill">Locked</button>`
-          : `<button class="buy-pill" onclick="sendGiftItem('${item.name}', '${item.svga}', ${item.price})">Buy</button>`}
-      </div>`;
-    }).join("");
-  }
-
-  async function sendGiftItem(name, svgaKey, price) {
-    if (needLogin()) return;
-    if (currentUser.coins < price) return alert("Coins ghat ne! Profile tab ton +5000 🪙 add karo.");
-    currentUser.coins -= price;
-    currentUser.xp = (currentUser.xp || 0) + price;
-    currentUser.level = Math.floor(currentUser.xp / 500) + 15;
-    syncUserUI();
-    document.getElementById("storeDrawer").style.display = "none";
-
-    await dbSet(`users/${currentUser.uid}`, currentUser);
-    await dbSet(`rooms/${activeRoomId}/lastGift`, { name, svga: svgaKey, ts: Date.now() });
-    await dbPush(`rooms/${activeRoomId}/chat`, {
-      name: currentUser.name, level: currentUser.level, vip: true, text: `🎁 Sent ${name} (🪙 ${price})!`
-    });
-    refreshRoomState();
-  }
-
-  function adminAddCustomGift() {
-    const name = document.getElementById("admName").value.trim();
-    const url = document.getElementById("admUrl").value.trim();
-    const price = parseInt(document.getElementById("admPrice").value) || 500;
-    if (!name || !url) return alert("Naam te .svga link dono bharo!");
-    storeCatalog.entry.unshift({ icon: "✨", name, price, reqLv: 1, svga: url });
-    alert("✅ Nava SVGA Gift Entry Effect vich add ho geya!");
-  }
-
-  function loadScript(src) {
-    return new Promise((res, rej) => {
-      const s = document.createElement("script");
-      s.src = src; s.onload = res; s.onerror = rej;
-      document.head.appendChild(s);
-    });
-  }
-
-  async function playSvgaAnimation(svgaKeyOrUrl) {
-    const fullUrl = svgaKeyOrUrl.startsWith("http") ? svgaKeyOrUrl : (SVGA_BASE + svgaKeyOrUrl + ".svga");
-    if (!window.SVGA) await loadScript(SVGA_LIB);
-    const stage = document.getElementById("svgaStage");
-    stage.style.display = "flex";
-    const player = new SVGA.Player('#svgaCanvas');
-    const parser = new SVGA.Parser('#svgaCanvas');
-    parser.load(fullUrl, (videoItem) => {
-      player.loops = 1; player.setVideoItem(videoItem); player.startAnimation();
-      player.onFinished(() => { stage.style.display = "none"; });
-    }, () => { stage.style.display = "none"; });
-  }
-
-  function toggleRoomMusic() {
-    const a = document.getElementById("roomAudio");
-    if (a.paused) { a.play(); alert("🎵 Music Started!"); }
-    else { a.pause(); alert("⏸️ Music Paused"); }
-  }
-
-  async function joinZegoVoice() {
-    if (needLogin()) return;
-    const btn = document.getElementById("zegoVoiceBtn");
-    btn.innerText = "Connecting...";
-    if (!window.ZegoUIKitPrebuilt) await loadScript(ZEGO_LIB);
-    btn.innerText = "🔊 Live";
-    const token = ZegoUIKitPrebuilt.generateKitTokenForTest(1938182122, "c7744798fcfda2f93f2b8f1e215f6837", activeRoomId, currentUser.uid, currentUser.name);
-    const zp = ZegoUIKitPrebuilt.create(token);
-    zp.joinRoom({
-      container: document.body,
+function toggleZegoVoice() {
+  const btn = document.getElementById("voiceJoinBtn");
+  if (!isVoiceJoined) {
+    if (!window.ZegoUIKitPrebuilt) return alert("Zego SDK ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...");
+    const token = ZegoUIKitPrebuilt.generateKitTokenForTest(
+      APP_CONFIG.zegoAppID, APP_CONFIG.zegoSecret, activeRoomId, currentUser.uid, currentUser.name
+    );
+    zegoInstance = ZegoUIKitPrebuilt.create(token);
+    zegoInstance.joinRoom({
+      container: document.createElement("div"),
+      scenario: { mode: ZegoUIKitPrebuilt.GroupCall },
       turnOnCameraWhenJoining: false,
-      showMyCameraToggleButton: false,
-      showAudioVideoSettingsButton: false,
-      showScreenSharingButton: false,
-      scenario: { mode: ZegoUIKitPrebuilt.LiveStreaming, config: { role: ZegoUIKitPrebuilt.Host } }
+      turnOnMicrophoneWhenJoining: true,
+      showPreJoinView: false
     });
+    isVoiceJoined = true;
+    btn.classList.add("connected");
+    btn.innerText = "🔴 Leave Voice";
+  } else {
+    if (zegoInstance) zegoInstance.destroy();
+    isVoiceJoined = false;
+    btn.classList.remove("connected");
+    btn.innerText = "🔊 Join Voice";
   }
+}
+
+function toggleBgMusic() {
+  if (!bgAudio) {
+    bgAudio = new Audio(["https://", "www.", "soundhelix", ".com", "/examples/mp3/SoundHelix-Song-1.mp3"].join(""));
+    bgAudio.loop = true;
+  }
+  if (bgAudio.paused) { bgAudio.play(); document.getElementById("musicBtn").style.background = "#10b981"; }
+  else { bgAudio.pause(); document.getElementById("musicBtn").style.background = "#374151"; }
+}
+
+function listenRoomChat(roomId) {
+  db.ref("rooms/" + roomId + "/messages").limitToLast(40).on("value", snap => {
+    const box = document.getElementById("roomChatBox");
+    box.innerHTML = "";
+    snap.forEach(c => {
+      const m = c.val();
+      const d = document.createElement("div");
+      d.className = "chat-msg " + escHTML(m.bubble || "");
+      d.innerHTML = `<span class="lv-badge">LV.${m.lv || 1}</span><strong>${escHTML(m.user)}:</strong> ${escHTML(m.text)}`;
+      box.appendChild(d);
+    });
+    box.scrollTop = box.scrollHeight;
+  });
+}
+
+function sendRoomMsg(customText) {
+  const inp = document.getElementById("roomMsgInput");
+  const text = customText || inp.value.trim();
+  if (!text || !activeRoomId) return;
+  db.ref("rooms/" + activeRoomId + "/messages").push({
+    user: currentUser.name, lv: currentUser.level || 1, text, bubble: currentUser.activeBubble || ""
+  });
+  if (!customText) inp.value = "";
+}
+
+function renderQuickGifts() {
+  const strip = document.getElementById("quickGiftStrip");
+  strip.innerHTML = QUICK_GIFTS.map(g => `
+    <div class="q-gift" onclick="sendGift('${g.name}', ${g.cost}, '${g.icon}')">
+      <div style="font-size:18px;">${g.icon}</div>
+      <div>${g.name}</div>
+      <div style="color:#d97706;">${g.cost === 0 ? 'FREE' : '🪙 ' + g.cost}</div>
+    </div>`).join("");
+}
+
+function sendGift(name, cost, icon) {
+  if ((currentUser.coins || 0) < cost) return alert("ਘੱਟ ਸਿੱਕੇ! Profile ਤੋਂ +5000 🪙 ਲਓ।");
+  const newCoins = (currentUser.coins || 0) - cost;
+  const newXp = (currentUser.xp || 0) + cost + 10;
+  const newLv = Math.floor(newXp / 200) + 1;
+  db.ref("users/" + currentUser.uid).update({ coins: newCoins, xp: newXp, level: newLv });
+  sendRoomMsg(`ਨੇ ${icon} ${name} ਗਿਫਟ ਭੇਜਿਆ! (${cost} 🪙)`);
+  if (cost >= 200) document.getElementById("pinnedGiftBanner").innerText = `✨ ${currentUser.name} sent ${icon} ${name} (🪙 ${cost})`;
+  triggerSVGA(`${currentUser.name} sent ${icon} ${name}`);
+}
+
+function renderStickers(tab) {
+  const tabsBox = document.getElementById("stickerTabs");
+  tabsBox.innerHTML = Object.keys(STICKERS).map(k =>
+    `<span style="cursor:pointer;color:${k===tab?'#ff2a55':'#6b7280'}" onclick="renderStickers('${k}')">${k}</span>`
+  ).join("");
+  document.getElementById("stickerGrid").innerHTML = STICKERS[tab].map(st =>
+    `<div style="background:#f3f4f6;padding:10px;border-radius:10px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;" onclick="sendRoomMsg('${st}');closeDrawers();">${st}</div>`
+  ).join("");
+}
+
+function renderStore(cat) {
+  document.getElementById("storeGrid").innerHTML = STORE_ITEMS[cat].map(it => {
+    const locked = (currentUser?.level || 1) < it.lv;
+    return `<div class="store-card">
+      <div style="font-size:26px;">${it.icon}</div>
+      <div style="margin-top:4px;font-weight:700;">${it.name}</div>
+      <button class="buy-btn ${locked ? 'locked' : ''}" onclick="buyStoreItem('${cat}', '${it.id}', '${it.name}', ${it.cost}, ${it.lv})">
+        ${locked ? 'Reach Lv.' + it.lv + ' Locked' : 'Buy 🪙 ' + it.cost}
+      </button>
+    </div>`;
+  }).join("");
+}
+
+function buyStoreItem(cat, id, name, cost, lv) {
+  if ((currentUser.level || 1) < lv) return alert("ਇਸ ਆਈਟਮ ਲਈ Lv." + lv + " ਚਾਹੀਦਾ ਹੈ!");
+  if ((currentUser.coins || 0) < cost) return alert("ਸਿੱਕੇ ਘੱਟ ਹਨ!");
+  const updates = { coins: currentUser.coins - cost };
+  if (cat === "frames") updates.activeFrame = id;
+  if (cat === "bubbles") updates.activeBubble = id;
+  if (cat === "entry") updates.activeEntry = name;
+  db.ref("users/" + currentUser.uid).update(updates);
+  alert(name + " ਖਰੀਦਿਆ ਅਤੇ ਐਕਟੀਵੇਟ ਹੋ ਗਿਆ! ✨");
+  closeDrawers();
+}
+
+function triggerSVGA(bannerText) {
+  const ov = document.getElementById("svgaOverlay");
+  document.getElementById("svgaBanner").innerText = bannerText;
+  ov.style.display = "flex";
+  const canvas = document.getElementById("svgaCanvas");
+  const ctx = canvas.getContext("2d");
+  let frame = 0;
+  const anim = setInterval(() => {
+    ctx.clearRect(0, 0, 320, 320);
+    for (let i = 0; i < 18; i++) {
+      const angle = (frame * 0.1) + (i * Math.PI / 9);
+      const r = 40 + (frame * 2.5);
+      ctx.fillStyle = i % 2 === 0 ? "#fbbf24" : "#ff2a55";
+      ctx.beginPath();
+      ctx.arc(160 + Math.cos(angle) * r, 160 + Math.sin(angle) * r, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (++frame > 45) { clearInterval(anim); ov.style.display = "none"; }
+  }, 40);
+}
+
+function listenLeaderboard() {
+  if (!db) return;
+  db.ref("users").orderByChild("coins").limitToLast(5).on("value", snap => {
+    const arr = [];
+    snap.forEach(c => arr.unshift(c.val()));
+    document.getElementById("leaderboardList").innerHTML = arr.map((u, idx) =>
+      `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f3f4f6;">
+        <span>#${idx+1} ${escHTML(u.avatar || '👑')} <strong>${escHTML(u.name)}</strong> (Lv.${u.level || 1})</span>
+        <span style="color:#d97706;font-weight:700;">🪙 ${u.coins || 0}</span>
+      </div>`
+    ).join("");
+  });
+}
+
+function addTestCoins(amt) {
+  if (!currentUser) return openModal("loginModal");
+  db.ref("users/" + currentUser.uid + "/coins").set((currentUser.coins || 0) + amt);
+}
+
+function saveAdminGift() {
+  const name = document.getElementById("adminGiftName").value.trim();
+  const cost = Number(document.getElementById("adminGiftCost").value);
+  const url = document.getElementById("adminGiftUrl").value.trim();
+  if (!name || !url) return alert("Gift Name ਅਤੇ .svga URL ਭਰੋ");
+  db.ref("custom_gifts").push({ name, cost: cost || 99, url });
+  QUICK_GIFTS.push({ name, cost: cost || 99, icon: "💎" });
+  renderQuickGifts();
+  alert("ਨਵਾਂ SVGA ਗਿਫਟ ਸ਼ਾਮਲ ਹੋ ਗਿਆ!");
+}
+
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function openLoginOrProfile() { currentUser ? switchTab("profile") : openModal("loginModal"); }
+function toggleDrawer(id) {
+  const el = document.getElementById(id);
+  const isOpen = el.classList.contains("open");
+  closeDrawers();
+  if (!isOpen) el.classList.add("open");
+}
+function closeDrawers() { document.querySelectorAll(".bottom-sheet").forEach(d => d.classList.remove("open")); }
 </script>
 </body>
 </html>
