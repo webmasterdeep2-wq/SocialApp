@@ -1597,3 +1597,483 @@ if (document.readyState === "loading") {
 </script>
 </body>
 </html>
+<style>
+  /* Full-Screen ShareChat Production Profile & Store Polish */
+  #profileScreen { padding: 0 0 85px 0 !important; background: #f3f4f6 !important; width: 100% !important; }
+  .sc-cover-box { height: 155px; width: 100%; background: linear-gradient(135deg, #1e1b4b 0%, #581c87 50%, #be185d 100%); background-size: cover; background-position: center; position: relative; }
+  .sc-cover-edit { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px); }
+  .sc-main-prof { background: #fff; margin: -56px 0 10px 0; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 14px 16px 18px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.06); position: relative; }
+  .sc-handle-row { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #6b7280; margin-top: 3px; font-weight: 600; }
+  .sc-id-chip { background: #f3f4f6; border: 1px solid #e5e7eb; padding: 2px 8px; border-radius: 10px; font-size: 11px; color: #374151; cursor: pointer; font-weight: 700; }
+  .sc-xp-wrap { max-width: 310px; margin: 10px auto 4px; text-align: left; }
+  .sc-xp-labels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: #92400e; margin-bottom: 4px; }
+  .sc-xp-bar { height: 8px; background: #fef3c7; border-radius: 10px; overflow: hidden; border: 1px solid #fde68a; }
+  .sc-xp-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #ff2a55); border-radius: 10px; transition: width 0.3s; }
+  .sc-prof-counts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #f3f4f6; border-bottom: 1px solid #f3f4f6; padding: 12px 0; margin: 14px 0; }
+  .sc-cnt-cell { cursor: pointer; }
+  .sc-cnt-cell strong { display: block; font-size: 18px; font-weight: 900; color: #111827; }
+  .sc-cnt-cell span { font-size: 12px; color: #6b7280; font-weight: 600; }
+  .sc-prof-tabs { display: flex; background: #fff; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; z-index: 15; }
+  .sc-ptab { flex: 1; padding: 12px 4px; text-align: center; font-size: 12.5px; font-weight: 800; color: #6b7280; border-bottom: 2.5px solid transparent; cursor: pointer; }
+  .sc-ptab.active { color: #ff2a55; border-bottom-color: #ff2a55; }
+  .sc-tab-pane { display: none; padding: 8px 0; }
+  .sc-tab-pane.active { display: block; }
+  .sc-store-anim { width: 54px; height: 54px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 2px auto 4px; position: relative; overflow: hidden; }
+  .sc-comment-box { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #e5e7eb; display: none; }
+  .sc-comment-box.open { display: block; }
+  .sc-post-img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; display: block; }
+</style>
+
+<div id="followListModal" class="modal-overlay" onclick="if(event.target===this) closeModal('followListModal')">
+  <div class="login-sheet">
+    <div class="login-top"><button class="close-x" onclick="closeModal('followListModal')">✕</button><strong id="followListTitle">Followers</strong></div>
+    <div id="followListBody" style="max-height:320px; overflow-y:auto;"></div>
+  </div>
+</div>
+<script>
+(function applyShareChatProductionUpgrade() {
+  // 1. Add Photo Upload option inside Create Post Modal
+  const postModalSheet = document.querySelector("#postModal .login-sheet");
+  if (postModalSheet && !document.getElementById("postPhotoInput")) {
+    const photoRow = document.createElement("div");
+    photoRow.style.cssText = "margin-bottom:10px;display:flex;align-items:center;gap:10px;";
+    photoRow.innerHTML = `
+      <label for="postPhotoInput" style="background:#f3f4f6;border:1px solid #d1d5db;padding:7px 12px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;">📷 Add Photo</label>
+      <span id="postPhotoStatus" style="font-size:11.5px;color:#059669;font-weight:700;"></span>
+      <input type="file" id="postPhotoInput" accept="image/*" style="display:none;">
+    `;
+    const txtArea = document.getElementById("postTextInput");
+    if (txtArea) postModalSheet.insertBefore(photoRow, txtArea.nextSibling);
+
+    window._pendingPostPhoto = "";
+    document.getElementById("postPhotoInput").onchange = function(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 540;
+          const scale = Math.min(1, maxW / img.width);
+          const cvs = document.createElement("canvas");
+          cvs.width = Math.round(img.width * scale);
+          cvs.height = Math.round(img.height * scale);
+          cvs.getContext("2d").drawImage(img, 0, 0, cvs.width, cvs.height);
+          window._pendingPostPhoto = cvs.toDataURL("image/jpeg", 0.75);
+          document.getElementById("postPhotoStatus").innerText = "Photo Ready ✓";
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(f);
+    };
+  }
+
+  // 2. Add Gender & Handle fields in Edit Profile Modal
+  const editSheet = document.querySelector("#editProfileModal .login-sheet");
+  if (editSheet && !document.getElementById("editHandleInput")) {
+    const handleInp = document.createElement("input");
+    handleInp.id = "editHandleInput";
+    handleInp.className = "room-input";
+    handleInp.style.cssText = "width:100%;margin-bottom:10px;border-radius:10px;";
+    handleInp.placeholder = "@username (ਜਿਵੇਂ @deep_fazilka)";
+
+    const genderSel = document.createElement("select");
+    genderSel.id = "editGenderSelect";
+    genderSel.className = "room-input";
+    genderSel.style.cssText = "width:100%;margin-bottom:10px;border-radius:10px;";
+    genderSel.innerHTML = `<option value="Male">Male</option><option value="Female">Female</option>`;
+
+    const bioInp = document.getElementById("editBioInput");
+    if (bioInp) {
+      editSheet.insertBefore(handleInp, bioInp);
+      editSheet.insertBefore(genderSel, bioInp);
+    }
+  }
+
+  // 3. Upgrade Profile Screen into Full-Screen ShareChat Layout
+  const profScreen = document.getElementById("profileScreen");
+  if (profScreen) {
+    const oldPosts = profScreen.querySelectorAll(".post-card");
+    const lbCard = oldPosts[0] || null;
+    const admCard = oldPosts[1] || null;
+
+    profScreen.innerHTML = `
+      <div class="sc-cover-box" id="profCoverBox">
+        <label for="coverPhotoUpload" class="sc-cover-edit">📷 Change Cover</label>
+        <input type="file" id="coverPhotoUpload" accept="image/*" style="display:none;">
+      </div>
+      <div class="sc-main-prof">
+        <div class="avatar-wrap" id="profileAvatarWrap" style="width:102px; height:102px; margin:-64px auto 8px; border:4px solid #fff; border-radius:50%; box-shadow:0 4px 12px rgba(0,0,0,0.15);">
+          <div class="avatar-core" id="profileAvatarCore" style="font-size:36px;">U</div>
+        </div>
+        <div id="profileBadgesRow" style="margin-bottom:4px;"></div>
+        <h3 id="profileName" style="font-size:21px; font-weight:900;">Guest User</h3>
+        <div class="sc-handle-row">
+          <span id="profHandleText">@user</span>
+          <span class="sc-id-chip" id="profIdChip" onclick="copyMyUserId()">ID: -- 📋</span>
+        </div>
+        <p id="profileBioText" style="font-size:13px; color:#374151; margin-top:6px; line-height:1.4;"></p>
+        <p id="profilePhoneTag" style="font-size:12px; color:#6b7280; margin-top:3px;"></p>
+
+        <div class="sc-xp-wrap">
+          <div class="sc-xp-labels"><span id="xpLvLabel">VIP Lv.1</span><span id="xpCoinsLabel">🪙 0 Coins</span></div>
+          <div class="sc-xp-bar"><div class="sc-xp-fill" id="xpFillBar" style="width:20%;"></div></div>
+        </div>
+
+        <div class="sc-prof-counts">
+          <div class="sc-cnt-cell" onclick="switchProfSubTab('myPostsPane', document.getElementById('ptabPosts'))"><strong id="statPostsCount">0</strong><span>Posts</span></div>
+          <div class="sc-cnt-cell" onclick="openFollowListModal('followers')"><strong id="statFollowersCount">0</strong><span>Followers</span></div>
+          <div class="sc-cnt-cell" onclick="openFollowListModal('following')"><strong id="statFollowingCount">0</strong><span>Following</span></div>
+        </div>
+
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button class="action-btn" onclick="openEditProfileModal()" style="background:#111827; color:#fff; border-color:#111827;">Edit Profile</button>
+          <button class="action-btn" onclick="shareMyProfile()" style="background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8;">Share Profile</button>
+          <button class="action-btn" onclick="openVIPStoreFromProfile()" style="background:#fef3c7; border-color:#f59e0b; color:#92400e;">VIP Store</button>
+          <button class="action-btn" onclick="logoutUser()" style="color:#ef4444; border-color:#fecaca;">Logout</button>
+        </div>
+      </div>
+
+      <div class="sc-prof-tabs">
+        <div class="sc-ptab active" id="ptabPosts" onclick="switchProfSubTab('myPostsPane', this)">My Posts</div>
+        <div class="sc-ptab" onclick="switchProfSubTab('myBagPane', this)">My VIP Bag</div>
+        <div class="sc-ptab" onclick="switchProfSubTab('lbPane', this)">Leaderboard</div>
+        <div class="sc-ptab" onclick="switchProfSubTab('adminPane', this)">Admin</div>
+      </div>
+
+      <div id="myPostsPane" class="sc-tab-pane active"><div id="myOwnPostsList"></div></div>
+      <div id="myBagPane" class="sc-tab-pane"><div class="post-card"><h4 style="margin-bottom:10px;">🎒 My Purchased VIP Items</h4><div id="myBagGrid" class="grid-3"></div></div></div>
+      <div id="lbPane" class="sc-tab-pane"></div>
+      <div id="adminPane" class="sc-tab-pane"></div>
+    `;
+
+    if (lbCard) document.getElementById("lbPane").appendChild(lbCard);
+    if (admCard) document.getElementById("adminPane").appendChild(admCard);
+
+    document.getElementById("coverPhotoUpload").onchange = function(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f || !currentUser) return;
+      const r = new FileReader();
+      r.onload = e => {
+        const img = new Image();
+        img.onload = async () => {
+          const cvs = document.createElement("canvas");
+          cvs.width = 480; cvs.height = 180;
+          cvs.getContext("2d").drawImage(img, 0, 0, 480, 180);
+          const coverUrl = cvs.toDataURL("image/jpeg", 0.78);
+          currentUser.coverUrl = coverUrl;
+          safeStorage.set("mehfil_user", JSON.stringify(currentUser));
+          updateUserUI();
+          await dbRef("users/" + currentUser.uid + "/coverUrl").set(coverUrl);
+          showToast("Cover Photo Updated ✓");
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(f);
+    };
+  }
+
+  window.switchProfSubTab = function(paneId, btn) {
+    document.querySelectorAll(".sc-tab-pane").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".sc-ptab").forEach(b => b.classList.remove("active"));
+    const pane = document.getElementById(paneId);
+    if (pane) pane.classList.add("active");
+    if (btn) btn.classList.add("active");
+    if (paneId === "myBagPane") renderMyVIPBag();
+  };
+
+  window.copyMyUserId = function() {
+    if (!currentUser) return;
+    const idTxt = currentUser.phone || currentUser.uid;
+    if (navigator.clipboard) navigator.clipboard.writeText(idTxt);
+    showToast("User ID Copied: " + idTxt);
+  };
+
+  window.shareMyProfile = function() {
+    if (!currentUser) return;
+    const txt = `ਮੇਰੀ ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ ਪ੍ਰੋਫਾਈਲ ਦੇਖੋ: ${currentUser.name} (${currentUser.handle || '@' + currentUser.name}) - ${window.location.href}`;
+    shareWhatsApp(encodeURIComponent(txt));
+  };
+
+  window.openFollowListModal = function(type) {
+    if (!currentUser) return;
+    const map = (type === "followers" ? currentUser.followers : currentUser.following) || {};
+    const keys = Object.keys(map);
+    document.getElementById("followListTitle").innerText = (type === "followers" ? "Followers (" : "Following (") + keys.length + ")";
+    const body = document.getElementById("followListBody");
+    if (!keys.length) {
+      body.innerHTML = `<p style="text-align:center;color:#6b7280;padding:20px;font-size:13px;">ਅਜੇ ਕੋਈ ਨਹੀਂ ਹੈ</p>`;
+    } else {
+      body.innerHTML = keys.map(uid => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid #f3f4f6;">
+          <strong style="font-size:14px;">${escHTML(map[uid])}</strong>
+          ${type === "following" ? `<button class="follow-pill following" onclick="toggleFollowUser('${uid}', '${escHTML(map[uid])}');closeModal('followListModal');">Unfollow</button>` : ""}
+        </div>`).join("");
+    }
+    openModal("followListModal");
+  };
+
+  // 4. Override Edit Profile Open & Save with Handle + Gender
+  const origOpenEdit = window.openEditProfileModal;
+  window.openEditProfileModal = function() {
+    if (origOpenEdit) origOpenEdit();
+    if (currentUser) {
+      const hInp = document.getElementById("editHandleInput");
+      const gSel = document.getElementById("editGenderSelect");
+      if (hInp) hInp.value = currentUser.handle || ("@" + currentUser.name.toLowerCase().replace(/\s+/g, "_"));
+      if (gSel) gSel.value = currentUser.gender || "Male";
+    }
+  };
+
+  window.saveEditedProfile = async function() {
+    const newName = document.getElementById("editNameInput").value.trim();
+    if (!newName) return showToast("ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਨਾਮ ਲਿਖੋ");
+    let rawHandle = (document.getElementById("editHandleInput")?.value || "").trim();
+    if (rawHandle && !rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
+    const updates = {
+      name: newName,
+      handle: rawHandle || ("@" + newName.toLowerCase().replace(/\s+/g, "_")),
+      gender: document.getElementById("editGenderSelect")?.value || "Male",
+      bio: document.getElementById("editBioInput").value.trim(),
+      city: document.getElementById("editCityInput").value.trim(),
+      photoUrl: uploadedPhotoDataUrl || ""
+    };
+    await dbRef("users/" + currentUser.uid).update(updates);
+    currentUser = { ...currentUser, ...updates };
+    safeStorage.set("mehfil_user", JSON.stringify(currentUser));
+    if (activeRoomId && myCurrentSeatIdx >= 0) {
+      await dbRef(`rooms/${activeRoomId}/seats/${myCurrentSeatIdx}`).update({ name: currentUser.name, photoUrl: currentUser.photoUrl || "" });
+    }
+    updateUserUI();
+    closeModal("editProfileModal");
+    showToast("ਪ੍ਰੋਫਾਈਲ ਸੇਵ ਹੋ ਗਈ ✓");
+  };
+
+  // 5. Upgrade updateUserUI with Cover, XP Progress Bar, Handle & ID
+  const baseUpdateUI = window.updateUserUI;
+  window.updateUserUI = function() {
+    if (baseUpdateUI) baseUpdateUI();
+    if (!currentUser) return;
+    const cov = document.getElementById("profCoverBox");
+    if (cov && currentUser.coverUrl) cov.style.backgroundImage = `url('${currentUser.coverUrl}')`;
+
+    const hEl = document.getElementById("profHandleText");
+    const idEl = document.getElementById("profIdChip");
+    if (hEl) hEl.innerText = currentUser.handle || ("@" + currentUser.name.toLowerCase().replace(/\s+/g, "_"));
+    if (idEl) idEl.innerText = "ID: " + (currentUser.phone || currentUser.uid.slice(-6)) + " 📋";
+
+    const gTag = currentUser.gender ? (currentUser.gender + " • ") : "";
+    const pTag = document.getElementById("profilePhoneTag");
+    if (pTag) pTag.innerText = gTag + pTag.innerText;
+
+    const lv = currentUser.level || 1;
+    const xp = currentUser.xp || 0;
+    const pct = Math.min(100, Math.round(((xp % 250) / 250) * 100));
+    const lvLbl = document.getElementById("xpLvLabel");
+    const cLbl = document.getElementById("xpCoinsLabel");
+    const bar = document.getElementById("xpFillBar");
+    if (lvLbl) lvLbl.innerText = `VIP Lv.${lv} (${xp % 250}/250 XP)`;
+    if (cLbl) cLbl.innerText = `🪙 ${currentUser.coins || 0} Coins`;
+    if (bar) bar.style.width = Math.max(8, pct) + "%";
+  };
+
+  // 6. Save Purchased Items into User's Permanent VIP Bag
+  const origBuy = window.buyStoreItem;
+  window.buyStoreItem = async function(cat, id, name, cost, lv) {
+    await origBuy(cat, id, name, cost, lv);
+    if (!currentUser) return;
+    const bag = { ...(currentUser.ownedBag || {}) };
+    bag[id] = { cat, id, name };
+    currentUser.ownedBag = bag;
+    safeStorage.set("mehfil_user", JSON.stringify(currentUser));
+    await dbRef("users/" + currentUser.uid + "/ownedBag/" + id).set({ cat, id, name });
+  };
+
+  window.renderMyVIPBag = function() {
+    const grid = document.getElementById("myBagGrid");
+    if (!grid || !currentUser) return;
+    const bag = currentUser.ownedBag || {};
+    const items = Object.values(bag);
+    if (!items.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#9ca3af;padding:18px;font-size:12.5px;">VIP Store ਵਿੱਚੋਂ ਕੋਈ ਵੀ Frame, Entry, Nameplate ਜਾਂ Bubble ਖਰੀਦੋ — ਉਹ ਇੱਥੇ ਸੇਵ ਰਹੇਗਾ!</div>`;
+      return;
+    }
+    grid.innerHTML = items.map(it => {
+      const isEquipped = (it.cat === "entry" && currentUser.activeEntry === it.id) ||
+                         (it.cat === "frames" && currentUser.activeFrame === it.id) ||
+                         (it.cat === "nameplates" && currentUser.activeNameplate === it.id) ||
+                         (it.cat === "bubbles" && currentUser.activeBubble === it.id);
+      return `<div class="store-card">
+        <div style="font-size:10px;color:#fbbf24;font-weight:800;text-transform:uppercase;">${escHTML(it.cat)}</div>
+        <div style="margin:6px 0;font-weight:800;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHTML(it.name)}</div>
+        <button class="buy-btn ${isEquipped ? 'equipped' : ''}" onclick="equipFromBag('${it.cat}', '${it.id}')">${isEquipped ? 'Wearing ✓' : 'Wear Now'}</button>
+      </div>`;
+    }).join("");
+  };
+
+  window.equipFromBag = async function(cat, id) {
+    if (!currentUser) return;
+    const upd = {};
+    if (cat === "entry") upd.activeEntry = id;
+    if (cat === "frames") upd.activeFrame = id;
+    if (cat === "nameplates") upd.activeNameplate = id;
+    if (cat === "bubbles") upd.activeBubble = id;
+    currentUser = { ...currentUser, ...upd };
+    safeStorage.set("mehfil_user", JSON.stringify(currentUser));
+    updateUserUI();
+    renderMyVIPBag();
+    await dbRef("users/" + currentUser.uid).update(upd);
+    showToast("Equipped ✓");
+  };
+
+  // 7. Upgrade VIP Store Cards with Live Visual Animations (No Plain Text Boxes)
+  const origRenderStore = window.renderStore;
+  window.renderStore = function(cat, tabBtn) {
+    origRenderStore(cat, tabBtn);
+    const cards = document.querySelectorAll("#storeGrid .store-card");
+    const list = STORE_CATALOG[cat] || [];
+    cards.forEach((card, idx) => {
+      const it = list[idx];
+      if (!it) return;
+      const firstBox = card.firstElementChild;
+      if (!firstBox) return;
+      if (cat === "gifts") {
+        const colors = ["#ff2a55", "#f59e0b", "#38bdf8", "#a855f7", "#10b981"];
+        const col = colors[idx % colors.length];
+        firstBox.outerHTML = `<div class="sc-store-anim" style="background:radial-gradient(circle, ${col}44 0%, transparent 75%);border:1.5px solid ${col}88;">
+          <div style="width:32px;height:32px;border-radius:50%;border:2.5px dashed ${col};animation:spinAura 5s linear infinite;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;">3D</div>
+        </div>`;
+      } else if (cat === "entry") {
+        firstBox.outerHTML = `<div class="sc-store-anim" style="background:linear-gradient(135deg,#78350f,#b45309);border:1.5px solid #fbbf24;">
+          <div style="font-size:10px;font-weight:900;color:#fef08a;letter-spacing:0.5px;">VIP RIDE</div>
+        </div>`;
+      }
+    });
+  };
+
+  // 8. Upgrade Feed & My Posts with Photo Support + Live Comments
+  window.publishPost = async function() {
+    const text = document.getElementById("postTextInput").value.trim();
+    const category = document.getElementById("postCategory").value;
+    const photoUrl = window._pendingPostPhoto || "";
+    if (!text && !photoUrl) return showToast("ਕੁਝ ਲਿਖੋ ਜਾਂ ਫੋਟੋ ਚੁਣੋ");
+    await dbRef("posts").push({
+      authorUid: currentUser.uid,
+      author: currentUser.name,
+      photoUrl: currentUser.photoUrl || "",
+      postImage: photoUrl,
+      level: currentUser.level || 1,
+      activeNameplate: currentUser.activeNameplate || "",
+      activeFrame: currentUser.activeFrame || "",
+      text, category, likes: 0, ts: Date.now()
+    });
+    document.getElementById("postTextInput").value = "";
+    window._pendingPostPhoto = "";
+    const st = document.getElementById("postPhotoStatus");
+    if (st) st.innerText = "";
+    closeModal("postModal");
+    showToast("ਪੋਸਟ ਪਬਲਿਸ਼ ਹੋ ਗਈ ✓");
+  };
+
+  window.addPostComment = async function(postId) {
+    if (!currentUser) return openModal("loginModal");
+    const inp = document.getElementById("cmtInp_" + postId);
+    const txt = (inp?.value || "").trim();
+    if (!txt) return;
+    inp.value = "";
+    await dbRef("posts/" + postId + "/comments").push({
+      user: currentUser.name, text: txt, ts: Date.now()
+    });
+  };
+
+  window.deleteMyPost = async function(postId) {
+    await dbRef("posts/" + postId).remove();
+    showToast("ਪੋਸਟ ਡਿਲੀਟ ਹੋ ਗਈ");
+  };
+
+  window.listenFeed = function() {
+    dbRef("posts").on(snap => {
+      const box = document.getElementById("feedContainer");
+      const myOwnBox = document.getElementById("myOwnPostsList");
+      if (!box) return;
+      box.innerHTML = "";
+      if (myOwnBox) myOwnBox.innerHTML = "";
+
+      const items = [];
+      let myPostsCount = 0;
+      snap.forEach(c => {
+        const val = { id: c.key, ...c.val() };
+        if (currentUser && val.authorUid === currentUser.uid) myPostsCount++;
+        items.unshift(val);
+      });
+      const sc = document.getElementById("statPostsCount");
+      if (sc) sc.innerText = myPostsCount;
+
+      const myFollowing = (currentUser && currentUser.following) || {};
+      items.forEach(p => {
+        const isMe = currentUser && p.authorUid === currentUser.uid;
+        const isFol = p.authorUid && myFollowing[p.authorUid];
+        const folBtn = (!isMe && p.authorUid)
+          ? `<button class="follow-pill ${isFol ? 'following' : ''}" onclick="toggleFollowUser('${p.authorUid}', '${escHTML(p.author)}')">${isFol ? 'Following ✓' : '+ Follow'}</button>`
+          : (isMe ? `<button onclick="deleteMyPost('${p.id}')" style="margin-left:auto;background:none;border:none;color:#ef4444;font-size:11.5px;font-weight:700;cursor:pointer;">Delete</button>` : "");
+
+        const cmts = p.comments ? Object.values(p.comments) : [];
+        const cmtHTML = cmts.slice(-4).map(cm => `<div style="font-size:12px;padding:3px 0;color:#374151;"><strong>${escHTML(cm.user)}:</strong> ${escHTML(cm.text)}</div>`).join("");
+
+        const cardHTML = `
+          <div class="post-user">
+            <div class="avatar-wrap" style="width:44px;height:44px;">
+              <div class="avatar-core">${renderAvatarContent({ name: p.author, photoUrl: p.photoUrl })}</div>
+              ${getFrameOverlayHTML(p.activeFrame)}
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:14px;">${getUserDecorHTML(p)} ${escHTML(p.author)}</div>
+              <div style="font-size:11px;color:#6b7280;">${escHTML(p.category)}</div>
+            </div>
+            ${folBtn}
+          </div>
+          ${p.text ? `<div class="post-text">${escHTML(p.text)}</div>` : ""}
+          ${p.postImage ? `<img src="${escHTML(p.postImage)}" class="sc-post-img" alt="post">` : ""}
+          <div class="post-actions">
+            <button class="action-btn" onclick="likePost('${p.id}', ${p.likes || 0})">❤️ ${p.likes || 0}</button>
+            <button class="action-btn" onclick="document.getElementById('cmtBox_${p.id}').classList.toggle('open')">💬 ${cmts.length}</button>
+            <button class="action-btn" onclick="shareWhatsApp('${encodeURIComponent(p.text || 'ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ ਪੋਸਟ')}')">📲 Share</button>
+          </div>
+          <div class="sc-comment-box" id="cmtBox_${p.id}">
+            ${cmtHTML}
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <input type="text" id="cmtInp_${p.id}" class="room-input" style="padding:6px 10px;font-size:12px;" placeholder="ਕਮੈਂਟ ਲਿਖੋ..." onkeypress="if(event.key==='Enter') addPostComment('${p.id}')">
+              <button onclick="addPostComment('${p.id}')" style="background:#111827;color:#fff;border:none;border-radius:14px;padding:0 12px;font-size:11px;font-weight:700;cursor:pointer;">Post</button>
+            </div>
+          </div>`;
+
+        if (isMe && myOwnBox) {
+          const myDiv = document.createElement("div");
+          myDiv.className = "post-card";
+          myDiv.innerHTML = cardHTML;
+          myOwnBox.appendChild(myDiv);
+        }
+
+        const showInFeed = (currentSubTab === "Following") ? (p.authorUid && myFollowing[p.authorUid]) : (currentSubTab === "Trending" || p.category === currentSubTab);
+        if (showInFeed) {
+          const div = document.createElement("div");
+          div.className = "post-card";
+          div.innerHTML = cardHTML;
+          box.appendChild(div);
+        }
+      });
+
+      if (myOwnBox && !myOwnBox.innerHTML) {
+        myOwnBox.innerHTML = `<div class="post-card" style="text-align:center;color:#6b7280;font-size:13px;">ਤੁਸੀਂ ਅਜੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ ਪਾਈ — ਹੇਠਾਂ <strong>+</strong> ਦਬਾ ਕੇ ਆਪਣੀ ਪਹਿਲੀ ਪੋਸਟ ਪਾਓ!</div>`;
+      }
+      if (!box.innerHTML) {
+        box.innerHTML = `<div class="post-card" style="text-align:center;color:#6b7280;font-size:13px;">ਇਸ ਟੈਬ ਵਿੱਚ ਅਜੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ ਹੈ!</div>`;
+      }
+    });
+  };
+
+  updateUserUI();
+  renderStore("gifts");
+  listenFeed();
+})();
+</script>
