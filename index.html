@@ -1413,3 +1413,176 @@ if (document.readyState === "loading") {
 </script>
 </body>
 </html>
+<style>
+  /* Full-Screen ShareChat Style Profile Upgrade */
+  #profileScreen { padding: 0 0 80px 0 !important; background: #f3f4f6; }
+  .sc-prof-cover { height: 115px; background: linear-gradient(135deg, #1e1b4b, #6d28d9, #db2777); position: relative; }
+  .sc-prof-card { background: #fff; margin: -48px 12px 12px; border-radius: 20px; padding: 14px 16px 18px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.08); position: relative; }
+  .sc-prof-stats-row { display: flex; justify-content: space-around; border-top: 1px solid #f3f4f6; border-bottom: 1px solid #f3f4f6; padding: 12px 0; margin: 14px 0; }
+  .sc-stat-box strong { display: block; font-size: 17px; color: #111827; font-weight: 900; }
+  .sc-stat-box span { font-size: 11.5px; color: #6b7280; font-weight: 600; }
+  .follow-pill { background: #ff2a55; color: #fff; border: none; border-radius: 16px; padding: 4px 12px; font-size: 11px; font-weight: 800; cursor: pointer; margin-left: auto; }
+  .follow-pill.following { background: #e5e7eb; color: #374151; }
+</style>
+
+<script>
+(function upgradeShareChatProfileAndFollow() {
+  // 1. Rebuild Profile Screen into Full-Size ShareChat Layout
+  const profScreen = document.getElementById("profileScreen");
+  if (profScreen) {
+    const oldCard = profScreen.querySelector(".post-card");
+    if (oldCard) {
+      const cover = document.createElement("div");
+      cover.className = "sc-prof-cover";
+      profScreen.insertBefore(cover, oldCard);
+      oldCard.className = "sc-prof-card";
+      const wrap = document.getElementById("profileAvatarWrap");
+      if (wrap) { wrap.style.width = "96px"; wrap.style.height = "96px"; wrap.style.border = "4px solid #fff"; wrap.style.borderRadius = "50%"; }
+
+      const statsBar = document.createElement("div");
+      statsBar.className = "sc-prof-stats-row";
+      statsBar.innerHTML = `
+        <div class="sc-stat-box"><strong id="statPostsCount">0</strong><span>Posts</span></div>
+        <div class="sc-stat-box"><strong id="statFollowersCount">0</strong><span>Followers</span></div>
+        <div class="sc-stat-box"><strong id="statFollowingCount">0</strong><span>Following</span></div>
+      `;
+      const pStats = document.getElementById("profileStats");
+      if (pStats) pStats.parentNode.insertBefore(statsBar, pStats.nextSibling);
+    }
+  }
+
+  // 2. Real Follow / Unfollow System in Firebase
+  window.toggleFollowUser = async function(targetUid, targetName) {
+    if (!currentUser) return openModal("loginModal");
+    if (!targetUid || targetUid === currentUser.uid) return;
+    const following = { ...(currentUser.following || {}) };
+    const isNowFollowing = !following[targetUid];
+    if (isNowFollowing) following[targetUid] = targetName || "User";
+    else delete following[targetUid];
+
+    currentUser.following = following;
+    safeStorage.set("mehfil_user", JSON.stringify(currentUser));
+    await dbRef("users/" + currentUser.uid + "/following").set(following);
+
+    // Update target user's followers count
+    const fRef = dbRef("users/" + targetUid + "/followers/" + currentUser.uid);
+    if (isNowFollowing) await fRef.set(currentUser.name);
+    else await fRef.remove();
+
+    showToast(isNowFollowing ? ("Following " + (targetName || "")) : "Unfollowed");
+    updateProfileCounters();
+    if (typeof listenFeed === "function") listenFeed();
+  };
+
+  function updateProfileCounters() {
+    if (!currentUser) return;
+    const fIng = currentUser.following ? Object.keys(currentUser.following).length : 0;
+    const fErs = currentUser.followers ? Object.keys(currentUser.followers).length : 0;
+    const el1 = document.getElementById("statFollowingCount");
+    const el2 = document.getElementById("statFollowersCount");
+    if (el1) el1.innerText = fIng;
+    if (el2) el2.innerText = fErs;
+  }
+
+  const origUpdateUI = window.updateUserUI;
+  window.updateUserUI = function() {
+    if (origUpdateUI) origUpdateUI();
+    updateProfileCounters();
+  };
+
+  // 3. Upgrade Feed Cards with Follow Button & Real "Following" Tab Filter
+  window.listenFeed = function() {
+    dbRef("posts").on(snap => {
+      const box = document.getElementById("feedContainer");
+      if (!box) return;
+      box.innerHTML = "";
+      const items = [];
+      let myPostCount = 0;
+      snap.forEach(c => {
+        const val = { id: c.key, ...c.val() };
+        if (currentUser && val.authorUid === currentUser.uid) myPostCount++;
+        items.unshift(val);
+      });
+      const pCountEl = document.getElementById("statPostsCount");
+      if (pCountEl) pCountEl.innerText = myPostCount;
+
+      const myFollowing = (currentUser && currentUser.following) || {};
+      const filtered = items.filter(p => {
+        if (currentSubTab === "Following") return p.authorUid && myFollowing[p.authorUid];
+        return currentSubTab === "Trending" || p.category === currentSubTab;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="post-card" style="text-align:center;color:#6b7280;font-size:13px;">ਇਸ ਟੈਬ ਵਿੱਚ ਅਜੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ ਹੈ — ਹੇਠਾਂ <strong>+</strong> ਦਬਾ ਕੇ ਪਹਿਲੀ ਪੋਸਟ ਪਾਓ!</div>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        const isMe = currentUser && p.authorUid === currentUser.uid;
+        const isFol = p.authorUid && myFollowing[p.authorUid];
+        const folBtn = (!isMe && p.authorUid)
+          ? `<button class="follow-pill ${isFol ? 'following' : ''}" onclick="toggleFollowUser('${p.authorUid}', '${escHTML(p.author)}')">${isFol ? 'Following ✓' : '+ Follow'}</button>`
+          : "";
+        const div = document.createElement("div");
+        div.className = "post-card";
+        div.innerHTML = `
+          <div class="post-user">
+            <div class="avatar-wrap" style="width:44px;height:44px;">
+              <div class="avatar-core">${renderAvatarContent({ name: p.author, photoUrl: p.photoUrl })}</div>
+              ${getFrameOverlayHTML(p.activeFrame)}
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:14px;">${getUserDecorHTML(p)} ${escHTML(p.author)}</div>
+              <div style="font-size:11px;color:#6b7280;">${escHTML(p.category)}</div>
+            </div>
+            ${folBtn}
+          </div>
+          <div class="post-text">${escHTML(p.text)}</div>
+          <div class="post-actions">
+            <button class="action-btn" onclick="likePost('${p.id}', ${p.likes || 0})">❤️ ${p.likes || 0}</button>
+            <button class="action-btn" onclick="shareWhatsApp('${encodeURIComponent(p.text)}')">📲 WhatsApp</button>
+          </div>`;
+        box.appendChild(div);
+      });
+    });
+  };
+
+  // Save authorUid when publishing new post
+  window.publishPost = async function() {
+    const text = document.getElementById("postTextInput").value.trim();
+    const category = document.getElementById("postCategory").value;
+    if (!text) return;
+    await dbRef("posts").push({
+      authorUid: currentUser.uid,
+      author: currentUser.name,
+      photoUrl: currentUser.photoUrl || "",
+      level: currentUser.level || 1,
+      activeNameplate: currentUser.activeNameplate || "",
+      activeFrame: currentUser.activeFrame || "",
+      text, category, likes: 0, ts: Date.now()
+    });
+    document.getElementById("postTextInput").value = "";
+    closeModal("postModal");
+    showToast("ਪੋਸਟ ਪਬਲਿਸ਼ ਹੋ ਗਈ ✓");
+  };
+
+  // 4. Add Follow Button inside Chatroom Seat Menu
+  const seatModal = document.querySelector("#seatMenuModal .login-sheet");
+  if (seatModal && !document.getElementById("seatFollowBtn")) {
+    const fBtn = document.createElement("button");
+    fBtn.id = "seatFollowBtn";
+    fBtn.className = "social-btn";
+    fBtn.style.cssText = "background:#ffe4e6;color:#e11d48;border-color:#fecdd3;";
+    fBtn.innerText = "+ Follow User";
+    fBtn.onclick = async () => {
+      const s = await dbRef(`rooms/${activeRoomId}/seats/${selectedSeatIdx}`).once();
+      if (s.exists()) await toggleFollowUser(s.val().uid, s.val().name);
+      closeModal("seatMenuModal");
+    };
+    seatModal.appendChild(fBtn);
+  }
+
+  updateProfileCounters();
+  if (typeof listenFeed === "function") listenFeed();
+})();
+</script>
