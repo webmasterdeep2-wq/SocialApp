@@ -1520,3 +1520,29 @@ if (document.readyState === "loading") {
 </script>
 </body>
 </html>
+<script>
+(function fixFirebaseDBNow() {
+  function attachDB() {
+    if (window.firebase && typeof firebase.database === "function") {
+      if (!firebase.apps.length) firebase.initializeApp(APP_CONFIG.firebase);
+      auth = firebase.auth();
+      db = firebase.database();
+      if (currentUser && typeof syncUserFromDB === "function") syncUserFromDB();
+      if (typeof listenRoomsLobby === "function") listenRoomsLobby();
+      if (typeof listenFeed === "function") listenFeed();
+      if (typeof listenLeaderboard === "function") listenLeaderboard();
+      if (typeof loadCustomAdminGifts === "function") loadCustomAdminGifts();
+      if (activeRoomId && typeof listenSeats === "function") listenSeats(activeRoomId);
+      if (activeRoomId && typeof listenRoomChat === "function") listenRoomChat(activeRoomId);
+      return true;
+    }
+    return false;
+  }
+  if (!attachDB()) {
+    const s = document.createElement("script");
+    s.src = ["https://", "www.", "gstatic", ".com", "/firebasejs/10.12.2/firebase-database-compat.js"].join("");
+    s.onload = attachDB;
+    document.head.appendChild(s);
+  }
+})();
+</script>
