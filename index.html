@@ -2077,3 +2077,277 @@ if (document.readyState === "loading") {
   listenFeed();
 })();
 </script>
+<style>
+  .sc-exact-prof { background: #fff; min-height: 100%; padding-bottom: 85px; }
+  .sc-exact-topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #fff; border-bottom: 1px solid #f3f4f6; position: sticky; top: 0; z-index: 20; }
+  .sc-exact-cover { height: 140px; width: 100%; background: linear-gradient(135deg, #1e1b4b, #6d28d9, #db2777); background-size: cover; background-position: center; position: relative; }
+  .sc-cover-edit { position: absolute; top: 10px; right: 12px; background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 5px 11px; border-radius: 18px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .sc-exact-header { padding: 0 16px 14px; background: #fff; }
+  .sc-exact-row1 { display: flex; align-items: flex-end; justify-content: space-between; margin-top: -38px; margin-bottom: 10px; gap: 14px; }
+  .sc-exact-stats { flex: 1; display: flex; justify-content: space-around; text-align: center; padding-bottom: 6px; }
+  .sc-exact-stats div { cursor: pointer; }
+  .sc-exact-stats strong { display: block; font-size: 18px; font-weight: 900; color: #111827; }
+  .sc-exact-stats span { font-size: 12px; color: #6b7280; font-weight: 600; }
+  .sc-exact-btns { display: flex; gap: 8px; margin: 12px 0 4px; }
+  .sc-exact-btn { flex: 1; padding: 9px 8px; border-radius: 10px; font-size: 12.5px; font-weight: 800; border: 1.5px solid #e5e7eb; background: #f9fafb; color: #111827; cursor: pointer; text-align: center; }
+  .sc-exact-btn.primary { background: #ff2a55; border-color: #ff2a55; color: #fff; }
+  .sc-exact-btn.dark { background: #111827; border-color: #111827; color: #fff; }
+  .sc-3col-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: #f3f4f6; padding: 2px 0; }
+  .sc-grid-tile { aspect-ratio: 1/1; background: #fff; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 8px; text-align: center; font-size: 11.5px; font-weight: 700; color: #1f2937; cursor: pointer; }
+  .sc-grid-tile img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+  .sc-grid-likes { position: absolute; bottom: 4px; left: 6px; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px; z-index: 2; }
+  #fullPublicProfileScreen { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: #fff; z-index: 220; display: none; overflow-y: auto; }
+  #fullPublicProfileScreen.open { display: block; }
+</style>
+
+<div id="fullPublicProfileScreen"></div>
+<div id="notifModal" class="modal-overlay" onclick="if(event.target===this) closeModal('notifModal')">
+  <div class="login-sheet">
+    <div class="login-top"><button class="close-x" onclick="closeModal('notifModal')">✕</button><strong>🔔 Notifications</strong></div>
+    <div id="notifListBody" style="max-height:320px;overflow-y:auto;"></div>
+  </div>
+</div>
+<div id="walletModal" class="modal-overlay" onclick="if(event.target===this) closeModal('walletModal')">
+  <div class="login-sheet" style="text-align:center;">
+    <div class="login-top"><button class="close-x" onclick="closeModal('walletModal')">✕</button><strong>🪙 My Coin Wallet</strong></div>
+    <div style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:1.5px solid #f59e0b;border-radius:18px;padding:18px;margin-bottom:14px;">
+      <div style="font-size:12px;color:#92400e;font-weight:700;">Available Balance</div>
+      <div id="walletBalText" style="font-size:28px;font-weight:900;color:#78350f;margin:4px 0;">🪙 0</div>
+      <div id="walletLvText" style="font-size:12px;color:#b45309;font-weight:800;">VIP Level 1</div>
+    </div>
+    <button class="proceed-btn" id="dailyClaimBtn" onclick="claimDailyFreeCoins()" style="background:linear-gradient(90deg,#059669,#10b981);margin-bottom:10px;">🎁 Claim Daily +500 Free Coins</button>
+    <p style="font-size:11.5px;color:#6b7280;">ਸੀਟ 'ਤੇ ਬੈਠ ਕੇ ਗਿਫਟ ਪ੍ਰਾਪਤ ਕਰਨ 'ਤੇ ਤੁਹਾਨੂੰ 70% Coins ਮਿਲਦੇ ਹਨ!</p>
+  </div>
+</div>
+
+<script>
+(function safeAdditiveLaunchPatch() {
+  const ADMIN_PHONE = "9877897387";
+
+  // 1. Admin Privacy (Only Admin sees Admin tab)
+  function hideAdminFromPublic() {
+    const admTab = Array.from(document.querySelectorAll(".sc-ptab")).find(el => el.innerText.includes("Admin"));
+    if (admTab) admTab.style.display = (currentUser && currentUser.phone === ADMIN_PHONE) ? "block" : "none";
+  }
+  const oldUpd = window.updateUserUI;
+  window.updateUserUI = function() {
+    if (oldUpd) oldUpd();
+    hideAdminFromPublic();
+  };
+  hideAdminFromPublic();
+
+  // 2. Coin Wallet (+500 Daily Free Bonus)
+  window.openCoinWallet = function() {
+    if (!currentUser) return openModal("loginModal");
+    document.getElementById("walletBalText").innerText = "🪙 " + (currentUser.coins || 0);
+    document.getElementById("walletLvText").innerText = "VIP Level " + (currentUser.level || 1) + " • XP " + (currentUser.xp || 0);
+    const today = new Date().toISOString().slice(0, 10);
+    const btn = document.getElementById("dailyClaimBtn");
+    if (currentUser.lastDailyClaim === today) {
+      btn.innerText = "✓ Today's Bonus Claimed";
+      btn.style.background = "#6b7280";
+    } else {
+      btn.innerText = "🎁 Claim Daily +500 Free Coins";
+      btn.style.background = "linear-gradient(90deg,#059669,#10b981)";
+    }
+    openModal("walletModal");
+  };
+
+  window.claimDailyFreeCoins = async function() {
+    if (!currentUser) return;
+    const today = new Date().toISOString().slice(0, 10);
+    if (currentUser.lastDailyClaim === today) return showToast("ਅੱਜ ਦਾ ਬੋਨਸ ਪਹਿਲਾਂ ਹੀ ਮਿਲ ਚੁੱਕਿਆ ਹੈ!");
+    const nextCoins = (currentUser.coins || 0) + 500;
+    currentUser.coins = nextCoins;
+    currentUser.lastDailyClaim = today;
+    safeStorage.set("mehfil_user", JSON.stringify(currentUser));
+    updateUserUI();
+    await dbRef("users/" + currentUser.uid).update({ coins: nextCoins, lastDailyClaim: today });
+    openCoinWallet();
+    showToast("🎉 +500 Daily Coins Added!");
+  };
+
+  if (document.getElementById("headerCoins")) document.getElementById("headerCoins").onclick = () => currentUser ? openCoinWallet() : openModal("loginModal");
+  if (document.getElementById("liveCoins")) document.getElementById("liveCoins").onclick = () => currentUser ? openCoinWallet() : openModal("loginModal");
+
+  // 3. Notifications Bell
+  window.pushNotification = async function(targetUid, text) {
+    if (!targetUid || (currentUser && targetUid === currentUser.uid)) return;
+    await dbRef("notifications/" + targetUid).push({ text, from: currentUser ? currentUser.name : "User", ts: Date.now() });
+  };
+  const bell = document.querySelector(".top-header .icon-btn");
+  if (bell) {
+    bell.onclick = async () => {
+      if (!currentUser) return openModal("loginModal");
+      openModal("notifModal");
+      const snap = await dbRef("notifications/" + currentUser.uid).once();
+      const body = document.getElementById("notifListBody");
+      if (!snap.exists()) { body.innerHTML = `<p style="text-align:center;color:#6b7280;padding:20px;font-size:13px;">ਕੋਈ ਨਵਾਂ ਨੋਟੀਫਿਕੇਸ਼ਨ ਨਹੀਂ ਹੈ</p>`; return; }
+      body.innerHTML = Object.values(snap.val()).reverse().slice(0, 20).map(n => `<div style="padding:10px 4px;border-bottom:1px solid #f3f4f6;font-size:13px;">🔔 ${escHTML(n.text)}</div>`).join("");
+    };
+  }
+
+  // 4. Full-Screen ShareChat Profile for Any Other User + Seat Menu Button
+  window.openPublicProfile = async function(uid, fallbackName) {
+    if (!uid) return;
+    if (currentUser && uid === currentUser.uid) return switchTab("profile");
+    const scr = document.getElementById("fullPublicProfileScreen");
+    scr.classList.add("open");
+    scr.innerHTML = `<div style="padding:40px;text-align:center;font-weight:700;">Loading Profile...</div>`;
+
+    const [uSnap, pSnap] = await Promise.all([dbRef("users/" + uid).once(), dbRef("posts").once()]);
+    const u = uSnap.exists() ? uSnap.val() : { uid, name: fallbackName || "User", level: 1 };
+    const userPosts = [];
+    if (pSnap.exists()) {
+      pSnap.forEach(c => { const v = { id: c.key, ...c.val() }; if (v.authorUid === uid) userPosts.unshift(v); });
+    }
+    const fErs = u.followers ? Object.keys(u.followers).length : 0;
+    const fIng = u.following ? Object.keys(u.following).length : 0;
+    const isFol = currentUser && currentUser.following && currentUser.following[uid];
+    const h = u.handle || ("@" + (u.name || "user").toLowerCase().replace(/\s+/g, "_"));
+
+    scr.innerHTML = `
+      <div class="sc-exact-prof">
+        <div class="sc-exact-topbar">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button onclick="document.getElementById('fullPublicProfileScreen').classList.remove('open')" style="background:#f3f4f6;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;font-weight:900;cursor:pointer;">←</button>
+            <strong style="font-size:16px;font-weight:900;">${escHTML(h)}</strong>
+          </div>
+          <button onclick="shareWhatsApp(encodeURIComponent('${escHTML(u.name)} ਦੀ ਪ੍ਰੋਫਾਈਲ ਦੇਖੋ: ' + window.location.href))" style="background:none;border:none;font-size:18px;cursor:pointer;">📲</button>
+        </div>
+        <div class="sc-exact-cover" style="${u.coverUrl ? `background-image:url('${escHTML(u.coverUrl)}')` : ''}"></div>
+        <div class="sc-exact-header">
+          <div class="sc-exact-row1">
+            <div class="avatar-wrap" style="width:86px;height:86px;border:3.5px solid #fff;border-radius:50%;box-shadow:0 3px 10px rgba(0,0,0,0.15);">
+              <div class="avatar-core" style="font-size:32px;">${renderAvatarContent(u)}</div>
+              ${getFrameOverlayHTML(u.activeFrame)}
+            </div>
+            <div class="sc-exact-stats">
+              <div><strong>${userPosts.length}</strong><span>Posts</span></div>
+              <div><strong>${fErs}</strong><span>Followers</span></div>
+              <div><strong>${fIng}</strong><span>Following</span></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <h2 style="font-size:19px;font-weight:900;color:#111827;">${escHTML(u.name)}</h2>
+            <span>${getUserDecorHTML(u)}</span>
+          </div>
+          <p style="font-size:13px;color:#374151;margin-top:4px;">${escHTML(u.bio || "ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ ਮੈਂਬਰ")}</p>
+          <p style="font-size:12px;color:#6b7280;margin-top:2px;">${u.city ? ("📍 " + escHTML(u.city) + " • ") : ""}VIP Lv.${u.level || 1}</p>
+          <div class="sc-exact-btns">
+            <button class="sc-exact-btn ${isFol ? '' : 'primary'}" id="fullPubFolBtn">${isFol ? 'Following ✓' : '+ Follow'}</button>
+            <button class="sc-exact-btn dark" id="fullPubMsgBtn">💬 Message</button>
+            <button class="sc-exact-btn" style="background:#fef3c7;border-color:#f59e0b;color:#92400e;" id="fullPubGiftBtn">🎁 Gift</button>
+          </div>
+        </div>
+        <div style="padding:8px 14px;font-size:13px;font-weight:800;color:#374151;border-top:1px solid #f3f4f6;">Posts (${userPosts.length})</div>
+        <div class="sc-3col-grid" style="${!userPosts.length ? 'display:block;' : ''}">
+          ${!userPosts.length
+            ? `<div style="padding:28px;text-align:center;color:#6b7280;font-size:13px;background:#fff;">ਇਸ ਯੂਜ਼ਰ ਨੇ ਅਜੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ ਪਾਈ</div>`
+            : userPosts.map(p => `<div class="sc-grid-tile">${p.postImage ? `<img src="${escHTML(p.postImage)}" alt="post">` : `<span>${escHTML((p.text || "").slice(0, 65))}</span>`}<span class="sc-grid-likes">❤️ ${p.likes || 0}</span></div>`).join("")}
+        </div>
+      </div>
+    `;
+    document.getElementById("fullPubFolBtn").onclick = async () => { await toggleFollowUser(uid, u.name); await pushNotification(uid, `${currentUser.name} ਨੇ ਤੁਹਾਨੂੰ Follow ਕੀਤਾ ਹੈ!`); openPublicProfile(uid, u.name); };
+    document.getElementById("fullPubMsgBtn").onclick = () => { scr.classList.remove("open"); openPrivateDM(uid, u.name); };
+    document.getElementById("fullPubGiftBtn").onclick = async () => {
+      const g = STORE_CATALOG.gifts[2] || STORE_CATALOG.gifts[0];
+      await sendGiftItem(g);
+      await dbRef("users/" + uid + "/coins").set(Number(u.coins || 0) + Math.floor(g.cost * 0.7));
+      await pushNotification(uid, `${currentUser.name} ਨੇ ਤੁਹਾਨੂੰ ${g.name} ਭੇਜਿਆ!`);
+    };
+  };
+
+  const seatSheet = document.querySelector("#seatMenuModal .login-sheet");
+  if (seatSheet && !document.getElementById("seatViewProfBtn")) {
+    const vpBtn = document.createElement("button");
+    vpBtn.id = "seatViewProfBtn";
+    vpBtn.className = "social-btn";
+    vpBtn.style.cssText = "background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;";
+    vpBtn.innerText = "👤 View Full Profile";
+    vpBtn.onclick = async () => {
+      const s = await dbRef(`rooms/${activeRoomId}/seats/${selectedSeatIdx}`).once();
+      closeModal("seatMenuModal");
+      if (s.exists()) openPublicProfile(s.val().uid, s.val().name);
+    };
+    seatSheet.appendChild(vpBtn);
+  }
+
+  // 5. Real 1-on-1 Private DM Chat in "Chat" Tab
+  function getDmRoomKey(u1, u2) { return [u1, u2].sort().join("__"); }
+  window.openPrivateDM = function(targetUid, targetName) {
+    if (!currentUser) return openModal("loginModal");
+    switchTab("chat");
+    const chatScr = document.getElementById("chatScreen");
+    const dmKey = getDmRoomKey(currentUser.uid, targetUid);
+    chatScr.innerHTML = `
+      <div style="padding:12px 16px;background:#fff;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:10px;">
+        <button onclick="renderInboxList()" style="background:#f3f4f6;border:none;width:30px;height:30px;border-radius:50%;font-weight:900;cursor:pointer;">←</button>
+        <strong style="font-size:16px;">${escHTML(targetName)}</strong>
+      </div>
+      <div id="dmMessagesBox" style="padding:12px;display:flex;flex-direction:column;gap:8px;min-height:62dvh;"></div>
+      <div style="position:fixed;bottom:64px;width:100%;max-width:480px;background:#fff;padding:8px 10px;border-top:1px solid #e5e7eb;display:flex;gap:8px;">
+        <input type="text" id="dmInput" class="room-input" placeholder="ਪ੍ਰਾਈਵੇਟ ਮੈਸੇਜ ਲਿਖੋ..." onkeypress="if(event.key==='Enter') sendPrivateDM('${targetUid}', '${escHTML(targetName)}')">
+        <button onclick="sendPrivateDM('${targetUid}', '${escHTML(targetName)}')" style="background:#ff2a55;color:#fff;border:none;padding:0 16px;border-radius:20px;font-weight:800;cursor:pointer;">Send</button>
+      </div>
+    `;
+    dbRef("direct_chats/" + dmKey).on(snap => {
+      const box = document.getElementById("dmMessagesBox");
+      if (!box) return;
+      box.innerHTML = "";
+      snap.forEach(c => {
+        const m = c.val();
+        const mine = m.from === currentUser.uid;
+        const d = document.createElement("div");
+        d.style.cssText = `max-width:78%;padding:9px 13px;border-radius:16px;font-size:13.5px;${mine ? "align-self:flex-end;background:#111827;color:#fff;" : "align-self:flex-start;background:#fff;color:#111827;border:1px solid #e5e7eb;"}`;
+        d.innerText = m.text;
+        box.appendChild(d);
+      });
+    });
+  };
+
+  window.sendPrivateDM = async function(targetUid, targetName) {
+    const inp = document.getElementById("dmInput");
+    const txt = (inp?.value || "").trim();
+    if (!txt || !currentUser) return;
+    inp.value = "";
+    await dbRef("direct_chats/" + getDmRoomKey(currentUser.uid, targetUid)).push({ from: currentUser.uid, name: currentUser.name, text: txt, ts: Date.now() });
+    await pushNotification(targetUid, `${currentUser.name} ਨੇ ਤੁਹਾਨੂੰ ਨਵਾਂ ਪ੍ਰਾਈਵੇਟ ਮੈਸੇਜ ਭੇਜਿਆ ਹੈ`);
+  };
+
+  window.renderInboxList = function() {
+    const chatScr = document.getElementById("chatScreen");
+    if (!chatScr) return;
+    const contacts = { ...(currentUser?.following || {}), ...(currentUser?.followers || {}) };
+    const uids = Object.keys(contacts);
+    chatScr.innerHTML = `
+      <div style="padding:16px;background:#fff;font-weight:800;font-size:18px;border-bottom:1px solid #e5e7eb;">💬 Private Messages</div>
+      ${!uids.length
+        ? `<div class="post-card" style="text-align:center;color:#6b7280;font-size:13px;">ਕਿਸੇ ਵੀ ਯੂਜ਼ਰ ਨੂੰ Follow ਕਰੋ ਜਾਂ ਉਸਦੀ ਪ੍ਰੋਫਾਈਲ 'ਤੇ ਜਾ ਕੇ ਸਿੱਧਾ Private Message ਭੇਜੋ!</div>`
+        : uids.map(uid => `
+          <div class="post-card" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="openPrivateDM('${uid}', '${escHTML(contacts[uid])}')">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar-wrap" style="width:42px;height:42px;"><div class="avatar-core">${escHTML(contacts[uid][0].toUpperCase())}</div></div>
+              <div><strong style="font-size:14.5px;">${escHTML(contacts[uid])}</strong><div style="font-size:11.5px;color:#059669;">Tap to open private chat</div></div>
+            </div>
+            <span style="color:#ff2a55;font-weight:800;font-size:12px;">Chat &gt;</span>
+          </div>`).join("")}
+    `;
+  };
+
+  document.querySelectorAll(".bottom-nav .nav-item").forEach(btn => {
+    if (btn.innerText.includes("Chat")) btn.onclick = function() { switchTab("chat", this); renderInboxList(); };
+  });
+
+  document.addEventListener("click", function(e) {
+    const userRow = e.target.closest(".post-user");
+    if (userRow && !e.target.closest("button")) {
+      const followBtn = userRow.querySelector(".follow-pill");
+      if (followBtn) {
+        const m = followBtn.getAttribute("onclick").match(/toggleFollowUser\('([^']+)',\s*'([^']*)'\)/);
+        if (m) openPublicProfile(m[1], m[2]);
+      }
+    }
+  });
+})();
+</script>
