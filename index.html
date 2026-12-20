@@ -773,3 +773,108 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 </script>
 </body>
 </html>
+<script>
+(function repairAndUpgradeVisuals() {
+  window.openWhatsAppShare = function(txt) {
+    const base = ["https://", "api.", "whatsapp", ".com", "/send?text="].join("");
+    window.open(base + encodeURIComponent(txt || "ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ"), "_blank");
+  };
+
+  window.listenFeed = function() {
+    dbRef("posts").on(snap => {
+      const box = document.getElementById("feedContainer");
+      const myGrid = document.getElementById("myOwnPostsGrid");
+      if (!box) return;
+      box.innerHTML = "";
+      if (myGrid) myGrid.innerHTML = "";
+      const items = [], myPosts = [];
+      snap.forEach(c => {
+        const v = { id: c.key, ...c.val() };
+        items.unshift(v);
+        if (currentUser && v.authorUid === currentUser.uid) myPosts.unshift(v);
+      });
+      if (document.getElementById("statPostsCount")) document.getElementById("statPostsCount").innerText = myPosts.length;
+      if (myGrid) {
+        myGrid.innerHTML = myPosts.map(p => `<div class="sc-tile">${p.postImage ? `<img src="${escHTML(p.postImage)}">` : `<span>${escHTML((p.text||"").slice(0,60))}</span>`}</div>`).join("");
+      }
+      const myFol = currentUser?.following || {};
+      items.filter(p => currentSubTab === "Following" ? myFol[p.authorUid] : (currentSubTab === "Trending" || p.category === currentSubTab)).forEach(p => {
+        const isMe = currentUser && p.authorUid === currentUser.uid;
+        const isFol = myFol[p.authorUid];
+        const div = document.createElement("div");
+        div.className = "post-card";
+        div.innerHTML = `
+          <div class="post-user" onclick="openPublicProfile('${p.authorUid}','${escHTML(p.author)}')">
+            <div class="avatar-wrap" style="width:42px;height:42px;">
+              <div class="avatar-core">${renderAvatarContent({name:p.author,photoUrl:p.photoUrl})}</div>
+              ${getFrameOverlayHTML(p.activeFrame)}
+            </div>
+            <div>
+              <strong>${getUserDecorHTML(p)} ${escHTML(p.author)}</strong>
+              <div style="font-size:11px;color:#6b7280;">${escHTML(p.category)}</div>
+            </div>
+            ${!isMe && p.authorUid ? `<button class="follow-pill ${isFol?'following':''}" onclick="event.stopPropagation();toggleFollowUser('${p.authorUid}','${escHTML(p.author)}')">${isFol?'Following ✓':'+ Follow'}</button>` : ""}
+          </div>
+          ${p.text ? `<div class="post-text">${escHTML(p.text)}</div>` : ""}
+          ${p.postImage ? `<img src="${escHTML(p.postImage)}" class="sc-post-img">` : ""}
+          <div class="post-actions">
+            <button class="action-btn" onclick="dbRef('posts/${p.id}/likes').set(${(p.likes||0)+1})">Like (${p.likes||0})</button>
+            <button class="action-btn" onclick="openWhatsAppShare(${JSON.stringify(p.text || 'ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ')})">WhatsApp</button>
+          </div>`;
+        box.appendChild(div);
+      });
+    });
+  };
+
+  const VIP_ART = [
+    `<svg width="38" height="38" viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><path d="M8 46L14 20L26 32L32 14L38 32L50 20L56 46H8Z" fill="url(#g1)" stroke="#fef08a" stroke-width="2"/><rect x="10" y="48" width="44" height="6" rx="3" fill="#b45309"/></svg>`,
+    `<svg width="38" height="38" viewBox="0 0 64 64"><defs><radialGradient id="g2"><stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#e11d48"/></radialGradient></defs><path d="M32 54C32 54 10 39 10 23C10 15 16 10 23 10C27 10 30 12 32 15C34 12 37 10 41 10C48 10 54 15 54 23C54 39 32 54 32 54Z" fill="url(#g2)" stroke="#ffe4e6" stroke-width="2"/></svg>`,
+    `<svg width="38" height="38" viewBox="0 0 64 64"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><polygon points="32,6 56,24 32,58 8,24" fill="url(#g3)" stroke="#bae6fd" stroke-width="2"/><polyline points="8,24 56,24" stroke="#e0f2fe" stroke-width="1.5" fill="none"/></svg>`,
+    `<svg width="38" height="38" viewBox="0 0 64 64"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f97316"/><stop offset="100%" stop-color="#facc15"/></linearGradient></defs><path d="M12 40L18 26H46L52 40H56V48H8V40H12Z" fill="url(#g4)" stroke="#fef08a" stroke-width="2"/><circle cx="18" cy="48" r="6" fill="#111" stroke="#fbbf24" stroke-width="2"/><circle cx="46" cy="48" r="6" fill="#111" stroke="#fbbf24" stroke-width="2"/></svg>`
+  ];
+
+  window.renderQuickGifts = function() {
+    const strip = document.getElementById("quickGiftStrip");
+    if (!strip) return;
+    strip.innerHTML = STORE_CATALOG.gifts.slice(0, 12).map((g, i) => `
+      <div class="q-gift" onclick='sendGiftItem(${JSON.stringify(g)})'>
+        <div>${VIP_ART[i % VIP_ART.length]}</div>
+        <div style="margin-top:2px;">${escHTML(g.name)}</div>
+        <div style="color:#fbbf24;">${g.cost} Coins</div>
+      </div>`).join("");
+  };
+
+  window.renderStore = function(cat) {
+    const lv = currentUser?.level || 1;
+    const grid = document.getElementById("storeGrid");
+    if (!grid) return;
+    grid.innerHTML = (STORE_CATALOG[cat] || []).map((it, i) => {
+      if (cat === "gifts") {
+        return `<div class="store-card">
+          <div style="padding:4px;">${VIP_ART[i % VIP_ART.length]}</div>
+          <div style="font-weight:800;">${escHTML(it.name)}</div>
+          <button class="buy-btn" onclick='sendGiftItem(${JSON.stringify(it)})'>Send ${it.cost}</button>
+        </div>`;
+      }
+      const lock = lv < it.lv;
+      let visual = VIP_ART[i % VIP_ART.length];
+      if (cat === "frames") {
+        visual = `<div class="avatar-wrap" style="width:44px;height:44px;margin:4px auto;"><div class="avatar-core" style="font-size:13px;background:#1e293b;">VIP</div><div class="sc-aura-ring" style="border:3px solid ${it.c1};box-shadow:0 0 12px ${it.c1};"></div></div>`;
+      } else if (cat === "nameplates") {
+        visual = `<div style="background:${it.bg};color:#fff;font-size:9.5px;font-weight:900;padding:5px 8px;border-radius:10px;margin:8px 0;">${escHTML(it.name)}</div>`;
+      } else if (cat === "bubbles") {
+        visual = `<div style="background:${it.bg};color:${it.color};font-size:10px;font-weight:800;padding:6px 8px;border-radius:10px;margin:8px 0;">VIP Bubble</div>`;
+      }
+      return `<div class="store-card">
+        <div>${visual}</div>
+        <div style="font-weight:700;">${escHTML(it.name)}</div>
+        <button class="buy-btn ${lock?'locked':''}" onclick="buyItem('${cat}','${it.id}',${it.cost},${it.lv})">${lock?'Lv.'+it.lv:'Buy '+it.cost}</button>
+      </div>`;
+    }).join("");
+  };
+
+  renderQuickGifts();
+  renderStore("gifts");
+  listenFeed();
+})();
+</script>
