@@ -1810,6 +1810,19 @@ function toggleDrawer(id) {
 function closeDrawers() { document.querySelectorAll(".bottom-sheet").forEach(d => d.classList.remove("open")); }
 </script>
 </body>
-</html>
+</html><script>
+window.addEventListener("load", function() {
+  if (typeof initMehfilApp === "function") {
+    try { initMehfilApp(); } catch (e) { console.error(e); }
+  }
+  if (typeof renderRoomsLobby === "function" && document.getElementById("roomsGrid") && !document.getElementById("roomsGrid").innerHTML) {
+    try { renderRoomsLobby(); } catch (e) {}
+  }
+  if (typeof listenRoomsLobby === "function" && document.getElementById("roomsGrid") && !document.getElementById("roomsGrid").innerHTML) {
+    try { listenRoomsLobby(); } catch (e) {}
+  }
+});
+</script>
+
 
 
