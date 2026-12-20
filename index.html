@@ -109,10 +109,9 @@
     .mic-circle {
       width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 4px;
       border: 1.5px dashed rgba(255, 215, 0, 0.6); background: rgba(0,0,0,0.45);
-      display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fbbf24;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fbbf24;
     }
-    .mic-circle.occupied { border: 2px solid #ffd700; box-shadow: 0 0 12px rgba(255,215,0,0.5); }
-    .mic-circle img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    .mic-circle.occupied { border: 2px solid #ffd700; box-shadow: 0 0 12px rgba(255,215,0,0.5); background: #291d14; }
     .mic-label { font-size: 11px; color: #e5e7eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .pin-bar {
@@ -177,7 +176,7 @@
       background: linear-gradient(90deg, #78350f, #d97706); border: 1.5px solid #ffd700;
       color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 800; display: none;
     }
-    #svgaStage { position: absolute; inset: 0; pointer-events: none; z-index: 130; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); }
+    #svgaStage { position: absolute; inset: 0; pointer-events: none; z-index: 130; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); }
     #svgaCanvas { width: 100%; height: 100%; }
   </style>
 </head>
@@ -252,7 +251,7 @@
     <div style="padding:12px 14px 4px; display:flex; justify-content:space-between; align-items:center;">
       <h2 style="font-size:20px; font-weight:800;">Live</h2>
       <div style="display:flex; gap:10px; align-items:center;">
-        <span class="coin-chip" id="lobbyCoins">🪙 2000</span>
+        <span class="coin-chip" id="lobbyCoins">🪙 5000</span>
         <span style="font-size:20px; cursor:pointer;" onclick="switchTab('pageProfile', document.getElementById('navProfile'))">🏆</span>
       </div>
     </div>
@@ -312,9 +311,9 @@
   <div id="pageProfile" class="page">
     <div style="padding:14px;">
       <div class="feed-card" style="border-radius:14px; text-align:center;">
-        <img id="meAvatar" src="" style="width:68px; height:68px; border-radius:50%; border:3px solid #f59e0b; background:#1f2937;" />
+        <div style="width:68px; height:68px; border-radius:50%; margin:0 auto; background:#1f2937; color:#ffd700; font-size:34px; display:flex; align-items:center; justify-content:center; border:3px solid #f59e0b;">👑</div>
         <h3 id="meName" style="margin-top:6px;">Guest User</h3>
-        <p id="meStats" style="font-size:12px; color:#6b7280;">Lv.1 • 🪙 2000 Coins</p>
+        <p id="meStats" style="font-size:12px; color:#6b7280;">Lv.15 • 🪙 5000 Coins</p>
         <div style="margin-top:10px; display:flex; gap:8px; justify-content:center;">
           <button onclick="openLogin()" style="background:#2563eb; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Login / Switch</button>
           <button onclick="addFreeCoins()" style="background:#eab308; color:#000; border:none; padding:8px 14px; border-radius:8px; font-weight:700; cursor:pointer;">+5000 🪙</button>
@@ -390,7 +389,7 @@
 
     <!-- BOTTOM INPUT BAR -->
     <div class="room-input-bar">
-      <span id="roomCoinSmall" style="font-size:11px; font-weight:800; color:#b45309;">🪙 2000</span>
+      <span id="roomCoinSmall" style="font-size:11px; font-weight:800; color:#b45309;">🪙 5000</span>
       <input type="text" id="roomMsgInput" placeholder="Type..." onkeypress="if(event.key==='Enter') sendRoomText()" />
       <button class="icon-btn" onclick="sendRoomText()">➤</button>
       <button class="icon-btn" style="background:#fee2e2;" onclick="toggleStoreDrawer()">🎁</button>
@@ -414,7 +413,7 @@
       <div style="padding:12px 14px 6px; display:flex; justify-content:space-between; align-items:center;">
         <span style="font-size:13px; font-weight:700; color:#fbbf24;">🪙 Send gifts to reach next Level</span>
         <div style="display:flex; gap:10px; align-items:center;">
-          <span id="storeCoinCount" style="background:#2d3139; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:800;">🪙 2000</span>
+          <span id="storeCoinCount" style="background:#2d3139; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:800;">🪙 5000</span>
           <span style="font-size:18px; cursor:pointer;" onclick="toggleStoreDrawer()">✕</span>
         </div>
       </div>
@@ -432,36 +431,97 @@
   <div id="svgaStage"><div id="svgaCanvas"></div></div>
 </div>
 
-<!-- SAFE URL BUILDER + UI + FIREBASE COMPAT ENGINE -->
+<!-- FAST SINGAPORE FIREBASE REST ENGINE -->
 <script>
   const H = "https://";
-  const URLS = {
-    fbApp: [H, "gstatic.com", "/firebasejs/10.12.2/firebase-app-compat.js"].join(""),
-    fbAuth: [H, "gstatic.com", "/firebasejs/10.12.2/firebase-auth-compat.js"].join(""),
-    fbDb: [H, "gstatic.com", "/firebasejs/10.12.2/firebase-database-compat.js"].join(""),
-    dbUrl: [H, "royalmehfil-a40b6-default-rtdb", ".firebaseio.com"].join(""),
-    authDom: ["royalmehfil-a40b6", ".firebaseapp.com"].join(""),
-    svgaBase: [H, "cdn.jsdelivr.net", "/gh/svga/SVGA-Samples@master/"].join(""),
-    svgaLib: [H, "cdn.jsdelivr.net", "/npm/svgaplayerweb@2.3.1/build/svga.min.js"].join(""),
-    zegoLib: [H, "unpkg.com", "/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"].join(""),
-    avatarBase: [H, "dicebear.com", "/7.x/avataaars/svg?seed="].join(""),
-    musicUrl: [H, "soundhelix.com", "/examples/mp3/SoundHelix-Song-1.mp3"].join(""),
-    waBase: [H, "whatsapp.com", "/send?text="].join("")
-  };
+  const DB_ROOT = [H, "royalmehfil-a40b6-default-rtdb", ".asia-southeast1.firebasedatabase.app"].join("");
+  const SVGA_BASE = [H, "cdn.jsdelivr.net", "/gh/svga/SVGA-Samples@master/"].join("");
+  const SVGA_LIB = [H, "cdn.jsdelivr.net", "/npm/svgaplayerweb@2.3.1/build/svga.min.js"].join("");
+  const ZEGO_LIB = [H, "unpkg.com", "/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"].join("");
+  const MUSIC_URL = [H, "soundhelix.com", "/examples/mp3/SoundHelix-Song-1.mp3"].join("");
+  const WA_BASE = [H, "whatsapp.com", "/send?text="].join("");
 
-  document.getElementById("meAvatar").src = URLS.avatarBase + "Guest";
-  document.getElementById("roomAudio").src = URLS.musicUrl;
+  document.getElementById("roomAudio").src = MUSIC_URL;
 
   let activeRoomId = "room1";
-  let db = null;
-  let auth = null;
-  window.currentUser = null;
+  let roomTimer = null;
+  let lastPlayedGiftTs = 0;
+
+  window.currentUser = JSON.parse(localStorage.getItem("rm_user") || "null");
+
+  function syncUserUI() {
+    if (!window.currentUser) return;
+    localStorage.setItem("rm_user", JSON.stringify(window.currentUser));
+    document.getElementById("topCoinBtn").innerText = `🪙 ${currentUser.coins}`;
+    document.getElementById("lobbyCoins").innerText = `🪙 ${currentUser.coins}`;
+    document.getElementById("roomCoinSmall").innerText = `🪙 ${currentUser.coins}`;
+    document.getElementById("storeCoinCount").innerText = `🪙 ${currentUser.coins}`;
+    document.getElementById("roomUserLv").innerText = `Lv.${currentUser.level}`;
+    document.getElementById("meName").innerText = currentUser.name;
+    document.getElementById("meStats").innerText = `Lv.${currentUser.level} • 🪙 ${currentUser.coins} Coins`;
+  }
+  syncUserUI();
+
+  async function dbGet(path) {
+    try {
+      const r = await fetch(`${DB_ROOT}/${path}.json`);
+      return await r.json();
+    } catch (e) { return null; }
+  }
+  async function dbSet(path, data) {
+    try {
+      await fetch(`${DB_ROOT}/${path}.json`, { method: "PUT", body: JSON.stringify(data) });
+    } catch (e) {}
+  }
+  async function dbPush(path, data) {
+    try {
+      await fetch(`${DB_ROOT}/${path}.json`, { method: "POST", body: JSON.stringify(data) });
+    } catch (e) {}
+  }
+
+  function needLogin() {
+    if (!window.currentUser) { openLogin(); return true; }
+    return false;
+  }
+
+  async function loginWithPhone() {
+    const phone = document.getElementById("phoneInput").value.replace(/\D/g, "");
+    if (phone.length !== 10) return alert("10-digit mobile number likho!");
+    const uid = "phone_" + phone;
+    window.currentUser = { uid, name: "User_" + phone.slice(-4), coins: 5000, xp: 0, level: 15, emoji: "🦁" };
+    syncUserUI();
+    closeLogin();
+    const existing = await dbGet(`users/${uid}`);
+    if (existing && existing.coins !== undefined) {
+      window.currentUser = existing;
+      syncUserUI();
+    } else {
+      dbSet(`users/${uid}`, window.currentUser);
+    }
+  }
+
+  async function loginWithGoogle() {
+    const emailName = prompt("Apna Google Name ya Gmail likho:", "Royal Sardar");
+    if (!emailName) return;
+    const uid = "g_" + emailName.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
+    window.currentUser = { uid, name: emailName.trim(), coins: 5000, xp: 0, level: 15, emoji: "👑" };
+    syncUserUI();
+    closeLogin();
+    const existing = await dbGet(`users/${uid}`);
+    if (existing && existing.coins !== undefined) {
+      window.currentUser = existing;
+      syncUserUI();
+    } else {
+      dbSet(`users/${uid}`, window.currentUser);
+    }
+  }
 
   function switchTab(pageId, el) {
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
     document.getElementById(pageId).classList.add("active");
     if (el) el.classList.add("active");
+    if (pageId === "pageProfile") loadLeaderboard();
   }
 
   function selectFeedTab(el) {
@@ -476,16 +536,130 @@
     document.getElementById("phoneProceedBtn").style.display = v.length === 10 ? "block" : "none";
   }
 
-  function toggleStickerDrawer() {
-    const d = document.getElementById("stickerDrawer");
-    d.style.display = d.style.display === "flex" ? "none" : "flex";
-    if (d.style.display === "flex") loadStickers("vadhiya");
+  async function loadFeed() {
+    const data = await dbGet("feed");
+    const list = Object.entries(data || {}).reverse();
+    document.getElementById("liveFeedContainer").innerHTML = list.length ? list.map(([id, p]) => `
+      <div class="feed-card">
+        <div style="font-weight:700; font-size:13px; color:#111827;">👑 ${p.author}</div>
+        <div style="font-size:14px; margin:8px 0; color:#1f2937;">${p.text}</div>
+        <div style="display:flex; gap:14px; font-size:12px; color:#4b5563;">
+          <span style="cursor:pointer;" onclick="likeFeedPost('${id}', ${p.likes || 0})">❤️ ${p.likes || 0} Like</span>
+          <a style="text-decoration:none; color:#16a34a; font-weight:700;" href="${WA_BASE}${encodeURIComponent(p.text)}" target="_blank">📲 WhatsApp</a>
+        </div>
+      </div>`).join("") : `<div class="feed-card" style="text-align:center;color:#6b7280;">Pehli shayari ya status post karo! ✨</div>`;
+  }
+  loadFeed();
+
+  async function publishPost() {
+    if (needLogin()) return;
+    const inp = document.getElementById("newPostInp");
+    if (!inp.value.trim()) return;
+    await dbPush("feed", { author: currentUser.name, text: inp.value.trim(), likes: 0 });
+    inp.value = "";
+    loadFeed();
   }
 
-  function toggleStoreDrawer() {
-    const d = document.getElementById("storeDrawer");
-    d.style.display = d.style.display === "flex" ? "none" : "flex";
-    if (d.style.display === "flex") renderStoreTab("entry");
+  async function likeFeedPost(id, likes) {
+    if (needLogin()) return;
+    await dbSet(`feed/${id}/likes`, likes + 1);
+    loadFeed();
+  }
+
+  async function loadLeaderboard() {
+    const users = await dbGet("users");
+    const arr = Object.values(users || {}).sort((a, b) => (b.coins || 0) - (a.coins || 0)).slice(0, 10);
+    document.getElementById("leaderboardList").innerHTML = arr.map((u, i) => `
+      <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #f3f4f6; font-size:13px;">
+        <span><b>#${i + 1}</b> ${u.name} (Lv.${u.level || 15})</span>
+        <span style="color:#b45309; font-weight:700;">🪙 ${u.coins}</span>
+      </div>`).join("");
+  }
+
+  async function addFreeCoins() {
+    if (needLogin()) return;
+    currentUser.coins += 5000;
+    syncUserUI();
+    await dbSet(`users/${currentUser.uid}`, currentUser);
+    alert("🪙 +5,000 Coins Add Ho Gaye!");
+  }
+
+  function renderRoomSeats(seats = {}) {
+    let html = "";
+    for (let i = 1; i <= 8; i++) {
+      const s = seats[i];
+      html += `<div class="mic-slot" onclick="handleSeatClick(${i})">
+        <div class="mic-circle ${s ? 'occupied' : ''}">
+          ${s ? `<span style="font-size:26px;">${s.emoji || '👑'}</span>` : `🎙️+`}
+        </div>
+        <div class="mic-label">${s ? s.name : 'Join'}</div>
+      </div>`;
+    }
+    document.getElementById("roomSeatsGrid").innerHTML = html;
+  }
+
+  async function refreshRoomState() {
+    const room = await dbGet(`rooms/${activeRoomId}`) || {};
+    renderRoomSeats(room.seats || {});
+    const msgs = Object.values(room.chat || {}).slice(-30);
+    const box = document.getElementById("roomChatFeed");
+    box.innerHTML = msgs.map(m => `
+      <div class="chat-msg">
+        <span class="lv-tag">LV ${m.level || 15}</span><strong>${m.name}:</strong>
+        ${m.isSticker
+          ? `<div style="font-size:22px; font-weight:900; color:#b91c1c; margin-top:4px;">${m.text}</div>`
+          : `<div class="${m.vip ? 'vip-msg-bubble' : ''}">${m.text}</div>`}
+      </div>`).join("");
+    box.scrollTop = box.scrollHeight;
+
+    if (room.lastGift && room.lastGift.ts > lastPlayedGiftTs && Date.now() - room.lastGift.ts < 8000) {
+      lastPlayedGiftTs = room.lastGift.ts;
+      playSvgaAnimation(room.lastGift.svga);
+    }
+  }
+
+  function enterChatroom(roomId, title) {
+    activeRoomId = roomId;
+    document.getElementById("activeRoomTitle").innerText = title;
+    document.getElementById("roomScreen").style.display = "flex";
+    renderRoomSeats();
+    refreshRoomState();
+    clearInterval(roomTimer);
+    roomTimer = setInterval(refreshRoomState, 2000);
+
+    if (window.currentUser) {
+      const eb = document.getElementById("entryBanner");
+      eb.innerText = `👑 ${currentUser.name} (Lv.${currentUser.level}) ਨੇ ਰੂਮ ਵਿੱਚ ਐਂਟਰੀ ਮਾਰੀ!`;
+      eb.style.display = "block";
+      setTimeout(() => { eb.style.display = "none"; }, 3500);
+    }
+  }
+
+  function leaveChatroom() {
+    clearInterval(roomTimer);
+    document.getElementById("roomScreen").style.display = "none";
+  }
+
+  async function handleSeatClick(num) {
+    if (needLogin()) return;
+    const currentSeat = await dbGet(`rooms/${activeRoomId}/seats/${num}`);
+    if (currentSeat && currentSeat.uid === currentUser.uid) {
+      await dbSet(`rooms/${activeRoomId}/seats/${num}`, null);
+    } else if (!currentSeat) {
+      await dbSet(`rooms/${activeRoomId}/seats/${num}`, { uid: currentUser.uid, name: currentUser.name, emoji: currentUser.emoji || "👑" });
+    }
+    refreshRoomState();
+  }
+
+  async function sendRoomText() {
+    if (needLogin()) return;
+    const inp = document.getElementById("roomMsgInput");
+    if (!inp.value.trim()) return;
+    await dbPush(`rooms/${activeRoomId}/chat`, {
+      name: currentUser.name, level: currentUser.level, text: inp.value.trim(), vip: currentUser.level >= 10
+    });
+    inp.value = "";
+    refreshRoomState();
   }
 
   const punjabiStickers = {
@@ -496,6 +670,12 @@
     gussa: ["😡 ਗੁੱਸਾ!", "🔥 ਬਸ ਕਰ!", "😤 ਹੱਟ ਪਿੱਛੇ!", "⚡ ਖ਼ਬਰਦਾਰ!", "💢 ਨਾ ਬੋਲ!", "🚫 ਬੰਦ ਕਰ!"]
   };
 
+  function toggleStickerDrawer() {
+    const d = document.getElementById("stickerDrawer");
+    d.style.display = d.style.display === "flex" ? "none" : "flex";
+    if (d.style.display === "flex") loadStickers("vadhiya");
+  }
+
   function loadStickers(cat, el) {
     if (el) {
       document.querySelectorAll(".stk-tabs span").forEach(s => s.classList.remove("active"));
@@ -504,6 +684,15 @@
     document.getElementById("stickerGrid").innerHTML = punjabiStickers[cat].map(txt =>
       `<div class="stk-item" onclick="sendSticker('${txt}')">${txt}</div>`
     ).join("");
+  }
+
+  async function sendSticker(stkText) {
+    if (needLogin()) return;
+    await dbPush(`rooms/${activeRoomId}/chat`, {
+      name: currentUser.name, level: currentUser.level, text: stkText, isSticker: true
+    });
+    document.getElementById("stickerDrawer").style.display = "none";
+    refreshRoomState();
   }
 
   const storeCatalog = {
@@ -532,6 +721,12 @@
     ]
   };
 
+  function toggleStoreDrawer() {
+    const d = document.getElementById("storeDrawer");
+    d.style.display = d.style.display === "flex" ? "none" : "flex";
+    if (d.style.display === "flex") renderStoreTab("entry");
+  }
+
   function renderStoreTab(tab, el) {
     if (el) {
       document.querySelectorAll(".store-tabs span").forEach(s => s.classList.remove("active"));
@@ -551,251 +746,21 @@
     }).join("");
   }
 
-  function renderRoomSeats(seats = {}) {
-    let html = "";
-    for (let i = 1; i <= 8; i++) {
-      const s = seats[i];
-      html += `<div class="mic-slot" onclick="handleSeatClick(${i})">
-        <div class="mic-circle ${s ? 'occupied' : ''}">
-          ${s ? `<img src="${s.photo}" />` : `🎙️+`}
-        </div>
-        <div class="mic-label">${s ? s.name : 'Join'}</div>
-      </div>`;
-    }
-    document.getElementById("roomSeatsGrid").innerHTML = html;
-  }
-  renderRoomSeats();
-
-  function toggleRoomMusic() {
-    const a = document.getElementById("roomAudio");
-    if (a.paused) { a.play(); alert("🎵 Music Started!"); }
-    else { a.pause(); alert("⏸️ Music Paused"); }
-  }
-
-  // LOAD FIREBASE SCRIPTS SAFELY IN SEQUENCE
-  function loadScript(src) {
-    return new Promise((res, rej) => {
-      const s = document.createElement("script");
-      s.src = src; s.onload = res; s.onerror = rej;
-      document.head.appendChild(s);
-    });
-  }
-
-  async function initFirebase() {
-    await loadScript(URLS.fbApp);
-    await loadScript(URLS.fbAuth);
-    await loadScript(URLS.fbDb);
-
-    firebase.initializeApp({
-      apiKey: "AIzaSyAlvY4a4eT5yEFxaFpw-avIuzntvZwxU4c",
-      authDomain: URLS.authDom,
-      databaseURL: URLS.dbUrl,
-      projectId: "royalmehfil-a40b6",
-      storageBucket: "royalmehfil-a40b6.firebasestorage.app",
-      messagingSenderId: "268955996972",
-      appId: "1:268955996972:web:688a58e823f10ae8ed5289"
-    });
-
-    auth = firebase.auth();
-    db = firebase.database();
-
-    auth.onAuthStateChanged(async (user) => {
-      if (user) {
-        const uRef = db.ref("users/" + user.uid);
-        const snap = await uRef.get();
-        if (!snap.exists()) {
-          await uRef.set({
-            uid: user.uid, name: user.displayName || "RoyalUser",
-            photo: user.photoURL || (URLS.avatarBase + user.uid),
-            coins: 5000, xp: 0, level: 15
-          });
-        }
-        bindUser(user.uid);
-      } else if (localStorage.getItem("rm_uid")) {
-        bindUser(localStorage.getItem("rm_uid"));
-      }
-    });
-
-    // Live Feed
-    db.ref("feed").on("value", (snap) => {
-      const list = Object.entries(snap.val() || {}).reverse();
-      document.getElementById("liveFeedContainer").innerHTML = list.map(([id, p]) => `
-        <div class="feed-card">
-          <div style="font-weight:700; font-size:13px; color:#111827;">${p.author}</div>
-          <div style="font-size:14px; margin:8px 0; color:#1f2937;">${p.text}</div>
-          <div style="display:flex; gap:14px; font-size:12px; color:#4b5563;">
-            <span style="cursor:pointer;" onclick="likeFeedPost('${id}', ${p.likes || 0})">❤️ ${p.likes || 0} Like</span>
-            <a style="text-decoration:none; color:#16a34a; font-weight:700;" href="${URLS.waBase}${encodeURIComponent(p.text)}" target="_blank">📲 WhatsApp</a>
-          </div>
-        </div>`).join("");
-    });
-
-    // Leaderboard
-    db.ref("users").on("value", (snap) => {
-      const arr = Object.values(snap.val() || {}).sort((a, b) => (b.coins || 0) - (a.coins || 0)).slice(0, 10);
-      document.getElementById("leaderboardList").innerHTML = arr.map((u, i) => `
-        <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #f3f4f6; font-size:13px;">
-          <span><b>#${i + 1}</b> ${u.name} (Lv.${u.level})</span>
-          <span style="color:#b45309; font-weight:700;">🪙 ${u.coins}</span>
-        </div>`).join("");
-    });
-  }
-  initFirebase();
-
-  function needLogin() {
-    if (!window.currentUser) { openLogin(); return true; }
-    return false;
-  }
-
-  async function loginWithGoogle() {
-    if (!auth) return alert("Loading... 2 second baad try karo");
-    const btn = document.getElementById("googleBtn");
-    btn.innerHTML = "<span>⏳ Connecting Google...</span>";
-    try {
-      await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-      closeLogin();
-    } catch (e) {
-      alert("Google Login Error: " + e.message);
-    } finally {
-      btn.innerHTML = `<span style="font-weight:900; font-size:18px; color:#ea4335;">G</span><span>Continue with Google</span>`;
-    }
-  }
-
-  async function loginWithPhone() {
-    if (!db) return alert("Loading... 2 second baad try karo");
-    const phone = document.getElementById("phoneInput").value.replace(/\D/g, "");
-    if (phone.length !== 10) return alert("10-digit mobile number likho!");
-    const btn = document.getElementById("phoneProceedBtn");
-    btn.innerText = "Logging in...";
-    try {
-      const uid = "phone_" + phone;
-      const uRef = db.ref("users/" + uid);
-      const snap = await uRef.get();
-      if (!snap.exists()) {
-        await uRef.set({
-          uid, name: "User_" + phone.slice(-4),
-          photo: URLS.avatarBase + phone,
-          coins: 5000, xp: 0, level: 15
-        });
-      }
-      localStorage.setItem("rm_uid", uid);
-      bindUser(uid);
-      closeLogin();
-    } catch (e) {
-      alert("Phone Login Error: " + e.message);
-    } finally {
-      btn.innerText = "PROCEED";
-    }
-  }
-
-  function bindUser(uid) {
-    db.ref("users/" + uid).on("value", (s) => {
-      if (!s.exists()) return;
-      window.currentUser = s.val();
-      document.getElementById("topCoinBtn").innerText = `🪙 ${currentUser.coins}`;
-      document.getElementById("lobbyCoins").innerText = `🪙 ${currentUser.coins}`;
-      document.getElementById("roomCoinSmall").innerText = `🪙 ${currentUser.coins}`;
-      document.getElementById("storeCoinCount").innerText = `🪙 ${currentUser.coins}`;
-      document.getElementById("roomUserLv").innerText = `Lv.${currentUser.level}`;
-      document.getElementById("meName").innerText = currentUser.name;
-      document.getElementById("meAvatar").src = currentUser.photo;
-      document.getElementById("meStats").innerText = `Lv.${currentUser.level} • 🪙 ${currentUser.coins} Coins`;
-    });
-  }
-
-  async function publishPost() {
-    if (needLogin()) return;
-    const inp = document.getElementById("newPostInp");
-    if (!inp.value.trim()) return;
-    await db.ref("feed").push({ author: currentUser.name, text: inp.value.trim(), likes: 0 });
-    inp.value = "";
-  }
-
-  async function likeFeedPost(id, likes) {
-    if (needLogin()) return;
-    await db.ref("feed/" + id).update({ likes: likes + 1 });
-  }
-
-  async function addFreeCoins() {
-    if (needLogin()) return;
-    await db.ref("users/" + currentUser.uid).update({ coins: (currentUser.coins || 0) + 5000 });
-    alert("🪙 +5,000 Coins Add Ho Gaye!");
-  }
-
-  function enterChatroom(roomId, title) {
-    activeRoomId = roomId;
-    document.getElementById("activeRoomTitle").innerText = title;
-    document.getElementById("roomScreen").style.display = "flex";
-
-    if (db) {
-      db.ref(`rooms/${roomId}/seats`).on("value", (s) => renderRoomSeats(s.val() || {}));
-
-      db.ref(`rooms/${roomId}/chat`).on("value", (s) => {
-        const msgs = Object.values(s.val() || {}).slice(-30);
-        const box = document.getElementById("roomChatFeed");
-        box.innerHTML = msgs.map(m => `
-          <div class="chat-msg">
-            <span class="lv-tag">LV ${m.level}</span><strong>${m.name}:</strong>
-            ${m.isSticker
-              ? `<div style="font-size:22px; font-weight:900; color:#b91c1c; margin-top:4px;">${m.text}</div>`
-              : `<div class="${m.vip ? 'vip-msg-bubble' : ''}">${m.text}</div>`}
-          </div>`).join("");
-        box.scrollTop = box.scrollHeight;
-      });
-
-      db.ref(`rooms/${roomId}/lastGift`).on("value", (s) => {
-        const g = s.val();
-        if (g && Date.now() - g.ts < 6000 && g.svga) playSvgaAnimation(g.svga);
-      });
-    }
-
-    if (window.currentUser) {
-      const eb = document.getElementById("entryBanner");
-      eb.innerText = `👑 ${currentUser.name} (Lv.${currentUser.level}) ਨੇ ਰੂਮ ਵਿੱਚ ਐਂਟਰੀ ਮਾਰੀ!`;
-      eb.style.display = "block";
-      setTimeout(() => { eb.style.display = "none"; }, 3500);
-    }
-  }
-
-  function leaveChatroom() { document.getElementById("roomScreen").style.display = "none"; }
-
-  async function handleSeatClick(num) {
-    if (needLogin()) return;
-    const sRef = db.ref(`rooms/${activeRoomId}/seats/${num}`);
-    const snap = await sRef.get();
-    if (snap.exists() && snap.val().uid === currentUser.uid) await sRef.set(null);
-    else if (!snap.exists()) await sRef.set({ uid: currentUser.uid, name: currentUser.name, photo: currentUser.photo });
-  }
-
-  async function sendRoomText() {
-    if (needLogin()) return;
-    const inp = document.getElementById("roomMsgInput");
-    if (!inp.value.trim()) return;
-    await db.ref(`rooms/${activeRoomId}/chat`).push({
-      name: currentUser.name, level: currentUser.level, text: inp.value.trim(), vip: currentUser.level >= 10
-    });
-    inp.value = "";
-  }
-
-  async function sendSticker(stkText) {
-    if (needLogin()) return;
-    await db.ref(`rooms/${activeRoomId}/chat`).push({
-      name: currentUser.name, level: currentUser.level, text: stkText, isSticker: true
-    });
-    document.getElementById("stickerDrawer").style.display = "none";
-  }
-
   async function sendGiftItem(name, svgaKey, price) {
     if (needLogin()) return;
     if (currentUser.coins < price) return alert("Coins ghat ne! Profile tab ton +5000 🪙 add karo.");
-    const newXp = (currentUser.xp || 0) + price;
-    const newLv = Math.floor(newXp / 500) + 15;
-    await db.ref("users/" + currentUser.uid).update({ coins: currentUser.coins - price, xp: newXp, level: newLv });
-    await db.ref(`rooms/${activeRoomId}/lastGift`).set({ name, svga: svgaKey, ts: Date.now() });
-    await db.ref(`rooms/${activeRoomId}/chat`).push({
-      name: currentUser.name, level: newLv, vip: true, text: `🎁 Sent ${name} (🪙 ${price})!`
-    });
+    currentUser.coins -= price;
+    currentUser.xp = (currentUser.xp || 0) + price;
+    currentUser.level = Math.floor(currentUser.xp / 500) + 15;
+    syncUserUI();
     document.getElementById("storeDrawer").style.display = "none";
+
+    await dbSet(`users/${currentUser.uid}`, currentUser);
+    await dbSet(`rooms/${activeRoomId}/lastGift`, { name, svga: svgaKey, ts: Date.now() });
+    await dbPush(`rooms/${activeRoomId}/chat`, {
+      name: currentUser.name, level: currentUser.level, vip: true, text: `🎁 Sent ${name} (🪙 ${price})!`
+    });
+    refreshRoomState();
   }
 
   function adminAddCustomGift() {
@@ -807,9 +772,17 @@
     alert("✅ Nava SVGA Gift Entry Effect vich add ho geya!");
   }
 
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+
   async function playSvgaAnimation(svgaKeyOrUrl) {
-    const fullUrl = svgaKeyOrUrl.startsWith("http") ? svgaKeyOrUrl : (URLS.svgaBase + svgaKeyOrUrl + ".svga");
-    if (!window.SVGA) await loadScript(URLS.svgaLib);
+    const fullUrl = svgaKeyOrUrl.startsWith("http") ? svgaKeyOrUrl : (SVGA_BASE + svgaKeyOrUrl + ".svga");
+    if (!window.SVGA) await loadScript(SVGA_LIB);
     const stage = document.getElementById("svgaStage");
     stage.style.display = "flex";
     const player = new SVGA.Player('#svgaCanvas');
@@ -820,11 +793,17 @@
     }, () => { stage.style.display = "none"; });
   }
 
+  function toggleRoomMusic() {
+    const a = document.getElementById("roomAudio");
+    if (a.paused) { a.play(); alert("🎵 Music Started!"); }
+    else { a.pause(); alert("⏸️ Music Paused"); }
+  }
+
   async function joinZegoVoice() {
     if (needLogin()) return;
     const btn = document.getElementById("zegoVoiceBtn");
     btn.innerText = "Connecting...";
-    if (!window.ZegoUIKitPrebuilt) await loadScript(URLS.zegoLib);
+    if (!window.ZegoUIKitPrebuilt) await loadScript(ZEGO_LIB);
     btn.innerText = "🔊 Live";
     const token = ZegoUIKitPrebuilt.generateKitTokenForTest(1938182122, "c7744798fcfda2f93f2b8f1e215f6837", activeRoomId, currentUser.uid, currentUser.name);
     const zp = ZegoUIKitPrebuilt.create(token);
