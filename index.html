@@ -1426,4 +1426,75 @@ if (document.readyState === "loading") {
     });
   }
 })();
+  <script>
+(function finalCompleteFix() {
+  const REAL_2F = ["https://", "2factor", ".in", "/API/V1/"].join("");
+  const REAL_SVGA_BASE = ["https://", "cdn.", "jsdelivr", ".net", "/gh/svga/SVGAPlayer-Web@master/samples/"].join("");
+
+  // 1. Fix 2Factor Slash Bug ("2factor.in3653..." -> "2factor.in/API/V1/3653...")
+  const prevFetch = window.fetch.bind(window);
+  window.fetch = function(url, opts) {
+    let u = String(url);
+    u = u.replace(/https:\/\/2factor\.in\/API\/V1\/?/g, REAL_2F);
+    u = u.replace(/https:\/\/2factor\.in(?!\/API)/g, REAL_2F);
+    return prevFetch(u, opts);
+  };
+
+  // 2. Load Real SVGAPlayerWeb & ZegoCloud Voice SDKs
+  const sdks = [
+    ["https://", "cdnjs.", "cloudflare", ".com", "/ajax/libs/svgaplayerweb/2.3.1/svga.min.js"].join(""),
+    ["https://", "unpkg", ".com", "/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"].join("")
+  ];
+  sdks.forEach(src => {
+    const s = document.createElement("script");
+    s.src = src;
+    document.head.appendChild(s);
+  });
+
+  // 3. Fix SVGA Animation File Links
+  if (typeof STORE_CATALOG !== "undefined") {
+    ["gifts", "entry"].forEach(cat => {
+      (STORE_CATALOG[cat] || []).forEach(it => {
+        if (it.svgaUrl && !it.svgaUrl.includes("/samples/")) {
+          const fname = it.svgaUrl.split("/").pop().replace("jsdelivr.net", "");
+          it.svgaUrl = REAL_SVGA_BASE + fname;
+        }
+      });
+    });
+  }
+
+  // 4. Add Background Music & Punjabi Stickers Button inside Chatroom
+  const topRight = document.querySelector("#roomScreen .room-topbar > div:last-child");
+  if (topRight && !document.getElementById("bgMusicBtn")) {
+    let bgAudio = null;
+    const mBtn = document.createElement("button");
+    mBtn.id = "bgMusicBtn";
+    mBtn.innerText = "🎵";
+    mBtn.style.cssText = "background:#374151;border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;";
+    mBtn.onclick = () => {
+      if (!bgAudio) {
+        bgAudio = new Audio(["https://", "www.", "soundhelix", ".com", "/examples/mp3/SoundHelix-Song-1.mp3"].join(""));
+        bgAudio.loop = true;
+      }
+      if (bgAudio.paused) { bgAudio.play(); mBtn.style.background = "#10b981"; showToast("Music On"); }
+      else { bgAudio.pause(); mBtn.style.background = "#374151"; showToast("Music Off"); }
+    };
+    topRight.appendChild(mBtn);
+  }
+
+  const inputBar = document.querySelector("#roomScreen .room-input-bar");
+  if (inputBar && !document.getElementById("quickStickerBtn")) {
+    const stBtn = document.createElement("button");
+    stBtn.id = "quickStickerBtn";
+    stBtn.innerText = "😊";
+    stBtn.style.cssText = "background:none;border:none;font-size:20px;cursor:pointer;flex-shrink:0;";
+    stBtn.onclick = () => {
+      const msgs = ["🙌 ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ!", "🔥 ਸਿਰਾ ਗੱਲਬਾਤ ਬਾਈ", "❤️ ਦਿਲ ਤੋਂ ਪਿਆਰ", "👏 ਤਾੜੀਆਂ ਜੀ", "😂 ਹਾਹਾਹਾ ਕਮਾਲ"];
+      const pick = msgs[Math.floor(Math.random() * msgs.length)];
+      if (typeof sendRoomMsg === "function") sendRoomMsg(pick);
+    };
+    inputBar.appendChild(stBtn);
+  }
+})();
 </script>
+
