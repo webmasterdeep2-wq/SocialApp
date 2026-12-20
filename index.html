@@ -1402,3 +1402,28 @@ if (document.readyState === "loading") {
 </script>
 </body>
 </html>
+<script>
+(function fixAllUrlsNow() {
+  const REAL_DB = ["https://", "royalmehfil-a40b6-default-rtdb", ".asia-southeast1", ".firebasedatabase", ".app"].join("");
+  const REAL_2F = ["https://", "2factor", ".in", "/API/V1/"].join("");
+  const REAL_SVGA = ["https://", "cdn.", "jsdelivr", ".net", "/gh/svga/SVGAPlayer-Web@master/samples/"].join("");
+
+  const origFetch = window.fetch.bind(window);
+  window.fetch = function(url, opts) {
+    let u = String(url);
+    if (u.startsWith("https://firebasedatabase.app")) u = u.replace("https://firebasedatabase.app", REAL_DB);
+    if (u.startsWith("https://2factor.in")) u = u.replace("https://2factor.in", REAL_2F);
+    return origFetch(u, opts);
+  };
+
+  if (typeof STORE_CATALOG !== "undefined") {
+    ["gifts", "entry"].forEach(cat => {
+      (STORE_CATALOG[cat] || []).forEach(it => {
+        if (it.svgaUrl && it.svgaUrl.startsWith("https://jsdelivr.net")) {
+          it.svgaUrl = it.svgaUrl.replace("https://jsdelivr.net", REAL_SVGA);
+        }
+      });
+    });
+  }
+})();
+</script>
