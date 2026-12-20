@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ - Live Voice Chatrooms</title>
+<title>ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ - Live Voice Chatrooms & VIP Feed</title>
 <style>
   :root {
     --primary: #ff2a55;
@@ -22,6 +22,7 @@
   .top-header { background: #fff; padding: 10px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e5e7eb; z-index: 10; }
   .logo-badge { width: 34px; height: 34px; background: #111; color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex-shrink: 0; }
   .search-pill { flex: 1; background: #f3f4f6; border-radius: 20px; padding: 8px 14px; font-size: 13px; color: #111827; border: none; outline: none; }
+  .icon-btn { background: none; border: none; font-size: 20px; cursor: pointer; }
   .coin-chip { background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; color: #92400e; display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
 
   .sub-tabs { background: #fff; display: flex; overflow-x: auto; border-bottom: 1px solid #e5e7eb; scrollbar-width: none; }
@@ -31,6 +32,11 @@
 
   .screen { display: none; flex: 1; overflow-y: auto; padding-bottom: 75px; }
   .screen.active { display: block; }
+
+  .trending-box { background: #fff; margin: 10px; padding: 12px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .trending-header { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .trend-item { font-size: 13px; padding: 6px 0; border-bottom: 1px solid #f3f4f6; color: #1f2937; }
+  .trend-item:last-child { border-bottom: none; }
 
   .post-card { background: #fff; margin: 10px; padding: 14px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
   .post-user { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -43,7 +49,10 @@
 
   .post-text { font-size: 15px; line-height: 1.5; color: #111827; margin-bottom: 12px; white-space: pre-wrap; }
   .post-actions { display: flex; gap: 16px; border-top: 1px solid #f3f4f6; padding-top: 10px; }
-  .action-btn { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 20px; padding: 7px 14px; font-size: 12.5px; font-weight: 700; color: #374151; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  .action-btn { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 20px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; color: #374151; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+
+  .follow-pill { background: #ff2a55; color: #fff; border: none; border-radius: 16px; padding: 5px 13px; font-size: 11.5px; font-weight: 800; cursor: pointer; margin-left: auto; flex-shrink: 0; }
+  .follow-pill.following { background: #e5e7eb; color: #374151; }
 
   .sc-lv { display: inline-flex; align-items: center; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 9px; color: #fff; margin-right: 4px; vertical-align: middle; }
   .lv-tier-1 { background: linear-gradient(90deg, #64748b, #94a3b8); }
@@ -56,6 +65,15 @@
   .sc-vip-crown { display: inline-flex; align-items: center; font-size: 9.5px; font-weight: 900; padding: 2px 6px; border-radius: 9px; margin-right: 4px; vertical-align: middle; color: #fff; }
   .sc-nameplate { display: inline-flex; align-items: center; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 12px; margin-right: 4px; vertical-align: middle; color: #fff; }
 
+  /* Full-Size ShareChat Profile Layout */
+  #profileScreen { padding: 0 0 80px 0; background: #f3f4f6; }
+  .sc-prof-cover { height: 120px; background: linear-gradient(135deg, #1e1b4b 0%, #6d28d9 55%, #db2777 100%); position: relative; }
+  .sc-prof-card { background: #fff; margin: -52px 12px 12px; border-radius: 22px; padding: 14px 16px 20px; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.08); position: relative; }
+  .sc-prof-stats-row { display: flex; justify-content: space-around; border-top: 1px solid #f3f4f6; border-bottom: 1px solid #f3f4f6; padding: 12px 0; margin: 14px 0; }
+  .sc-stat-box strong { display: block; font-size: 18px; color: #111827; font-weight: 900; }
+  .sc-stat-box span { font-size: 12px; color: #6b7280; font-weight: 600; }
+
+  .vip-banner { margin: 12px; padding: 16px; border-radius: 16px; background: linear-gradient(135deg, #4c1d95, #7c3aed, #db2777); color: #fff; }
   .rooms-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px; }
   .room-card { background: #fff; border-radius: 16px; padding: 14px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.06); cursor: pointer; }
   .room-ring { width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%; padding: 3px; background: linear-gradient(45deg, #f59e0b, #ec4899, #8b5cf6); display: flex; align-items: center; justify-content: center; }
@@ -118,10 +136,12 @@
 
   .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; background: #14151f; color: #fff; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 14px; z-index: 150; display: none; box-shadow: 0 -8px 30px rgba(0,0,0,0.6); }
   .bottom-sheet.open { display: block; }
+  .sticker-drawer { background: #fff; color: #111; border-top: 1px solid #e5e7eb; }
   .store-tabs-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
   .store-tab-pill { background: #262938; color: #d4d4d8; border: none; padding: 6px 10px; border-radius: 14px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
   .store-tab-pill.active { background: var(--gold); color: #000; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; max-height: 295px; overflow-y: auto; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; max-height: 220px; overflow-y: auto; }
   .store-card { background: linear-gradient(180deg, #232636 0%, #191b26 100%); border: 1px solid #35394f; border-radius: 14px; padding: 10px 6px; text-align: center; font-size: 11px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
   .buy-btn { margin-top: 6px; width: 100%; background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #000; border: none; border-radius: 8px; padding: 5px; font-weight: 800; font-size: 10.5px; cursor: pointer; }
   .buy-btn.equipped { background: #10b981; color: #fff; }
@@ -138,7 +158,8 @@
   <div class="top-header">
     <div class="logo-badge">ਪੰ</div>
     <input type="text" class="search-pill" id="searchInput" placeholder='🔍 "ਪੰਜਾਬੀ ਸ਼ਾਇਰੀ / ਚੈਟ ਰੂਮ" ਖੋਜੋ' onkeyup="filterFeed()">
-    <div class="coin-chip" id="headerCoins" onclick="openLoginOrProfile()">Login</div>
+    <button class="icon-btn" onclick="showToast('ਕੋਈ ਨਵਾਂ ਨੋਟੀਫਿਕੇਸ਼ਨ ਨਹੀਂ ਹੈ')">🔔</button>
+    <div class="coin-chip" id="headerCoins" onclick="openLoginOrProfile()">🪙 Login</div>
   </div>
   <div class="sub-tabs" id="homeSubTabs">
     <div class="sub-tab active" onclick="setSubTab('Trending', this)">Trending</div>
@@ -147,6 +168,12 @@
     <div class="sub-tab" onclick="setSubTab('Safar E Shahadat', this)">Safar E Shahadat</div>
   </div>
   <div id="homeScreen" class="screen active">
+    <div class="trending-box">
+      <div class="trending-header"><span>🔥 Trending Today</span><span style="color:#ff2a55;cursor:pointer" onclick="switchTab('live')">Live Rooms &gt;</span></div>
+      <div class="trend-item">🍁 ਕੈਨੇਡਾ ਸਰਕਾਰ ਨੇ ਇਨ੍ਹਾਂ ਪੰਜਾਬੀਆਂ ਨੂੰ ਕੀਤਾ ਡਿਪੋਰਟ</div>
+      <div class="trend-item">📈 ਅੱਜ ਫੇਰ ਸਸਤੇ ਹੋ ਗਏ ਸੋਨਾ-ਚਾਂਦੀ!</div>
+      <div class="trend-item">❤️ ਸਰਦੀਆਂ ਲਈ ਸਪੈਸ਼ਲ ਸੂਟਾਂ ਦੇ ਡਿਜ਼ਾਈਨ 👗</div>
+    </div>
     <div id="feedContainer"></div>
   </div>
   <div id="liveScreen" class="screen">
@@ -154,28 +181,38 @@
       <h2 style="font-size:20px;">Live Chatrooms</h2>
       <div style="display:flex; gap:8px; align-items:center;">
         <button onclick="openCreateRoomModal()" style="background:#ff2a55;color:#fff;border:none;padding:6px 12px;border-radius:18px;font-size:12px;font-weight:800;cursor:pointer;">+ Create Room</button>
-        <span class="coin-chip" id="liveCoins">0 Coins</span>
+        <span class="coin-chip" id="liveCoins">🪙 0</span>
       </div>
+    </div>
+    <div class="vip-banner">
+      <div style="font-weight:800; font-size:16px; margin-bottom:4px;">👑 Royal VIP Chatrooms</div>
+      <div style="font-size:12px; opacity:0.9;">ਆਪਣਾ ਨਵਾਂ ਗਰੁੱਪ ਬਣਾਓ ਜਾਂ ਕਿਸੇ ਵੀ ਰੂਮ ਵਿੱਚ 8-ਸੀਟ ਲਾਈਵ ਚੈਟ ਤੇ SVGA ਗਿਫਟਿੰਗ ਦਾ ਆਨੰਦ ਲਓ!</div>
     </div>
     <div class="rooms-grid" id="roomsGrid"></div>
   </div>
   <div id="chatScreen" class="screen">
-    <div style="padding:16px; background:#fff; font-weight:800; font-size:18px; border-bottom:1px solid #e5e7eb;">Inbox Messages</div>
+    <div style="padding:16px; background:#fff; font-weight:800; font-size:18px; border-bottom:1px solid #e5e7eb;">💬 Inbox Messages</div>
     <div class="post-card">
       <div style="font-weight:700; font-size:14px;">RoyalMehfil System</div>
       <div style="font-size:13px; color:#4b5563; margin-top:4px;">Live tab ਵਿੱਚ ਜਾ ਕੇ ਆਪਣਾ ਨਵਾਂ ਰੂਮ ਬਣਾਓ ਜਾਂ ਕਿਸੇ ਵੀ ਸੀਟ 'ਤੇ ਬੈਠ ਕੇ ਲਾਈਵ ਵੌਇਸ ਚੈਟ ਕਰੋ।</div>
     </div>
   </div>
   <div id="profileScreen" class="screen">
-    <div class="post-card" style="text-align:center;">
-      <div class="avatar-wrap" id="profileAvatarWrap" style="width:86px; height:86px; margin:0 auto 12px;">
-        <div class="avatar-core" id="profileAvatarCore" style="font-size:32px;">U</div>
+    <div class="sc-prof-cover"></div>
+    <div class="sc-prof-card">
+      <div class="avatar-wrap" id="profileAvatarWrap" style="width:96px; height:96px; margin:0 auto 10px; border:4px solid #fff; border-radius:50%;">
+        <div class="avatar-core" id="profileAvatarCore" style="font-size:34px;">U</div>
       </div>
       <div id="profileBadgesRow" style="margin-bottom:4px;"></div>
-      <h3 id="profileName">Guest User</h3>
-      <p id="profileBioText" style="font-size:12.5px; color:#4b5563; margin-top:3px;"></p>
-      <p id="profilePhoneTag" style="font-size:11.5px; color:#6b7280; margin-top:2px;"></p>
-      <p id="profileStats" style="font-size:13px; color:#6b7280; margin:6px 0 12px;">Lv.1 • 0 Coins</p>
+      <h3 id="profileName" style="font-size:20px; font-weight:900;">Guest User</h3>
+      <p id="profileBioText" style="font-size:13px; color:#4b5563; margin-top:4px;"></p>
+      <p id="profilePhoneTag" style="font-size:12px; color:#6b7280; margin-top:2px;"></p>
+      <p id="profileStats" style="font-size:13px; color:#d97706; font-weight:800; margin-top:6px;">Lv.1 • 0 Coins</p>
+      <div class="sc-prof-stats-row">
+        <div class="sc-stat-box"><strong id="statPostsCount">0</strong><span>Posts</span></div>
+        <div class="sc-stat-box"><strong id="statFollowersCount">0</strong><span>Followers</span></div>
+        <div class="sc-stat-box"><strong id="statFollowingCount">0</strong><span>Following</span></div>
+      </div>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
         <button class="action-btn" onclick="openEditProfileModal()" style="background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8;">Edit Profile</button>
         <button class="action-btn" onclick="openVIPStoreFromProfile()" style="background:#fef3c7; border-color:#f59e0b; color:#92400e;">VIP Store</button>
@@ -183,15 +220,18 @@
       </div>
     </div>
     <div class="post-card">
-      <h4 style="margin-bottom:10px;">Top Rich Leaderboard</h4>
+      <h4 style="margin-bottom:10px;">🏆 Top Rich Leaderboard</h4>
       <div id="leaderboardList" style="font-size:13px;"></div>
     </div>
     <div class="post-card">
-      <h4 style="margin-bottom:8px;">Admin: Add Custom .SVGA Gift</h4>
+      <h4 style="margin-bottom:8px;">👑 Admin: Add Custom .SVGA Gift &amp; Coins</h4>
       <input type="text" id="adminGiftName" placeholder="Gift Name (e.g. Royal Lion)" class="room-input" style="width:100%; margin-bottom:8px; border-radius:10px;">
       <input type="number" id="adminGiftCost" placeholder="Coins Cost (e.g. 999)" class="room-input" style="width:100%; margin-bottom:8px; border-radius:10px;">
       <input type="text" id="adminGiftUrl" placeholder="Direct .svga URL" class="room-input" style="width:100%; margin-bottom:8px; border-radius:10px;">
-      <button class="proceed-btn" onclick="saveAdminGift()">Save SVGA Gift</button>
+      <div style="display:flex; gap:8px;">
+        <button class="proceed-btn" style="flex:2;" onclick="saveAdminGift()">Save SVGA Gift</button>
+        <button class="proceed-btn" style="flex:1; background:#059669;" onclick="addAdminBonusCoins()">+5000 🪙</button>
+      </div>
     </div>
   </div>
   <div class="bottom-nav">
@@ -224,16 +264,25 @@
     <div class="seats-grid" id="seatsGrid"></div>
   </div>
   <div class="room-chat-area">
-    <div class="pin-bar"><span id="pinnedGiftBanner">Pin My Gift With 200 Coins</span><span id="roomUserLv">Lv.1</span></div>
+    <div class="pin-bar"><span id="pinnedGiftBanner">✨ Pin My Gift With 🪙 200</span><span id="roomUserLv">Lv.1</span></div>
     <div class="chat-messages" id="roomChatBox"></div>
     <div class="quick-gifts" id="quickGiftStrip"></div>
     <div class="room-input-bar">
       <button id="myMicBtn" class="sc-bar-mic" style="display:none;" onclick="toggleMyMic()"></button>
       <input type="text" id="roomMsgInput" class="room-input" placeholder="ਕੁਝ ਲਿਖੋ..." onkeypress="if(event.key==='Enter') sendRoomMsg()">
       <button onclick="sendRoomMsg()" style="background:#ff2a55;color:#fff;border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;flex-shrink:0;">➤</button>
-      <button onclick="toggleDrawer('storeDrawer')" style="background:#111827;color:#fbbf24;border:none;padding:0 10px;height:34px;border-radius:17px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;">VIP Store</button>
+      <button onclick="toggleDrawer('storeDrawer')" style="background:#111827;color:#fbbf24;border:none;padding:0 10px;height:34px;border-radius:17px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;">🎁 Store</button>
+      <button onclick="toggleDrawer('stickerDrawer')" style="background:none;border:none;font-size:21px;cursor:pointer;flex-shrink:0;">😊</button>
     </div>
   </div>
+</div>
+
+<div id="stickerDrawer" class="bottom-sheet sticker-drawer">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <div style="display:flex; gap:10px; font-size:13px; font-weight:700;" id="stickerTabs"></div>
+    <button onclick="closeDrawers()" style="border:none;background:#f3f4f6;width:28px;height:28px;border-radius:50%;">✕</button>
+  </div>
+  <div class="grid-4" id="stickerGrid"></div>
 </div>
 
 <div id="roomManageModal" class="modal-overlay" onclick="if(event.target===this) closeModal('roomManageModal')">
@@ -279,6 +328,7 @@
     <button class="social-btn" id="seatMuteBtn" onclick="seatAction('mute')">Mute / Unmute Mic</button>
     <button class="social-btn" id="seatKickBtn" style="color:#ef4444;" onclick="seatAction('kick')">Kick Out from Seat</button>
     <button class="social-btn" style="background:#fef3c7;" onclick="seatAction('gift')">Send SVGA Gift (499 Coins)</button>
+    <button class="social-btn" id="seatFollowBtn" style="background:#ffe4e6;color:#e11d48;border-color:#fecdd3;" onclick="seatAction('follow')">+ Follow User</button>
   </div>
 </div>
 
@@ -301,11 +351,12 @@
       <h2 style="text-align:center; font-size:20px; margin-bottom:4px;">Welcome!</h2>
       <p style="text-align:center; font-size:13px; color:#6b7280;">Login for an amazing experience</p>
       <form onsubmit="event.preventDefault(); handleProceedNumber();" autocomplete="on">
-        <div class="phone-row"><div class="country-code">+91</div><input type="tel" id="phoneInput" name="username" autocomplete="username" class="phone-input" maxlength="10" placeholder="Enter 10-digit mobile number"></div>
+        <div class="phone-row"><div class="country-code">🇮🇳 +91</div><input type="tel" id="phoneInput" name="username" autocomplete="username" class="phone-input" maxlength="10" placeholder="Enter 10-digit mobile number"></div>
         <button type="submit" class="proceed-btn" id="sendOtpBtn">PROCEED</button>
       </form>
       <div class="divider">Or</div>
       <button class="social-btn" onclick="openTelegramStep()" style="color:#0088cc; border-color:#bae6fd;">Continue with Telegram Username</button>
+      <button class="social-btn" onclick="document.getElementById('phoneInput').focus()">📞 Continue with Truecaller</button>
     </div>
     <div id="savedLoginStep" style="display:none; text-align:center;">
       <div style="display:flex; justify-content:flex-start; margin-bottom:8px;"><button onclick="resetLoginSteps()" style="background:#f3f4f6;border:none;padding:6px 12px;border-radius:16px;font-size:12px;font-weight:700;cursor:pointer;">← Change Number</button></div>
@@ -317,7 +368,7 @@
         <div class="pass-box"><input type="password" id="savedPassInput" name="password" autocomplete="current-password" placeholder="Password"><button type="button" class="eye-btn" onclick="togglePassVisibility('savedPassInput', this)">Show</button></div>
         <button type="submit" class="proceed-btn">LOGIN NOW</button>
       </form>
-      <button onclick="triggerCallOTP(pendingPhone, true)" style="background:none;border:none;color:#ff2a55;font-weight:700;font-size:12.5px;margin-top:12px;cursor:pointer;">Forgot Password? Reset via Call OTP</button>
+      <button onclick="triggerCallOTP(pendingPhone, true)" style="background:none;border:none;color:#ff2a55;font-weight:700;font-size:12.5px;margin-top:12px;cursor:pointer;">Forgot Password? Reset via OTP</button>
     </div>
     <div id="otpStep" style="display:none; text-align:center;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -327,7 +378,7 @@
       <p id="otpSentMsg" style="font-size:12.5px; color:#374151; font-weight:700; margin-bottom:8px;"></p>
       <input type="tel" id="otpInput" maxlength="6" placeholder="• • • • • •" oninput="if(this.value.replace(/\D/g,'').length===6) verifyRealOTP()" style="width:100%; text-align:center; letter-spacing:10px; font-size:24px; font-weight:800; padding:12px; border:2px solid #111827; border-radius:12px; margin-bottom:12px;">
       <button class="proceed-btn" id="verifyOtpBtn" onclick="verifyRealOTP()">VERIFY &amp; CONTINUE</button>
-      <button onclick="triggerCallOTP(pendingPhone, isResetMode)" style="background:none;border:none;color:#ff2a55;font-weight:700;font-size:13px;margin-top:10px;cursor:pointer;display:block;width:100%;">Resend Call OTP</button>
+      <button onclick="triggerCallOTP(pendingPhone, isResetMode)" style="background:none;border:none;color:#ff2a55;font-weight:700;font-size:13px;margin-top:10px;cursor:pointer;display:block;width:100%;">Resend OTP</button>
     </div>
     <div id="telegramStep" style="display:none; text-align:center;">
       <div style="display:flex; justify-content:flex-start; margin-bottom:8px;"><button onclick="resetLoginSteps()" style="background:#f3f4f6;border:none;padding:6px 12px;border-radius:16px;font-size:12px;font-weight:700;cursor:pointer;">← Back</button></div>
@@ -384,6 +435,15 @@ async function hashPass(str) {
 }
 
 const pollTimers = {};
+function stopAllRoomPollers() {
+  Object.keys(pollTimers).forEach(k => {
+    if (k.startsWith("rooms/")) {
+      clearInterval(pollTimers[k]);
+      delete pollTimers[k];
+    }
+  });
+}
+
 function dbRef(path) {
   const clean = path.replace(/^\/+|\/+$/g, "");
   const url = DB_BASE + "/" + clean + ".json";
@@ -431,7 +491,7 @@ function dbRef(path) {
         } catch (e) {}
       };
       run();
-      pollTimers[clean] = setInterval(run, 1800);
+      pollTimers[clean] = setInterval(run, 1500);
     }
   };
 }
@@ -440,14 +500,24 @@ let currentUser = null, activeRoomId = null, activeRoomObj = null, selectedSeatI
 let zegoInstance = null, isVoiceJoined = false, bgAudio = null, currentSubTab = "Trending";
 let pendingPhone = "", pendingMethod = "phone", isResetMode = false, otpSessionId = "", otpCountdown = null;
 let myCurrentSeatIdx = -1, myMicMuted = false, existingAccountCache = null, uploadedPhotoDataUrl = "";
-let roomFormMode = "create";
+let roomFormMode = "create", currentRoomSeatsMap = {}, seatClickBusy = false;
 
 const DEFAULT_ROOMS = [
-  { id: "room_1", name: "Dil Diyan Gallan", online: 110 },
-  { id: "room_2", name: "Punjabi Mehfil Live", online: 167 },
-  { id: "room_3", name: "Sardar Ji Club", online: 84 },
-  { id: "room_4", name: "Royal VIP Lounge", online: 97 }
+  { id: "room_1", name: "❤️ Dil Diyan gallan", online: 110 },
+  { id: "room_2", name: "ੴ ਗੁਰੂ ਰਵਿਦਾਸ ਜੀ", online: 167 },
+  { id: "room_3", name: "preet •", online: 14 },
+  { id: "room_4", name: "Preet ❤️", online: 11 },
+  { id: "room_5", name: "ਸਰਦਾਰ ਜੀ", online: 105 },
+  { id: "room_6", name: "preet brar", online: 97 }
 ];
+
+const STICKERS = {
+  "ਵਧੀਆ": ["👌 ਵਧੀਆ ਜੀ!", "🙌 ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ", "🔥 ਸਿਰਾ ਗੱਲਬਾਤ", "💯 ਪੱਕੀ ਗੱਲ", "👏 ਤਾੜੀਆਂ ਜੀ", "🫡 ਸਲੂਟ ਬਾਈ"],
+  "ਹੱਸੋ": ["😂 ਹਾਹਾਹਾ", "🤣 ਲੋਟ-ਪੋਟ", "😆 ਬੱਲੇ ਓਏ", "😹 ਕਮਾਲ ਹੋ ਗਈ", "😜 ਮਜ਼ਾਕ ਸੀ", "🤭 ਹਾਏ ਓਏ"],
+  "ਪਿਆਰ": ["❤️ ਦਿਲ ਤੋਂ ਪਿਆਰ", "🥰 ਸੋਹਣਾ ਲੱਗਿਆ", "🌹 ਤੁਹਾਡੇ ਲਈ", "💖 ਜਾਨ ਹਾਜ਼ਰ", "😘 ਪਿਆਰੀ ਗੱਲ", "💑 ਰੱਬ ਜੋੜੀ ਬਣਾਏ"],
+  "ਉਦਾਸ": ["😢 ਦਿਲ ਉਦਾਸ", "💔 ਟੁੱਟਿਆ ਦਿਲ", "🥺 ਯਾਦ ਆਉਂਦੀ", "😔 ਚੁੱਪ ਚਾਪ", "😭 ਰੋਣਾ ਆ ਗਿਆ", "🥀 ਇਕੱਲਾਪਣ"],
+  "ਗੁੱਸਾ": ["😡 ਬੱਸ ਹੁਣ!", "🤬 ਗੁੱਸਾ ਆ ਗਿਆ", "😤 ਨਾਰਾਜ਼ਗੀ", "👊 ਖ਼ਬਰਦਾਰ", "🙄 ਹੱਦ ਹੋ ਗਈ", "💢 ਚੁੱਪ ਕਰ"]
+};
 
 const SVGA_CDN = ["https://", "cdn.", "jsdelivr", ".net", "/gh/svga/SVGAPlayer-Web@master/samples/"].join("");
 const REAL_SVGA_FILES = [
@@ -527,7 +597,6 @@ const STORE_CATALOG = (function() {
   }
   return { gifts, entry, frames, nameplates, bubbles };
 })();
-
 function escHTML(str) {
   return String(str || "").replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
@@ -589,6 +658,7 @@ function bootMehfilNow() {
   listenLeaderboard();
   loadCustomAdminGifts();
   renderQuickGifts();
+  renderStickers("ਵਧੀਆ");
   renderStore("gifts");
   drawSeatsUI({});
 
@@ -628,18 +698,18 @@ function syncUserFromDB() {
 
 function updateUserUI() {
   if (!currentUser) {
-    document.getElementById("headerCoins").innerText = "Login";
+    document.getElementById("headerCoins").innerText = "🪙 Login";
     document.getElementById("profileName").innerText = "Guest User";
     document.getElementById("profileBioText").innerText = "";
     document.getElementById("profilePhoneTag").innerText = "";
     document.getElementById("profileBadgesRow").innerHTML = "";
-    document.getElementById("profileAvatarWrap").innerHTML = `<div class="avatar-core" id="profileAvatarCore" style="font-size:32px;">U</div>`;
+    document.getElementById("profileAvatarWrap").innerHTML = `<div class="avatar-core" id="profileAvatarCore" style="font-size:34px;">U</div>`;
     return;
   }
-  document.getElementById("headerCoins").innerText = (currentUser.coins || 0) + " Coins";
-  document.getElementById("liveCoins").innerText = (currentUser.coins || 0) + " Coins";
+  document.getElementById("headerCoins").innerText = "🪙 " + (currentUser.coins || 0);
+  document.getElementById("liveCoins").innerText = "🪙 " + (currentUser.coins || 0);
   document.getElementById("profileAvatarWrap").innerHTML = `
-    <div class="avatar-core" id="profileAvatarCore" style="font-size:32px;">${renderAvatarContent(currentUser)}</div>
+    <div class="avatar-core" id="profileAvatarCore" style="font-size:34px;">${renderAvatarContent(currentUser)}</div>
     ${getFrameOverlayHTML(currentUser.activeFrame)}`;
   document.getElementById("profileBadgesRow").innerHTML = getUserDecorHTML(currentUser);
   const np = currentUser.activeNameplate ? STORE_CATALOG.nameplates.find(x => x.id === currentUser.activeNameplate) : null;
@@ -650,8 +720,34 @@ function updateUserUI() {
   const cityPart = currentUser.city ? (" • " + currentUser.city) : "";
   const idPart = currentUser.phone ? ("+91 " + currentUser.phone) : (currentUser.tgUser || "Verified Member");
   document.getElementById("profilePhoneTag").innerText = idPart + cityPart;
-  document.getElementById("profileStats").innerText = `Lv.${currentUser.level || 1} • ${currentUser.coins || 0} Coins`;
+  document.getElementById("profileStats").innerText = `Lv.${currentUser.level || 1} • 🪙 ${currentUser.coins || 0} Coins`;
   document.getElementById("roomUserLv").innerHTML = getLevelBadgeHTML(currentUser.level || 1);
+
+  const fIng = currentUser.following ? Object.keys(currentUser.following).length : 0;
+  const fErs = currentUser.followers ? Object.keys(currentUser.followers).length : 0;
+  document.getElementById("statFollowingCount").innerText = fIng;
+  document.getElementById("statFollowersCount").innerText = fErs;
+}
+
+async function toggleFollowUser(targetUid, targetName) {
+  if (!currentUser) return openModal("loginModal");
+  if (!targetUid || targetUid === currentUser.uid) return;
+  const following = { ...(currentUser.following || {}) };
+  const isNowFollowing = !following[targetUid];
+  if (isNowFollowing) following[targetUid] = targetName || "User";
+  else delete following[targetUid];
+
+  currentUser.following = following;
+  safeStorage.set("mehfil_user", JSON.stringify(currentUser));
+  updateUserUI();
+  await dbRef("users/" + currentUser.uid + "/following").set(following);
+
+  const fRef = dbRef("users/" + targetUid + "/followers/" + currentUser.uid);
+  if (isNowFollowing) await fRef.set(currentUser.name);
+  else await fRef.remove();
+
+  showToast(isNowFollowing ? ("Following " + (targetName || "")) : "Unfollowed");
+  listenFeed();
 }
 
 function openEditProfileModal() {
@@ -708,9 +804,9 @@ function listenRoomsLobby() {
   const renderList = (roomsArr) => {
     document.getElementById("roomsGrid").innerHTML = roomsArr.map(r => `
       <div class="room-card" onclick='enterRoom(${JSON.stringify(r)})'>
-        <div class="room-ring"><div class="room-inner">${escHTML((r.name || "R")[0].toUpperCase())}</div></div>
+        <div class="room-ring"><div class="room-inner">${escHTML((r.name || "R").replace(/^[^\w\u0A00-\u0A7F]+/, "")[0] || "R")}</div></div>
         <div class="room-name">${escHTML(r.name)}</div>
-        <div class="room-online">${r.online || 12} Online</div>
+        <div class="room-online">👥 ${r.online || 12} Online</div>
       </div>`).join("");
   };
   renderList(DEFAULT_ROOMS);
@@ -816,7 +912,7 @@ async function directLoginSavedAccount() {
   if (!existingAccountCache) return;
   const enteredHash = await hashPass(enteredPass);
   if (enteredHash !== existingAccountCache.passHash) {
-    return showToast("ਗਲਤ ਪਾਸਵਰਡ! ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ Call OTP ਨਾਲ Reset ਕਰੋ।");
+    return showToast("ਗਲਤ ਪਾਸਵਰਡ! ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ OTP ਨਾਲ Reset ਕਰੋ।");
   }
   safeStorage.set("saved_pass_" + pendingPhone, enteredPass);
   currentUser = existingAccountCache;
@@ -841,7 +937,7 @@ function startOtpTimer() {
 async function triggerCallOTP(phone, resetMode) {
   isResetMode = !!resetMode;
   const btn = document.getElementById("sendOtpBtn");
-  btn.innerText = "Calling...";
+  btn.innerText = "Sending OTP...";
   btn.disabled = true;
   try {
     const res = await fetch(API_2F + TWO_FACTOR_KEY + "/SMS/+91" + phone + "/AUTOGEN");
@@ -850,7 +946,7 @@ async function triggerCallOTP(phone, resetMode) {
       otpSessionId = data.Details;
       ["phoneStep", "savedLoginStep"].forEach(id => document.getElementById(id).style.display = "none");
       document.getElementById("otpStep").style.display = "block";
-      document.getElementById("otpSentMsg").innerText = "+91 " + phone + " 'ਤੇ ਵੈਰੀਫਿਕੇਸ਼ਨ ਕਾਲ ਭੇਜੀ ਗਈ ਹੈ";
+      document.getElementById("otpSentMsg").innerText = "+91 " + phone + " 'ਤੇ OTP ਭੇਜਿਆ ਗਿਆ ਹੈ";
       document.getElementById("otpInput").value = "";
       document.getElementById("otpInput").focus();
       startOtpTimer();
@@ -996,12 +1092,14 @@ async function publishPost() {
   const category = document.getElementById("postCategory").value;
   if (!text) return;
   await dbRef("posts").push({
+    authorUid: currentUser.uid,
     author: currentUser.name, photoUrl: currentUser.photoUrl || "",
     level: currentUser.level || 1, activeNameplate: currentUser.activeNameplate || "",
     activeFrame: currentUser.activeFrame || "", text, category, likes: 0, ts: Date.now()
   });
   document.getElementById("postTextInput").value = "";
   closeModal("postModal");
+  showToast("ਪੋਸਟ ਪਬਲਿਸ਼ ਹੋ ਗਈ");
 }
 
 function listenFeed() {
@@ -1009,25 +1107,49 @@ function listenFeed() {
     const box = document.getElementById("feedContainer");
     box.innerHTML = "";
     const items = [];
-    snap.forEach(c => { items.unshift({ id: c.key, ...c.val() }); });
-    items.filter(p => currentSubTab === "Trending" || p.category === currentSubTab).forEach(p => {
+    let myPostsCount = 0;
+    snap.forEach(c => {
+      const val = { id: c.key, ...c.val() };
+      if (currentUser && val.authorUid === currentUser.uid) myPostsCount++;
+      items.unshift(val);
+    });
+    document.getElementById("statPostsCount").innerText = myPostsCount;
+
+    const myFollowing = (currentUser && currentUser.following) || {};
+    const filtered = items.filter(p => {
+      if (currentSubTab === "Following") return p.authorUid && myFollowing[p.authorUid];
+      return currentSubTab === "Trending" || p.category === currentSubTab;
+    });
+
+    if (!filtered.length) {
+      box.innerHTML = `<div class="post-card" style="text-align:center;color:#6b7280;font-size:13px;">ਇਸ ਟੈਬ ਵਿੱਚ ਅਜੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ ਹੈ — ਹੇਠਾਂ <strong>+</strong> ਦਬਾ ਕੇ ਪਹਿਲੀ ਪੋਸਟ ਪਾਓ!</div>`;
+      return;
+    }
+
+    filtered.forEach(p => {
+      const isMe = currentUser && p.authorUid === currentUser.uid;
+      const isFol = p.authorUid && myFollowing[p.authorUid];
+      const folBtn = (!isMe && p.authorUid)
+        ? `<button class="follow-pill ${isFol ? 'following' : ''}" onclick="toggleFollowUser('${p.authorUid}', '${escHTML(p.author)}')">${isFol ? 'Following ✓' : '+ Follow'}</button>`
+        : "";
       const div = document.createElement("div");
       div.className = "post-card";
       div.innerHTML = `
         <div class="post-user">
-          <div class="avatar-wrap" style="width:42px;height:42px;">
+          <div class="avatar-wrap" style="width:44px;height:44px;">
             <div class="avatar-core">${renderAvatarContent({ name: p.author, photoUrl: p.photoUrl })}</div>
             ${getFrameOverlayHTML(p.activeFrame)}
           </div>
-          <div>
+          <div style="min-width:0;flex:1;">
             <div style="font-weight:700;font-size:14px;">${getUserDecorHTML(p)} ${escHTML(p.author)}</div>
             <div style="font-size:11px;color:#6b7280;">${escHTML(p.category)}</div>
           </div>
+          ${folBtn}
         </div>
         <div class="post-text">${escHTML(p.text)}</div>
         <div class="post-actions">
-          <button class="action-btn" onclick="likePost('${p.id}', ${p.likes || 0})">Like (${p.likes || 0})</button>
-          <button class="action-btn" onclick="shareWhatsApp('${encodeURIComponent(p.text)}')">WhatsApp</button>
+          <button class="action-btn" onclick="likePost('${p.id}', ${p.likes || 0})">❤️ ${p.likes || 0}</button>
+          <button class="action-btn" onclick="shareWhatsApp('${encodeURIComponent(p.text)}')">📲 WhatsApp</button>
         </div>`;
       box.appendChild(div);
     });
@@ -1050,26 +1172,33 @@ const SC_MIC_ON_PATH = `<svg width="16" height="16" viewBox="0 0 24 24" fill="cu
 const SC_MIC_OFF_PATH = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg>`;
 
 function drawSeatsUI(seats) {
+  currentRoomSeatsMap = (seats && typeof seats === "object") ? { ...seats } : {};
   const grid = document.getElementById("seatsGrid");
   if (!grid) return;
   grid.innerHTML = "";
   let foundMyIdx = -1;
 
   for (let i = 0; i < 8; i++) {
-    const s = seats ? seats[i] : null;
+    const s = currentRoomSeatsMap[i];
     if (s && currentUser && s.uid === currentUser.uid) {
-      if (foundMyIdx === -1) { foundMyIdx = i; myMicMuted = !!s.muted; }
-      else if (activeRoomId) { dbRef(`rooms/${activeRoomId}/seats/${i}`).remove(); }
+      if (foundMyIdx === -1) {
+        foundMyIdx = i;
+        myMicMuted = !!s.muted;
+      } else {
+        delete currentRoomSeatsMap[i];
+        if (activeRoomId) dbRef(`rooms/${activeRoomId}/seats/${i}`).remove();
+      }
     }
-    const np = (s && s.activeNameplate) ? STORE_CATALOG.nameplates.find(x => x.id === s.activeNameplate) : null;
+    const cleanSeat = currentRoomSeatsMap[i];
+    const np = (cleanSeat && cleanSeat.activeNameplate) ? STORE_CATALOG.nameplates.find(x => x.id === cleanSeat.activeNameplate) : null;
     const div = document.createElement("div");
     div.className = "seat-box";
-    div.onclick = () => onSeatClick(i, s);
+    div.onclick = () => onSeatClick(i, cleanSeat);
     div.innerHTML = `
-      <div class="seat-slot ${s ? 'occupied' : ''}">
-        ${s ? `<div class="avatar-core" style="font-size:20px;">${renderAvatarContent(s)}</div>${getFrameOverlayHTML(s.activeFrame)}<span class="sc-seat-mic ${s.muted ? 'muted' : ''}">${s.muted ? SC_MIC_OFF_PATH : SC_MIC_ON_PATH}</span>` : '<span style="color:rgba(255,255,255,0.5);font-size:18px;">+</span>'}
+      <div class="seat-slot ${cleanSeat ? 'occupied' : ''}">
+        ${cleanSeat ? `<div class="avatar-core" style="font-size:20px;">${renderAvatarContent(cleanSeat)}</div>${getFrameOverlayHTML(cleanSeat.activeFrame)}<span class="sc-seat-mic ${cleanSeat.muted ? 'muted' : ''}">${cleanSeat.muted ? SC_MIC_OFF_PATH : SC_MIC_ON_PATH}</span>` : '<span style="color:rgba(255,255,255,0.5);font-size:18px;">+</span>'}
       </div>
-      <div class="seat-name" style="${np ? 'color:#fde047;' : ''}">${s ? escHTML(s.name) : 'Seat ' + (i + 1)}</div>`;
+      <div class="seat-name" style="${np ? 'color:#fde047;' : ''}">${cleanSeat ? escHTML(cleanSeat.name) : 'Seat ' + (i + 1)}</div>`;
     grid.appendChild(div);
   }
   myCurrentSeatIdx = foundMyIdx;
@@ -1078,12 +1207,16 @@ function drawSeatsUI(seats) {
 
 function enterRoom(roomObj) {
   if (!currentUser) return openModal("loginModal");
+  stopAllRoomPollers();
   activeRoomObj = roomObj;
   activeRoomId = roomObj.id;
   myCurrentSeatIdx = -1;
   myMicMuted = false;
+  currentRoomSeatsMap = {};
+
   document.getElementById("activeRoomTitle").innerText = roomObj.name;
   document.getElementById("roomOnlineCount").innerText = roomObj.online || 45;
+  document.getElementById("roomChatBox").innerHTML = "";
   document.getElementById("roomScreen").classList.add("active");
   drawSeatsUI({});
   listenSeats(roomObj.id);
@@ -1100,14 +1233,21 @@ function enterRoom(roomObj) {
 }
 
 function leaveRoom() {
-  if (activeRoomId && myCurrentSeatIdx >= 0) {
-    dbRef(`rooms/${activeRoomId}/seats/${myCurrentSeatIdx}`).remove();
-  }
-  if (zegoInstance) { try { zegoInstance.destroy(); } catch(e) {} zegoInstance = null; }
-  isVoiceJoined = false;
-  myCurrentSeatIdx = -1;
+  const prevRoom = activeRoomId;
+  const prevSeat = myCurrentSeatIdx;
+  stopAllRoomPollers();
   document.getElementById("roomScreen").classList.remove("active");
   activeRoomId = null;
+  activeRoomObj = null;
+  myCurrentSeatIdx = -1;
+  currentRoomSeatsMap = {};
+
+  if (zegoInstance) { try { zegoInstance.destroy(); } catch(e) {} zegoInstance = null; }
+  isVoiceJoined = false;
+
+  if (prevRoom && prevSeat >= 0) {
+    dbRef(`rooms/${prevRoom}/seats/${prevSeat}`).remove();
+  }
 }
 
 function updateMicControlsUI() {
@@ -1126,6 +1266,7 @@ function updateMicControlsUI() {
 
 function listenSeats(roomId) {
   dbRef("rooms/" + roomId + "/seats").on(snap => {
+    if (activeRoomId !== roomId || seatClickBusy) return;
     drawSeatsUI(snap.val() || {});
   });
 }
@@ -1149,15 +1290,26 @@ function connectZegoAuto() {
 }
 
 async function onSeatClick(idx, seatData) {
+  if (!activeRoomId || seatClickBusy) return;
   if (!seatData) {
-    if (myCurrentSeatIdx >= 0 && myCurrentSeatIdx !== idx) {
-      await dbRef(`rooms/${activeRoomId}/seats/${myCurrentSeatIdx}`).remove();
+    seatClickBusy = true;
+    const updatedSeats = {};
+    for (let i = 0; i < 8; i++) {
+      if (currentRoomSeatsMap[i] && currentRoomSeatsMap[i].uid !== currentUser.uid) {
+        updatedSeats[i] = currentRoomSeatsMap[i];
+      }
     }
-    await dbRef(`rooms/${activeRoomId}/seats/${idx}`).set({
+    updatedSeats[idx] = {
       uid: currentUser.uid, name: currentUser.name,
       photoUrl: currentUser.photoUrl || "", activeFrame: currentUser.activeFrame || "",
       activeNameplate: currentUser.activeNameplate || "", muted: false
-    });
+    };
+    drawSeatsUI(updatedSeats);
+    try {
+      await dbRef(`rooms/${activeRoomId}/seats`).set(updatedSeats);
+    } finally {
+      seatClickBusy = false;
+    }
     connectZegoAuto();
   } else {
     selectedSeatIdx = idx;
@@ -1165,6 +1317,8 @@ async function onSeatClick(idx, seatData) {
     document.getElementById("seatMenuTitle").innerText = seatData.name + " (Seat " + (idx + 1) + ")";
     document.getElementById("seatMuteBtn").innerText = isMe ? (seatData.muted ? "Unmute My Mic" : "Mute My Mic") : "Mute / Unmute User";
     document.getElementById("seatKickBtn").innerText = isMe ? "Leave Seat" : "Kick Out from Seat";
+    const fBtn = document.getElementById("seatFollowBtn");
+    if (fBtn) fBtn.style.display = isMe ? "none" : "flex";
     openModal("seatMenuModal");
   }
 }
@@ -1173,7 +1327,8 @@ async function toggleMyMic() {
   if (myCurrentSeatIdx < 0 || !activeRoomId) return;
   const nextMute = !myMicMuted;
   myMicMuted = nextMute;
-  updateMicControlsUI();
+  if (currentRoomSeatsMap[myCurrentSeatIdx]) currentRoomSeatsMap[myCurrentSeatIdx].muted = nextMute;
+  drawSeatsUI(currentRoomSeatsMap);
   await dbRef(`rooms/${activeRoomId}/seats/${myCurrentSeatIdx}`).update({ muted: nextMute });
   if (zegoInstance && zegoInstance.turnOnMicrophone) {
     try { zegoInstance.turnOnMicrophone(!nextMute); } catch(e) {}
@@ -1182,9 +1337,11 @@ async function toggleMyMic() {
 
 async function leaveCurrentSeat() {
   if (myCurrentSeatIdx >= 0 && activeRoomId) {
-    await dbRef(`rooms/${activeRoomId}/seats/${myCurrentSeatIdx}`).remove();
+    const oldIdx = myCurrentSeatIdx;
+    delete currentRoomSeatsMap[oldIdx];
+    drawSeatsUI(currentRoomSeatsMap);
+    await dbRef(`rooms/${activeRoomId}/seats/${oldIdx}`).remove();
   }
-  myCurrentSeatIdx = -1;
   if (zegoInstance) { try { zegoInstance.destroy(); } catch(e) {} zegoInstance = null; isVoiceJoined = false; }
 }
 
@@ -1194,10 +1351,15 @@ async function seatAction(type) {
     const s = await ref.once();
     if (s.exists()) await ref.update({ muted: !s.val().muted });
   } else if (type === "kick") {
+    delete currentRoomSeatsMap[selectedSeatIdx];
+    drawSeatsUI(currentRoomSeatsMap);
     await ref.remove();
   } else if (type === "gift") {
     const g = STORE_CATALOG.gifts[2] || STORE_CATALOG.gifts[0];
     sendGiftItem(g);
+  } else if (type === "follow") {
+    const s = await ref.once();
+    if (s.exists()) await toggleFollowUser(s.val().uid, s.val().name);
   }
   closeModal("seatMenuModal");
 }
@@ -1215,6 +1377,7 @@ function toggleBgMusic() {
 
 function listenRoomChat(roomId) {
   dbRef("rooms/" + roomId + "/messages").on(snap => {
+    if (activeRoomId !== roomId) return;
     const box = document.getElementById("roomChatBox");
     box.innerHTML = "";
     snap.forEach(c => {
@@ -1241,6 +1404,17 @@ async function sendRoomMsg(customText) {
     activeNameplate: currentUser.activeNameplate || "",
     text, bubble: currentUser.activeBubble || ""
   });
+}
+
+function renderStickers(tab) {
+  const tabsBox = document.getElementById("stickerTabs");
+  if (!tabsBox) return;
+  tabsBox.innerHTML = Object.keys(STICKERS).map(k =>
+    `<span style="cursor:pointer;color:${k===tab?'#ff2a55':'#6b7280'}" onclick="renderStickers('${k}')">${k}</span>`
+  ).join("");
+  document.getElementById("stickerGrid").innerHTML = STICKERS[tab].map(st =>
+    `<div style="background:#f3f4f6;padding:10px;border-radius:10px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;" onclick="sendRoomMsg('${st}');closeDrawers();">${st}</div>`
+  ).join("");
 }
 
 function renderQuickGifts() {
@@ -1394,6 +1568,16 @@ async function saveAdminGift() {
   showToast("ਨਵਾਂ SVGA ਗਿਫਟ ਸ਼ਾਮਲ ਹੋ ਗਿਆ!");
 }
 
+async function addAdminBonusCoins() {
+  if (!currentUser) return openModal("loginModal");
+  const nextCoins = (currentUser.coins || 0) + 5000;
+  currentUser.coins = nextCoins;
+  safeStorage.set("mehfil_user", JSON.stringify(currentUser));
+  updateUserUI();
+  await dbRef("users/" + currentUser.uid + "/coins").set(nextCoins);
+  showToast("+5000 Coins ਜੋੜੇ ਗਏ ✓");
+}
+
 function openModal(id) { document.getElementById(id).classList.add("open"); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 function openLoginOrProfile() { currentUser ? switchTab("profile") : openModal("loginModal"); }
@@ -1413,176 +1597,3 @@ if (document.readyState === "loading") {
 </script>
 </body>
 </html>
-<style>
-  /* Full-Screen ShareChat Style Profile Upgrade */
-  #profileScreen { padding: 0 0 80px 0 !important; background: #f3f4f6; }
-  .sc-prof-cover { height: 115px; background: linear-gradient(135deg, #1e1b4b, #6d28d9, #db2777); position: relative; }
-  .sc-prof-card { background: #fff; margin: -48px 12px 12px; border-radius: 20px; padding: 14px 16px 18px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,0.08); position: relative; }
-  .sc-prof-stats-row { display: flex; justify-content: space-around; border-top: 1px solid #f3f4f6; border-bottom: 1px solid #f3f4f6; padding: 12px 0; margin: 14px 0; }
-  .sc-stat-box strong { display: block; font-size: 17px; color: #111827; font-weight: 900; }
-  .sc-stat-box span { font-size: 11.5px; color: #6b7280; font-weight: 600; }
-  .follow-pill { background: #ff2a55; color: #fff; border: none; border-radius: 16px; padding: 4px 12px; font-size: 11px; font-weight: 800; cursor: pointer; margin-left: auto; }
-  .follow-pill.following { background: #e5e7eb; color: #374151; }
-</style>
-
-<script>
-(function upgradeShareChatProfileAndFollow() {
-  // 1. Rebuild Profile Screen into Full-Size ShareChat Layout
-  const profScreen = document.getElementById("profileScreen");
-  if (profScreen) {
-    const oldCard = profScreen.querySelector(".post-card");
-    if (oldCard) {
-      const cover = document.createElement("div");
-      cover.className = "sc-prof-cover";
-      profScreen.insertBefore(cover, oldCard);
-      oldCard.className = "sc-prof-card";
-      const wrap = document.getElementById("profileAvatarWrap");
-      if (wrap) { wrap.style.width = "96px"; wrap.style.height = "96px"; wrap.style.border = "4px solid #fff"; wrap.style.borderRadius = "50%"; }
-
-      const statsBar = document.createElement("div");
-      statsBar.className = "sc-prof-stats-row";
-      statsBar.innerHTML = `
-        <div class="sc-stat-box"><strong id="statPostsCount">0</strong><span>Posts</span></div>
-        <div class="sc-stat-box"><strong id="statFollowersCount">0</strong><span>Followers</span></div>
-        <div class="sc-stat-box"><strong id="statFollowingCount">0</strong><span>Following</span></div>
-      `;
-      const pStats = document.getElementById("profileStats");
-      if (pStats) pStats.parentNode.insertBefore(statsBar, pStats.nextSibling);
-    }
-  }
-
-  // 2. Real Follow / Unfollow System in Firebase
-  window.toggleFollowUser = async function(targetUid, targetName) {
-    if (!currentUser) return openModal("loginModal");
-    if (!targetUid || targetUid === currentUser.uid) return;
-    const following = { ...(currentUser.following || {}) };
-    const isNowFollowing = !following[targetUid];
-    if (isNowFollowing) following[targetUid] = targetName || "User";
-    else delete following[targetUid];
-
-    currentUser.following = following;
-    safeStorage.set("mehfil_user", JSON.stringify(currentUser));
-    await dbRef("users/" + currentUser.uid + "/following").set(following);
-
-    // Update target user's followers count
-    const fRef = dbRef("users/" + targetUid + "/followers/" + currentUser.uid);
-    if (isNowFollowing) await fRef.set(currentUser.name);
-    else await fRef.remove();
-
-    showToast(isNowFollowing ? ("Following " + (targetName || "")) : "Unfollowed");
-    updateProfileCounters();
-    if (typeof listenFeed === "function") listenFeed();
-  };
-
-  function updateProfileCounters() {
-    if (!currentUser) return;
-    const fIng = currentUser.following ? Object.keys(currentUser.following).length : 0;
-    const fErs = currentUser.followers ? Object.keys(currentUser.followers).length : 0;
-    const el1 = document.getElementById("statFollowingCount");
-    const el2 = document.getElementById("statFollowersCount");
-    if (el1) el1.innerText = fIng;
-    if (el2) el2.innerText = fErs;
-  }
-
-  const origUpdateUI = window.updateUserUI;
-  window.updateUserUI = function() {
-    if (origUpdateUI) origUpdateUI();
-    updateProfileCounters();
-  };
-
-  // 3. Upgrade Feed Cards with Follow Button & Real "Following" Tab Filter
-  window.listenFeed = function() {
-    dbRef("posts").on(snap => {
-      const box = document.getElementById("feedContainer");
-      if (!box) return;
-      box.innerHTML = "";
-      const items = [];
-      let myPostCount = 0;
-      snap.forEach(c => {
-        const val = { id: c.key, ...c.val() };
-        if (currentUser && val.authorUid === currentUser.uid) myPostCount++;
-        items.unshift(val);
-      });
-      const pCountEl = document.getElementById("statPostsCount");
-      if (pCountEl) pCountEl.innerText = myPostCount;
-
-      const myFollowing = (currentUser && currentUser.following) || {};
-      const filtered = items.filter(p => {
-        if (currentSubTab === "Following") return p.authorUid && myFollowing[p.authorUid];
-        return currentSubTab === "Trending" || p.category === currentSubTab;
-      });
-
-      if (!filtered.length) {
-        box.innerHTML = `<div class="post-card" style="text-align:center;color:#6b7280;font-size:13px;">ਇਸ ਟੈਬ ਵਿੱਚ ਅਜੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ ਹੈ — ਹੇਠਾਂ <strong>+</strong> ਦਬਾ ਕੇ ਪਹਿਲੀ ਪੋਸਟ ਪਾਓ!</div>`;
-        return;
-      }
-
-      filtered.forEach(p => {
-        const isMe = currentUser && p.authorUid === currentUser.uid;
-        const isFol = p.authorUid && myFollowing[p.authorUid];
-        const folBtn = (!isMe && p.authorUid)
-          ? `<button class="follow-pill ${isFol ? 'following' : ''}" onclick="toggleFollowUser('${p.authorUid}', '${escHTML(p.author)}')">${isFol ? 'Following ✓' : '+ Follow'}</button>`
-          : "";
-        const div = document.createElement("div");
-        div.className = "post-card";
-        div.innerHTML = `
-          <div class="post-user">
-            <div class="avatar-wrap" style="width:44px;height:44px;">
-              <div class="avatar-core">${renderAvatarContent({ name: p.author, photoUrl: p.photoUrl })}</div>
-              ${getFrameOverlayHTML(p.activeFrame)}
-            </div>
-            <div style="min-width:0;flex:1;">
-              <div style="font-weight:700;font-size:14px;">${getUserDecorHTML(p)} ${escHTML(p.author)}</div>
-              <div style="font-size:11px;color:#6b7280;">${escHTML(p.category)}</div>
-            </div>
-            ${folBtn}
-          </div>
-          <div class="post-text">${escHTML(p.text)}</div>
-          <div class="post-actions">
-            <button class="action-btn" onclick="likePost('${p.id}', ${p.likes || 0})">❤️ ${p.likes || 0}</button>
-            <button class="action-btn" onclick="shareWhatsApp('${encodeURIComponent(p.text)}')">📲 WhatsApp</button>
-          </div>`;
-        box.appendChild(div);
-      });
-    });
-  };
-
-  // Save authorUid when publishing new post
-  window.publishPost = async function() {
-    const text = document.getElementById("postTextInput").value.trim();
-    const category = document.getElementById("postCategory").value;
-    if (!text) return;
-    await dbRef("posts").push({
-      authorUid: currentUser.uid,
-      author: currentUser.name,
-      photoUrl: currentUser.photoUrl || "",
-      level: currentUser.level || 1,
-      activeNameplate: currentUser.activeNameplate || "",
-      activeFrame: currentUser.activeFrame || "",
-      text, category, likes: 0, ts: Date.now()
-    });
-    document.getElementById("postTextInput").value = "";
-    closeModal("postModal");
-    showToast("ਪੋਸਟ ਪਬਲਿਸ਼ ਹੋ ਗਈ ✓");
-  };
-
-  // 4. Add Follow Button inside Chatroom Seat Menu
-  const seatModal = document.querySelector("#seatMenuModal .login-sheet");
-  if (seatModal && !document.getElementById("seatFollowBtn")) {
-    const fBtn = document.createElement("button");
-    fBtn.id = "seatFollowBtn";
-    fBtn.className = "social-btn";
-    fBtn.style.cssText = "background:#ffe4e6;color:#e11d48;border-color:#fecdd3;";
-    fBtn.innerText = "+ Follow User";
-    fBtn.onclick = async () => {
-      const s = await dbRef(`rooms/${activeRoomId}/seats/${selectedSeatIdx}`).once();
-      if (s.exists()) await toggleFollowUser(s.val().uid, s.val().name);
-      closeModal("seatMenuModal");
-    };
-    seatModal.appendChild(fBtn);
-  }
-
-  updateProfileCounters();
-  if (typeof listenFeed === "function") listenFeed();
-})();
-</script>
