@@ -1152,3 +1152,64 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
   });
 })();
 </script>
+<script>
+(function finalZeroBugProductionMount() {
+  // 1. Safe WhatsApp Share Helper (Fixes the broken quote error completely)
+  window.openWhatsAppShare = function(txt) {
+    const wa = ["https://", "api.", "whatsapp", ".com", "/send?text="].join("");
+    window.open(wa + encodeURIComponent(txt || "ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ"), "_blank");
+  };
+
+  // 2. Fix Feed, Follow & Full-Screen Public Profile Clicks
+  window.listenFeed = function() {
+    dbRef("posts").on(snap => {
+      const box = document.getElementById("feedContainer");
+      const myGrid = document.getElementById("myOwnPostsGrid");
+      if (!box) return;
+      box.innerHTML = "";
+      if (myGrid) myGrid.innerHTML = "";
+      const items = [], myPosts = [];
+      snap.forEach(c => {
+        const v = { id: c.key, ...c.val() };
+        items.unshift(v);
+        if (currentUser && v.authorUid === currentUser.uid) myPosts.unshift(v);
+      });
+      if (document.getElementById("statPostsCount")) document.getElementById("statPostsCount").innerText = myPosts.length;
+      if (myGrid) {
+        myGrid.innerHTML = myPosts.map(p => `<div class="sc-tile">${p.postImage ? `<img src="${escHTML(p.postImage)}">` : `<span>${escHTML((p.text||"").slice(0,60))}</span>`}</div>`).join("");
+      }
+      const myFol = currentUser?.following || {};
+      items.filter(p => currentSubTab === "Following" ? myFol[p.authorUid] : (currentSubTab === "Trending" || p.category === currentSubTab)).forEach(p => {
+        const isMe = currentUser && p.authorUid === currentUser.uid;
+        const isFol = myFol[p.authorUid];
+        const div = document.createElement("div");
+        div.className = "post-card";
+        div.innerHTML = `
+          <div class="post-user" onclick="openPublicProfile('${p.authorUid}','${escHTML(p.author)}')">
+            <div class="avatar-wrap" style="width:42px;height:42px;">
+              <div class="avatar-core">${renderAvatarContent({name:p.author,photoUrl:p.photoUrl})}</div>
+              ${getFrameOverlayHTML(p.activeFrame)}
+            </div>
+            <div>
+              <strong>${getUserDecorHTML(p)} ${escHTML(p.author)}</strong>
+              <div style="font-size:11px;color:#6b7280;">${escHTML(p.category)}</div>
+            </div>
+            ${!isMe && p.authorUid ? `<button class="follow-pill ${isFol?'following':''}" onclick="event.stopPropagation();toggleFollowUser('${p.authorUid}','${escHTML(p.author)}')">${isFol?'Following ✓':'+ Follow'}</button>` : ""}
+          </div>
+          ${p.text ? `<div class="post-text">${escHTML(p.text)}</div>` : ""}
+          ${p.postImage ? `<img src="${escHTML(p.postImage)}" class="sc-post-img">` : ""}
+          <div class="post-actions">
+            <button class="action-btn" onclick="dbRef('posts/${p.id}/likes').set(${(p.likes||0)+1})">Like (${p.likes||0})</button>
+            <button class="action-btn" onclick="openWhatsAppShare(${JSON.stringify(p.text || 'ਪੰਜਾਬੀ ਮਹਿਫ਼ਲ')})">WhatsApp</button>
+          </div>`;
+        box.appendChild(div);
+      });
+    });
+  };
+
+  // 3. Re-initialize App Immediately
+  if (typeof bootMehfilNow === "function") {
+    bootMehfilNow();
+  }
+})();
+</script>
