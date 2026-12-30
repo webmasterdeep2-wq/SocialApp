@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>punjabicard.com — ਪੰਜਾਬੀ ਕਾਰਡ ਤੇ ਵੀਡੀਓ ਸਟੂਡੀਓ</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<script src="https://razorpay.com"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Noto Sans Gurmukhi',sans-serif;background:radial-gradient(circle at top,#38150c,#100a07 58%);color:#fdf8ef}
+header{position:sticky;top:0;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:rgba(16,10,7,.94);border-bottom:1px solid rgba(240,206,124,.28)}
+.brand{font-family:'Baloo Paaji 2',sans-serif;font-weight:800;font-size:1.25rem;color:#f2d07e}
+.pill{font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid rgba(240,206,124,.35);color:#f8e6bd}
+main{max-width:1040px;margin:auto;padding:12px 12px 32px;display:grid;grid-template-columns:400px 1fr;gap:14px;align-items:start}
+.box{background:#1d140f;border:1px solid rgba(240,206,124,.26);border-radius:18px;padding:12px}
+canvas{width:100%;max-width:370px;display:block;margin:auto;border-radius:12px;border:1px solid rgba(240,206,124,.45);touch-action:none}
+label{display:block;font-size:.79rem;font-weight:700;color:#f6e1b2;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:9px 10px;border-radius:10px;border:1px solid rgba(240,206,124,.26);background:#120c09;color:#fdf8ef;font-family:inherit;font-size:.89rem}
+textarea{min-height:62px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+.tpl{padding:9px;border-radius:11px;border:1px solid rgba(240,206,124,.25);background:#2a1d16;color:#fff;text-align:left;font-family:inherit;font-size:.8rem;cursor:pointer}
+.tpl.on{border-color:#f2d07e;box-shadow:inset 0 0 0 1px #f2d07e}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+button.act{border:0;border-radius:11px;padding:11px 10px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.gold{background:linear-gradient(135deg,#f8dd96,#c89436);color:#1a110b}
+.wa{background:#1d7a4c;color:#fff}
+.dark{background:#2a1d16;color:#fdf8ef;border:1px solid rgba(240,206,124,.26)}
+.msg{text-align:center;font-size:.77rem;color:#f6e1b2;margin:7px 0 0;min-height:17px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.open{display:flex}
+.mcard{width:100%;max-width:370px;background:#1e1510;border:1px solid #f0ce7c;border-radius:16px;padding:16px;text-align:center}
+@media(max-width:820px){main{grid-template-columns:1fr}canvas{max-width:315px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">punjabicard.com</div>
+  <div class="pill" id="badge">ਫ੍ਰੀ ਪਲਾਨ</div>
+</header>
+<main>
+  <section class="box">
+    <canvas id="cv" width="540" height="675"></canvas>
+    <p class="msg" id="msg">ਫੋਟੋ ਪਾਓ — ਚਿਹਰਾ ਆਪਣੇ-ਆਪ ਫਿੱਟ ਹੋਵੇਗਾ, ਲੋੜ ਪਵੇ ਤਾਂ ਉਂਗਲ ਨਾਲ ਖਿਸਕਾਓ।</p>
+  </section>
+  <section class="box">
+    <div class="row">
+      <div>
+        <label>ਮੌਕਾ / ਤਿਉਹਾਰ</label>
+        <select id="occ">
+          <option value="viah">ਵਿਆਹ / ਜਾਗੋ</option>
+          <option value="path">ਅਖੰਡ ਪਾਠ / ਸੁਖਮਨੀ ਸਾਹਿਬ</option>
+          <option value="ardas">ਅੰਤਿਮ ਅਰਦਾਸ / ਭੋਗ</option>
+          <option value="lohri">ਲੋਹੜੀ / ਮਾਘੀ</option>
+          <option value="diwali">ਦੀਵਾਲੀ / ਬੰਦੀ ਛੋੜ</option>
+          <option value="holi">ਹੋਲੀ / ਹੋਲਾ ਮਹੱਲਾ</option>
+          <option value="rakhi">ਰੱਖੜੀ</option>
+          <option value="vaisakhi">ਵਿਸਾਖੀ / ਗੁਰਪੁਰਬ</option>
+        </select>
+      </div>
+      <div>
+        <label>ਸਾਈਜ਼</label>
+        <select id="sz">
+          <option value="card">4:5 ਕਾਰਡ (1080×1350)</option>
+          <option value="reel">9:16 ਵੀਡੀਓ/ਸਟੇਟਸ</option>
+        </select>
+      </div>
+    </div>
+    <label>ਡਿਜ਼ਾਈਨ ਚੁਣੋ (2 ਫ੍ਰੀ • 4 ਲਗਜ਼ਰੀ ਫ਼ੋਇਲ)</label>
+    <div class="tpls" id="tpls"></div>
+    <label>ਉੱਪਰਲੀ ਲਾਈਨ</label>
+    <input id="hd">
+    <label>ਮੁੱਖ ਨਾਮ / ਵਧਾਈ</label>
+    <input id="ti">
+    <label>ਸੱਦਾ / ਸ਼ੁਭਕਾਮਨਾ</label>
+    <textarea id="bd"></textarea>
+    <div class="row">
+      <div><label>ਮਿਤੀ ਤੇ ਸਮਾਂ</label><input id="dt"></div>
+      <div><label>ਪਤਾ / ਵੱਲੋਂ</label><input id="vn"></div>
+    </div>
+    <label>ਮਹਿਮਾਨ ਦਾ ਨਾਮ (ਜਾਂ ਹਰ ਲਾਈਨ ’ਤੇ 1 ਨਾਮ ਬੈਚ ਲਈ)</label>
+    <textarea id="gs" placeholder="ਸ. ਹਰਪ੍ਰੀਤ ਸਿੰਘ ਜੀ ਤੇ ਪਰਿਵਾਰ"></textarea>
+    <div class="row">
+      <div><label>ਆਪਣੀ ਫੋਟੋ</label><input id="ph" type="file" accept="image/*"></div>
+      <div><label>ਜ਼ੂਮ</label><input id="zm" type="range" min="1" max="2.3" step="0.03" value="1"></div>
+    </div>
+    <div id="mbox">
+      <div class="row">
+        <div>
+          <label>ਇੰਸਟਰੂਮੈਂਟਲ ਧੁਨ</label>
+          <select id="mu">
+            <option value="royal">ਸ਼ਾਹੀ ਸ਼ਹਿਨਾਈ-ਢੋਲਕੀ</option>
+            <option value="jago">ਜਾਗੋ ਢੋਲ-ਤੂੰਬੀ</option>
+            <option value="folk">ਤਿਉਹਾਰ ਰਬਾਬ-ਤਬਲਾ</option>
+            <option value="none">ਬਿਨਾਂ ਮਿਊਜ਼ਿਕ</option>
+          </select>
+        </div>
+        <div><label>ਆਪਣਾ MP3</label><input id="mp" type="file" accept="audio/*"></div>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="act gold" id="dl" type="button">HD ਫੋਟੋ ਡਾਊਨਲੋਡ</button>
+      <button class="act wa" id="wa" type="button">WhatsApp ਸ਼ੇਅਰ</button>
+      <button class="act dark" id="vd" type="button">ਵੀਡੀਓ ਕਾਰਡ (15s)</button>
+      <button class="act dark" id="bt" type="button">ਮਹਿਮਾਨ ਬੈਚ PNG</button>
+    </div>
+  </section>
+</main>
+<div class="modal" id="md">
+  <div class="mcard">
+    <h3 style="margin:0 0 6px;color:#f2d07e;font-family:'Baloo Paaji 2',sans-serif">ਪ੍ਰੀਮੀਅਮ ਅਨਲੌਕ</h3>
+    <p id="mdesc" style="font-size:.84rem;color:#cbbba6;margin:0 0 12px"></p>
+    <div class="btns">
+      <button class="act gold" id="p99" type="button" style="grid-column:1/-1">HD ਫੋਟੋ ਪੈਕ — ₹99</button>
+      <button class="act gold" id="p199" type="button" style="grid-column:1/-1">15s ਵੀਡੀਓ + ਬੈਚ — ₹199</button>
+      <button class="act dark" id="cl" type="button" style="grid-column:1/-1">ਬੰਦ ਕਰੋ</button>
+    </div>
+  </div>
+</div>
+<script>
+const CFG = {
+  brand: 'punjabicard.com',
+  rzpKey: 'YOUR_RAZORPAY_LIVE_KEY',
+  tracks: { royal: 'assets/music/royal.mp3', jago: 'assets/music/jago.mp3', folk: 'assets/music/folk.mp3' }
+};
+const OCC = {
+  viah: { q: 0, h: 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥ • ਸਾਦਰ ਸੱਦਾ', t: 'ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ ਸੰਗ ਸਿਮਰਨ ਕੌਰ', b: 'ਅਨੰਦ ਕਾਰਜ ਅਤੇ ਜਾਗੋ ਦੇ ਸ਼ੁਭ ਅਵਸਰ ’ਤੇ ਪਰਿਵਾਰ ਸਮੇਤ ਪਹੁੰਚਣ ਦਾ ਨਿੱਘਾ ਸੱਦਾ ਹੈ ਜੀ।', d: 'ਐਤਵਾਰ, 14 ਫ਼ਰਵਰੀ • ਸਵੇਰੇ 10:00 ਵਜੇ', v: 'ਗੋਲਡਨ ਪੈਲੇਸ, ਫ਼ਾਜ਼ਿਲਕਾ', m: 'royal' },
+  path: { q: 0, h: 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥', t: 'ਸ੍ਰੀ ਸੁਖਮਨੀ ਸਾਹਿਬ ਜੀ ਦਾ ਪਾਠ', b: 'ਪਾਠ ਉਪਰੰਤ ਕੀਰਤਨ ਅਤੇ ਗੁਰੂ ਕਾ ਲੰਗਰ ਅਤੁੱਟ ਵਰਤੇਗਾ ਜੀ।', d: 'ਸ਼ਨੀਵਾਰ, 20 ਫ਼ਰਵਰੀ • ਸਵੇਰੇ 9:30 ਵਜੇ', v: 'ਗ੍ਰਹਿ ਨਿਵਾਸ', m: 'none' },
+  ardas: { q: 1, h: 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥ • ਅੰਤਿਮ ਅਰਦਾਸ', t: 'ਸਵ. ਸ. ਬਲਦੇਵ ਸਿੰਘ ਜੀ', b: 'ਵਿਛੜੀ ਰੂਹ ਦੀ ਸ਼ਾਂਤੀ ਲਈ ਸਹਿਜ ਪਾਠ ਦਾ ਭੋਗ ਅਤੇ ਅੰਤਿਮ ਅਰਦਾਸ ਹੋਵੇਗੀ ਜੀ।', d: 'ਬੁੱਧਵਾਰ, 24 ਫ਼ਰਵਰੀ • ਦੁਪਹਿਰ 12:00 ਵਜੇ', v: 'ਗੁਰਦੁਆਰਾ ਸ੍ਰੀ ਗੁਰੂ ਸਿੰਘ ਸਭਾ', m: 'none' },
+  lohri: { q: 0, h: 'ਲੱਖ-ਲੱਖ ਵਧਾਈਆਂ', t: 'ਲੋਹੜੀ ਤੇ ਮਾਘੀ ਮੁਬਾਰਕ', b: 'ਇਹ ਲੋਹੜੀ ਤੁਹਾਡੇ ਪਰਿਵਾਰ ਲਈ ਸੁੱਖ, ਸਿਹਤ ਤੇ ਚੜ੍ਹਦੀ ਕਲਾ ਲੈ ਕੇ ਆਵੇ।', d: '13 ਜਨਵਰੀ', v: 'ਵੱਲੋਂ: ਤੁਹਾਡਾ ਪਰਿਵਾਰ', m: 'folk' },
+  diwali: { q: 0, h: 'ਬੰਦੀ ਛੋੜ ਦਿਵਸ ਤੇ ਦੀਵਾਲੀ', t: 'ਦੀਵਾਲੀ ਦੀਆਂ ਮੁਬਾਰਕਾਂ', b: 'ਦੀਵਿਆਂ ਦੀ ਲੋਅ ਤੁਹਾਡੇ ਘਰ ਸਦਾ ਖ਼ੁਸ਼ੀਆਂ ਤੇ ਬਰਕਤਾਂ ਬਣਾਈ ਰੱਖੇ।', d: 'ਦੀਵਾਲੀ ਮੁਬਾਰਕ', v: 'ਵੱਲੋਂ: ਤੁਹਾਡਾ ਪਰਿਵਾਰ', m: 'folk' },
+  holi: { q: 0, h: 'ਰੰਗਾਂ ਦਾ ਤਿਉਹਾਰ', t: 'ਹੋਲੀ ਤੇ ਹੋਲਾ ਮਹੱਲਾ ਮੁਬਾਰਕ', b: 'ਤੁਹਾਡੀ ਜ਼ਿੰਦਗੀ ਸਦਾ ਖ਼ੁਸ਼ੀਆਂ ਤੇ ਚੜ੍ਹਦੀ ਕਲਾ ਦੇ ਰੰਗਾਂ ਨਾਲ ਭਰੀ ਰਹੇ।', d: 'ਹੋਲੀ ਮੁਬਾਰਕ', v: 'ਵੱਲੋਂ: ਤੁਹਾਡਾ ਪਰਿਵਾਰ', m: 'jago' },
+  rakhi: { q: 0, h: 'ਭੈਣ-ਭਰਾ ਦਾ ਪਵਿੱਤਰ ਰਿਸ਼ਤਾ', t: 'ਰੱਖੜੀ ਦੀਆਂ ਵਧਾਈਆਂ', b: 'ਪਿਆਰ, ਵਿਸ਼ਵਾਸ ਤੇ ਸਾਥ ਦਾ ਇਹ ਬੰਧਨ ਸਦਾ ਮਜ਼ਬੂਤ ਰਹੇ।', d: 'ਰਕਸ਼ਾ ਬੰਧਨ', v: 'ਵੱਲੋਂ: ਤੁਹਾਡਾ ਪਰਿਵਾਰ', m: 'folk' },
+  vaisakhi: { q: 0, h: 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥', t: 'ਵਿਸਾਖੀ ਤੇ ਖ਼ਾਲਸਾ ਸਾਜਨਾ ਦਿਵਸ', b: 'ਸਮੂਹ ਪਰਿਵਾਰ ਨੂੰ ਲੱਖ-ਲੱਖ ਵਧਾਈਆਂ ਅਤੇ ਚੜ੍ਹਦੀ ਕਲਾ ਦੀਆਂ ਅਰਦਾਸਾਂ।', d: '14 ਅਪ੍ਰੈਲ', v: 'ਵੱਲੋਂ: ਤੁਹਾਡਾ ਪਰਿਵਾਰ', m: 'none' }
+};
+const TPLS = [
+  { id: 'f1', n: 'ਸਾਦਾ ਕ੍ਰੀਮ', pro: 0, b1: '#fcf7ec', b2: '#ede0c3', f: ['#7c2b19', '#a54628', '#6a2010'], tx: '#241711', sb: '#5d4234' },
+  { id: 'f2', n: 'ਸ਼ਾਂਤ ਨੀਲਾ', pro: 0, b1: '#f7fafc', b2: '#e1edf7', f: ['#1e4875', '#366da6', '#163556'], tx: '#14263b', sb: '#365475' },
+  { id: 'p1', n: 'ਸ਼ਾਹੀ ਗੋਲਡ ਫ਼ੋਇਲ', pro: 1, b1: '#360905', b2: '#6d1b0f', f: ['#b68227', '#fce4a2', '#c99335'], tx: '#fff8ea', sb: '#f5e1b5' },
+  { id: 'p2', n: 'ਫ਼ੁਲਕਾਰੀ ਐਮਰਾਲਡ', pro: 1, b1: '#0b291c', b2: '#184731', f: ['#b98428', '#fde4a2', '#c89132'], tx: '#fffaf0', sb: '#f3dfb0' },
+  { id: 'p3', n: 'ਅੰਮ੍ਰਿਤਸਰ ਮਾਰਬਲ', pro: 1, b1: '#fffdf8', b2: '#ede2cc', f: ['#9f6e1e', '#e7c068', '#966519'], tx: '#2b1b0e', sb: '#644528' },
+  { id: 'p4', n: 'ਰਾਤ ਦਾ ਸੁਨਹਿਰੀ', pro: 1, b1: '#0d1016', b2: '#1b202b', f: ['#aa7924', '#fae19e', '#c69134'], tx: '#fff9ed', sb: '#e5d4b1' }
+];
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const st = { tid: 'p1', plan: localStorage.getItem('pc_plan') || 'free', img: null, fx: 0.5, fy: 0.28, px: 0, py: 0, zm: 1, drag: 0, lx: 0, ly: 0, aud: null };
+const tpl = () => TPLS.find(x => x.id === st.tid);
+const locked = () => tpl().pro && st.plan === 'free';
+const guests = () => $('gs').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+function drawTpls() {
+  $('tpls').innerHTML = '';
+  TPLS.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tpl' + (t.id === st.tid ? ' on' : '');
+    b.innerHTML = '<div style="height:18px;border-radius:5px;margin-bottom:4px;background:linear-gradient(135deg,' + t.b1 + ',' + t.b2 + ');border:1.5px solid ' + t.f[1] + '"></div><b>' + t.n + '</b> · ' + (t.pro ? (st.plan === 'free' ? '₹99' : 'ਅਨਲੌਕ') : 'ਫ੍ਰੀ');
+    b.onclick = () => { st.tid = t.id; drawTpls(); draw(); };
+    $('tpls').appendChild(b);
+  });
+}
+
+function wrap(txt, mw) {
+  const out = [];
+  let ln = '';
+  for (const w of txt.split(/\s+/).filter(Boolean)) {
+    const t = ln ? ln + ' ' + w : w;
+    if (ctx.measureText(t).width > mw && ln) { out.push(ln); ln = w; } else ln = t;
+  }
+  if (ln) out.push(ln);
+  return out;
+}
+
+function draw(opts = {}) {
+  const t = tpl();
+  const lk = opts.lk !== undefined ? opts.lk : locked();
+  const W = 1080, H = $('sz').value === 'reel' ? 1920 : 1350;
+  const sc = lk ? 0.5 : 1;
+  cv.width = W * sc;
+  cv.height = H * sc;
+  ctx.save();
+  ctx.scale(sc, sc);
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, t.b1);
+  bg.addColorStop(1, t.b2);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const foil = ctx.createLinearGradient(0, 0, W, H);
+  foil.addColorStop(0, t.f[0]);
+  foil.addColorStop(0.5, t.f[1]);
+  foil.addColorStop(1, t.f[2]);
+  ctx.strokeStyle = foil;
+  ctx.lineWidth = 10;
+  ctx.strokeRect(36, 36, W - 72, H - 72);
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(58, 58, W - 116, H - 116);
+  for (let x = 104; x < W - 90; x += 38) {
+    ctx.beginPath(); ctx.moveTo(x, 67); ctx.lineTo(x + 7, 74); ctx.lineTo(x, 81); ctx.lineTo(x - 7, 74); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, H - 81); ctx.lineTo(x + 7, H - 74); ctx.lineTo(x, H - 67); ctx.lineTo(x - 7, H - 74); ctx.closePath(); ctx.stroke();
+  }
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  let y = $('sz').value === 'reel' ? 185 : 145;
+  ctx.fillStyle = foil;
+  ctx.font = '700 34px "Noto Sans Gurmukhi",sans-serif';
+  ctx.fillText($('hd').value.trim(), W / 2, y);
+  y += 64;
+  const g = opts.guest !== undefined ? opts.guest : (guests()[0] || '');
+  if (g) {
+    ctx.fillStyle = t.sb;
+    ctx.font = '600 31px "Noto Sans Gurmukhi",sans-serif';
+    ctx.fillText('ਸਤਿਕਾਰਯੋਗ ' + g, W / 2, y);
+    y += 58;
+  }
+  if (st.img) {
+    const fw = 340, fh = 390, fx = (W - fw) / 2, kb = opts.ph ? 1 + Math.min(0.08, opts.ph * 0.006) : 1;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(fx, y + fh);
+    ctx.lineTo(fx, y + fw / 2);
+    ctx.arc(fx + fw / 2, y + fw / 2, fw / 2, Math.PI, 0);
+    ctx.lineTo(fx + fw, y + fh);
+    ctx.closePath();
+    ctx.clip();
+    const ir = st.img.width / st.img.height, fr = fw / fh;
+    let dw = ir > fr ? fh * ir : fw, dh = ir > fr ? fh : fw / ir;
+    dw *= st.zm * kb; dh *= st.zm * kb;
+    const dx = Math.min(fx, Math.max(fx - Math.max(0, dw - fw), fx - Math.max(0, dw - fw) * st.fx + st.px));
+    const dy = Math.min(y, Math.max(y - Math.max(0, dh - fh), y - Math.max(0, dh - fh) * st.fy + st.py));
+    ctx.drawImage(st.img, dx, dy, dw, dh);
+    ctx.restore();
+    ctx.strokeStyle = foil;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(fx, y + fh);
+    ctx.lineTo(fx, y + fw / 2);
+    ctx.arc(fx + fw / 2, y + fw / 2, fw / 2, Math.PI, 0);
+    ctx.lineTo(fx + fw, y + fh);
+    ctx.closePath();
+    ctx.stroke();
+    y += fh + 66;
+  } else y += 46;
+
+  ctx.fillStyle = t.tx;
+  ctx.font = '800 58px "Baloo Paaji 2",sans-serif';
+  for (const ln of wrap($('ti').value.trim(), W - 200)) { ctx.fillText(ln, W / 2, y); y += 74; }
+  y += 20;
+  ctx.fillStyle = t.sb;
+  ctx.font = '400 33px "Noto Sans Gurmukhi",sans-serif';
+  for (const ln of wrap($('bd').value.trim(), W - 210)) { ctx.fillText(ln, W / 2, y); y += 54; }
+  y += 34;
+  ctx.fillStyle = t.tx;
+  ctx.font = '700 32px "Noto Sans Gurmukhi",sans-serif';
+  if ($('dt').value.trim()) { ctx.fillText($('dt').value.trim(), W / 2, y); y += 52; }
+  ctx.fillStyle = t.sb;
+  ctx.font = '600 29px "Noto Sans Gurmukhi",sans-serif';
+  for (const ln of wrap($('vn').value.trim(), W - 210)) { ctx.fillText(ln, W / 2, y); y += 46; }
+
+  if (opts.ph !== undefined && !OCC[$('occ').value].q) {
+    ctx.fillStyle = foil;
+    for (let i = 0; i < 16; i++) {
+      ctx.beginPath();
+      ctx.ellipse(((i * 197 + opts.ph * 85) % (W - 160)) + 80, ((i * 233 + opts.ph * 320) % (H - 160)) + 80, 10, 5, opts.ph * 2 + i, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  if (lk) {
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(-Math.PI / 5);
+    ctx.fillStyle = t.f[1];
+    ctx.globalAlpha = 0.24;
+    ctx.font = '700 36px "Baloo Paaji 2",sans-serif';
+    for (let gy = -900; gy <= 900; gy += 220)
+      for (let gx = -900; gx <= 900; gx += 460)
+        ctx.fillText(CFG.brand, gx, gy);
+    ctx.restore();
+  } else if (!t.pro) {
+    ctx.fillStyle = t.f[0];
+    ctx.font = '700 26px "Baloo Paaji 2",sans-serif';
+    ctx.fillText(CFG.brand, W / 2, H - 102);
+  }
+  ctx.restore();
+}
+
+function setOcc(k) {
+  const o = OCC[k];
+  $('hd').value = o.h; $('ti').value = o.t; $('bd').value = o.b;
+  $('dt').value = o.d; $('vn').value = o.v; $('mu').value = o.m;
+  $('mbox').style.display = o.q ? 'none' : 'block';
+  draw();
+}
+
+function pay(tier) {
+  if (CFG.rzpKey.startsWith('YOUR_')) {
+    $('msg').textContent = 'ਲਾਈਵ ਪੇਮੈਂਟ ਲਈ ਕੋਡ ਵਿੱਚ CFG.rzpKey ਭਰੋ।';
+    $('md').classList.remove('open');
+    return;
+  }
+  new Razorpay({
+    key: CFG.rzpKey,
+    amount: tier === 'video' ? 19900 : 9900,
+    currency: 'INR',
+    name: CFG.brand,
+    handler: () => {
+      st.plan = tier === 'video' ? 'video' : (st.plan === 'video' ? 'video' : 'photo');
+      localStorage.setItem('pc_plan', st.plan);
+      $('badge').textContent = st.plan === 'video' ? 'ਪ੍ਰੋ ਵੀਡੀਓ + ਬੈਚ' : 'HD ਫੋਟੋ ਅਨਲੌਕ';
+      $('md').classList.remove('open');
+      drawTpls();
+      draw();
+    }
+  }).open();
+}
+
+const blobOf = guest => new Promise(r => {
+  draw({ lk: 0, guest });
+  cv.toBlob(b => { draw(); r(b); }, 'image/png');
+});
+
+$('occ').onchange = () => setOcc($('occ').value);
+['sz', 'hd', 'ti', 'bd', 'dt', 'vn', 'gs'].forEach(id => $(id).addEventListener('input', () => draw()));
+$('zm').oninput = e => { st.zm = +e.target.value; draw(); };
+$('mp').onchange = e => { if (e.target.files[0]) st.aud = URL.createObjectURL(e.target.files[0]); };
+$('ph').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = async () => {
+    st.img = img; st.px = 0; st.py = 0; st.zm = 1; $('zm').value = 1; st.fx = 0.5; st.fy = 0.28;
+    if ('FaceDetector' in window) {
+      try {
+        const fs = await new FaceDetector({ fastMode: true }).detect(img);
+        if (fs[0]) {
+          const b = fs[0].boundingBox;
+          st.fx = (b.x + b.width / 2) / img.width;
+          st.fy = Math.max(0.08, (b.y + b.height * 0.2) / img.height);
+        }
+      } catch (err) {}
+    }
+    draw();
+  };
+  img.src = URL.createObjectURL(f);
+};
+cv.onpointerdown = e => { st.drag = 1; st.lx = e.clientX; st.ly = e.clientY; };
+window.onpointermove = e => {
+  if (!st.drag || !st.img) return;
+  st.px += (e.clientX - st.lx) * 1.4;
+  st.py += (e.clientY - st.ly) * 1.4;
+  st.lx = e.clientX;
+  st.ly = e.clientY;
+  draw();
+};
+window.onpointerup = () => { st.drag = 0; };
+
+$('dl').onclick = async () => {
+  if (locked()) { $('mdesc').textContent = 'ਬਿਨਾਂ ਵਾਟਰਮਾਰਕ HD ਫੋਟੋ ਲਈ ₹99 ਪੈਕ ਅਨਲੌਕ ਕਰੋ।'; $('md').classList.add('open'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(await blobOf());
+  a.download = 'punjabicard-' + $('occ').value + '.png';
+  a.click();
+};
+$('wa').onclick = async () => {
+  if (locked()) { $('mdesc').textContent = 'ਸਿੱਧਾ HD WhatsApp ਸ਼ੇਅਰ ₹99 ਪੈਕ ਵਿੱਚ ਮਿਲਦਾ ਹੈ।'; $('md').classList.add('open'); return; }
+  const txt = [$('hd').value, $('ti').value, $('bd').value, $('dt').value, $('vn').value].filter(Boolean).join('\n');
+  const f = new File([await blobOf()], 'punjabicard.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f], text: txt }); return; } catch (e) {}
+  }
+  window.open('https://wa.me' + encodeURIComponent(txt), '_blank');
+};
+$('bt').onclick = async () => {
+  const list = guests();
+  if (!list.length) { $('msg').textContent = 'ਪਹਿਲਾਂ ਮਹਿਮਾਨਾਂ ਦੇ ਨਾਮ ਲਿਖੋ।'; return; }
+  if (list.length > 1 && st.plan !== 'video') { $('mdesc').textContent = '50 ਮਹਿਮਾਨਾਂ ਤੱਕ ਬੈਚ ਕਾਰਡ ₹199 ਪੈਕ ਵਿੱਚ ਮਿਲਦੇ ਹਨ।'; $('md').classList.add('open'); return; }
+  for (let i = 0; i < Math.min(50, list.length); i++) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await blobOf(list[i]));
+    a.download = 'card-' + (i + 1) + '.png';
+    a.click();
+    await new Promise(r => setTimeout(r, 250));
+  }
+};
+$('vd').onclick = async () => {
+  const prev = st.plan !== 'video', dur = prev ? 4500 : 15000;
+  const mime = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+  const stream = cv.captureStream(30);
+  let el;
+  if (!OCC[$('occ').value].q && ($('mu').value !== 'none' || st.aud)) {
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      el = new Audio(st.aud || CFG.tracks[$('mu').value]);
+      el.loop = true;
+      await el.play();
+      const dst = ac.createMediaStreamDestination();
+      ac.createMediaElementSource(el).connect(dst);
+      dst.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+    } catch (e) {}
+  }
+  const rec = new MediaRecorder(stream, { mimeType: mime }), ch = [], s0 = performance.now();
+  rec.ondataavailable = e => { if (e.data.size) ch.push(e.data); };
+  rec.onstop = () => {
+    if (el) el.pause();
+    draw();
+    if (prev) { $('mdesc').textContent = '4.5s ਪ੍ਰੀਵਿਊ ਪੂਰਾ। 15s HD ਵੀਡੀਓ + ਬੈਚ ₹199 ਵਿੱਚ ਅਨਲੌਕ ਕਰੋ।'; $('md').classList.add('open'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(ch, { type: mime }));
+    a.download = 'punjabicard-video.' + (mime.includes('mp4') ? 'mp4' : 'webm');
+    a.click();
+  };
+  rec.start();
+  (function step(now) {
+    draw({ lk: prev ? 1 : 0, ph: (now - s0) / 1000 });
+    now - s0 < dur ? requestAnimationFrame(step) : rec.stop();
+  })(s0);
+};
+$('p99').onclick = () => pay('photo');
+$('p199').onclick = () => pay('video');
+$('cl').onclick = () => $('md').classList.remove('open');
+document.fonts.ready.then(() => { drawTpls(); setOcc('viah'); });
+</script>
+</body>
+</html>
